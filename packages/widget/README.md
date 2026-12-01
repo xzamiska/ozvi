@@ -21,10 +21,10 @@ Docs: [ozvi.io/docs/widget](https://ozvi.io/docs/widget). Signing people in from
 - **Without a backend**: leave out `token-url`. With e-mail sign-in on in the project (on by default in the cloud), the widget
   asks for the person's e-mail and a 6-digit code when they send something, right inside the widget, and remembers it for
   30 days (`localStorage` key `ozvi:wt:<host>/<project>`; `Ozvi.logout()` removes it). A token from your app always wins.
-- **Size**: `widget.js` stays within **20 kB gzip** (a test fails above it: `src/size.test.ts`; today 19.5 kB). Everything
+- **Size**: `widget.js` stays within **20 kB gzip** (a test fails above it: `src/size.test.ts`; today 19.6 kB). Everything
   else loads on demand and reuses the widget's Preact: `widget-shot.js` (screenshot, 10.8 kB), `widget-annotate.js`
   (mark-up, 3.9 kB), `widget-ideas.js` (ideas, 5.0 kB), `widget-verify.js` (e-mail verification, 2.6 kB),
-  `widget-embeds.js` (roadmap/changelog, 5.0 kB).
+  `widget-embeds.js` (roadmap/changelog, 5.0 kB), `widget-known.js` (known issues in the bug form, 2.8 kB; only on boards that have any).
 
 ## JavaScript API
 

@@ -56,6 +56,11 @@ export async function knownById(tx: Tx, id: string): Promise<KnownIssue | null> 
   return (await tx.select(knownCols).from(items).where(and(published, eq(items.id, id))))[0] ?? null;
 }
 
+/** Whether the board has an open known issue at all (the widget loads its known-issues part only then). */
+export async function hasKnown(tx: Tx): Promise<boolean> {
+  return (await tx.select({ id: items.id }).from(items).where(and(published, inArray(items.status, [...KNOWN_OPEN]))).limit(1)).length > 0;
+}
+
 /**
  * Open known issues similar to what a reporter types. Trigrams on the public title and note only: the
  * report's own text never takes part, so typing cannot probe what other people reported. (Embeddings

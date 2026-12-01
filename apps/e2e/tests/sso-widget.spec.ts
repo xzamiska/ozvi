@@ -409,6 +409,48 @@ test.describe("widget in the host app", () => {
     expect(ok.headers()["cache-control"]).toContain("private");
   });
 
+  test("a known issue is offered while typing; “Mám ten istý problém” files the report merged into it @tablet", async ({ page }) => {
+    // A bug the team published as a known issue (ADR-0015 phase 3): the reporter's own words stay private.
+    const tag = uniq("kw");
+    const known = await withProject(db, board.projectId, async (tx) => {
+      const [u] = await tx.insert(schema.users).values({ projectId: board.projectId, externalId: `${tag}-a`, name: "A", email: `${tag}-a@e2e.test` }).returning();
+      const [i] = await tx.insert(schema.items).values({
+        projectId: board.projectId, kind: "bug", number: 900_000 + Math.floor(Math.random() * 99_999), status: "confirmed", authorId: u!.id,
+        title: `Export pre Novák s.r.o. padá ${tag}`, knownTitle: `Export do Excelu padá ${tag}`, knownBody: "Zatiaľ exportujte do CSV.", knownAt: new Date(),
+      }).returning();
+      return i!;
+    });
+    try {
+      await hostApp(page, board, { user: fixed("joiner") });
+      await ozvi(page, "open", "bug");
+      const p = panel(page);
+      await p.getByLabel("Čo nefunguje?").fill(`export do excelu pada ${tag}`);
+      const offer = p.getByRole("region", { name: "Túto chybu už možno riešime" });
+      await expect(offer).toContainText(`Export do Excelu padá ${tag}`);
+      await expect(offer).toContainText("Zatiaľ exportujte do CSV.");
+      await expect(p).not.toContainText("Novák");
+      await offer.getByRole("button", { name: /^Mám ten istý problém/ }).click();
+      const joined = p.getByRole("group", { name: "Pripojíte sa k známej chybe" });
+      await expect(joined).toContainText(`Export do Excelu padá ${tag}`);
+      await expect(joined.getByRole("heading")).toBeFocused();
+      // "Nie je to ono" and back: an ordinary report again, then joined once more.
+      await joined.getByRole("button", { name: "Nie je to ono" }).click();
+      await expect(p.getByLabel("Čo nefunguje?")).toBeFocused();
+      await offer.getByRole("button", { name: /^Mám ten istý problém/ }).click();
+      await expect(panel(page).getByRole("img", { name: "Screenshot, ktorý sa priloží" })).toBeVisible({ timeout: 15_000 });
+      await p.getByRole("button", { name: "Nahlásiť chybu" }).click();
+      await expect(p.getByRole("heading", { name: "Ďakujeme" })).toBeVisible();
+
+      const number = (await events(page)).find((e) => e.name === "submitted")!.detail.number as number;
+      const mine = (await itemsOf(board.projectId)).find((i) => i.number === number)!;
+      expect(mine.mergedIntoId).toBe(known.id);
+      expect(mine.title).toBe(`export do excelu pada ${tag}`);
+      expect((await attachmentsOf(board.projectId, mine.id)).map((f) => f.mime)).toContain("image/jpeg");
+    } finally {
+      await withProject(db, board.projectId, (tx) => tx.update(schema.items).set({ knownTitle: null, knownBody: null, knownAt: null }).where(eq(schema.items.id, known.id)));
+    }
+  });
+
   test("without a token from the app: the person verifies an e-mail code in the widget; the report keeps its text", async ({ page, browser }) => {
     // ADR-0014: a project whose app has no Ozvi backend code at all (no token-url), e-mail sign-in on.
     await hostApp(page, board, { user: () => null, noToken: true });

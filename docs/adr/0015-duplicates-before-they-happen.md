@@ -32,4 +32,5 @@
 - *Where reporters see them:* signed-in people on the board's Bugs page ("Chyby, ktoré už riešime": open ones, then fixed ones with their version) and in the bug form while typing a title (up to 3 open ones).
 - *Matching:* trigrams on the public title and note only. Embeddings are of the original text, so they are not used here; typing cannot probe what other people reported.
 - *Joining:* "Mám ten istý problém" sends `joinKnown` with the report; the reporter's own report (their text, files, captured context) is created and merged into the known issue in the same transaction, so the fix e-mail reaches them about their own report (existing duplicate path). A number that is not an open known issue, or a report held for review, gives an ordinary report. Counted as `joined_known` in `duplicate_stats`.
-- *Not yet:* the widget's bug form (its 20 kB budget needs its own design) and MCP.
+- *Widget:* `/api/widget/config` says `known` when the board has an open known issue; only then the bug form loads `widget-known.js` (2.8 kB gzip, outside the 20 kB `widget.js`), which asks `/api/widget/known?q=` (signed-in person, same matching) while the title is typed and adds `joinKnown` to the form. The screenshot and captured context go with the joined report as usual.
+- *Not yet:* MCP.

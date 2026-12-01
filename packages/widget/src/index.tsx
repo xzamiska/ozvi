@@ -35,7 +35,7 @@ const CUR = document.currentScript as HTMLScriptElement | null;
 const SCRIPT_ORIGIN = (() => {
   try { return new URL(CUR!.src).origin; } catch { return location.origin; }
 })();
-type Win = { Ozvi?: unknown; OzviConfig?: OzviConfig & { nonce?: string }; __ozviP?: Shared; __ozviIdeas?: unknown; __ozviVerify?: unknown; __ozviEmbed?: (el: HTMLElement, kind: string) => void };
+type Win = { Ozvi?: unknown; OzviConfig?: OzviConfig & { nonce?: string }; __ozviP?: Shared; __ozviIdeas?: unknown; __ozviVerify?: unknown; __ozviKnown?: (p: { ctx: KnownCtx }) => JSX.Element; __ozviEmbed?: (el: HTMLElement, kind: string) => void };
 const W = window as unknown as Win;
 // Strict CSP: the nonce of this <script> goes to every script and style the widget adds.
 const NONCE = CUR?.nonce || W.OzviConfig?.nonce || "";
@@ -222,6 +222,9 @@ export interface IdeasCtx {
 }
 
 /** Props of the lazy e-mail verification (verify.tsx, widget-verify.js, ADR-0014). */
+/** Props of the lazy known issues in the bug form (known.tsx, widget-known.js, ADR-0015 phase 3). */
+export interface KnownCtx { host: string; project: string; lang: Lang; token(quiet?: boolean): Promise<string>; input: { current: HTMLInputElement | null } }
+
 export interface VerifyCtx { host: string; project: string; lang: Lang; done(token: string): void; cancel(): void }
 
 
@@ -289,7 +292,12 @@ function App({ el }: { el: HTMLElement & { _r?: () => void } }) {
 
   useEffect(() => { loadConfig(host, project).then((c) => c?.css && setConfig(c)); }, [host, project]);
   // The server says this site is not an allowed origin: tell the person before they type a report that cannot be sent.
-  useEffect(() => { if (view === "bug" && config?.allowed === false) setError(t.origin); }, [view, config]);
+  useEffect(() => {
+    if (view !== "bug") return;
+    if (config?.allowed === false) setError(t.origin);
+    // Known issues the person may join (widget-known.js); the config can arrive after the form opened.
+    if (config?.known && !W.__ozviKnown) load(`${host}/widget-known.js`).then(() => rerender((n) => n + 1), () => {});
+  }, [view, config]);
 
   // window.Ozvi drives this widget: open/close/toggle; prefill, identify, setLanguage re-render it.
   const self = useRef<Controller>(null as never);
@@ -528,6 +536,7 @@ function App({ el }: { el: HTMLElement & { _r?: () => void } }) {
             <form onSubmit={submit}>
               <label for="oz-t">{t.what}</label>
               <input id="oz-t" ref={title} name="title" required minLength={3} maxLength={200} placeholder={t.whatPh} defaultValue={bugPre?.title} />
+              {config?.known && W.__ozviKnown && <W.__ozviKnown ctx={{ host, project, lang, token, input: title }} />}
               <label for="oz-b">{t.how} <span style="font-weight:400;opacity:.7">{t.opt}</span></label>
               <textarea id="oz-b" name="body" maxLength={10000} placeholder={t.howPh} defaultValue={bugPre?.body}
                 onPaste={(e) => { const fl = [...(e.clipboardData?.files ?? [])]; if (fl.length) { e.preventDefault(); addFiles(fl); } }} />

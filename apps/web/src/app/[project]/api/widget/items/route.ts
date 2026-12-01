@@ -22,7 +22,7 @@ export async function OPTIONS(req: NextRequest, { params }: { params: Promise<{ 
   return new Response(null, { status: 204, headers: corsHeaders(project, req.headers.get("origin")) });
 }
 
-/** POST multipart: title, body, kind, context (JSON), files[]; Authorization: Bearer <host-app SSO token>. */
+/** POST multipart: title, body, kind, context (JSON), files[], joinKnown (number of a known issue); Authorization: Bearer <host-app SSO token>. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ project: string }> }) {
   const { project: slug } = await params;
   const project = await find(slug);
@@ -57,13 +57,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
   if (rawContext.length <= CAPTURE_LIMITS.raw) try { context = JSON.parse(rawContext || "{}"); } catch { /* ignore */ }
 
   try {
+    const kind = s("kind") === "idea" ? "idea" : "bug";
     const { number, pending } = await createItem(project, user, {
-      kind: s("kind") === "idea" ? "idea" : "bug",
+      kind,
       title: s("title"),
       body: s("body"),
       context,
       source: "widget",
       files: form.getAll("files").filter((f): f is File => f instanceof File),
+      // "Mám ten istý problém" on a known issue (ADR-0015 phase 3): filed already merged into it.
+      joinKnown: kind === "bug" && /^\d{1,9}$/.test(s("joinKnown")) ? Number(s("joinKnown")) : null,
     }, locale);
     // `pending`: the idea waits for the team's approval ("approval" = the board moderates, "links" = held for links).
     return Response.json({ number, url: `/${slug}/i/${number}`, pending }, { status: 201, headers });

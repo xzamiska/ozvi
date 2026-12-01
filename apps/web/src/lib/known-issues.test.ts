@@ -7,7 +7,7 @@ process.env.OZVI_SESSION_SECRET ??= "test-session-secret-0123456789abcdef";
 process.env.OZVI_SECRET_KEY ??= "test-secret-key-0123456789abcdef-xyz";
 process.env.DATABASE_URL ??= "postgres://ozvi:ozvi@localhost:5446/ozvi";
 
-const { joinable, knownByNumber, listKnown, matchKnown, publishKnown, unpublishKnown, KnownIssueError } = await import("./known-issues");
+const { hasKnown, joinable, knownByNumber, listKnown, matchKnown, publishKnown, unpublishKnown, KnownIssueError } = await import("./known-issues");
 const { createItemFor } = await import("./items");
 
 const db = createDb(process.env.DATABASE_URL);
@@ -43,12 +43,14 @@ describe.skipIf(!up)("known issues (ADR-0015 phase 3)", () => {
   });
 
   it("only a bug, with a title of 3–200 characters, becomes a known issue", async () => {
+    expect(await tx(hasKnown)).toBe(false);
     await expect(tx((t) => publishKnown(t, idea, { title: "PDF", body: "" }))).rejects.toBeInstanceOf(KnownIssueError);
     await expect(tx((t) => publishKnown(t, pdf, { title: "  ", body: "" }))).rejects.toThrow("title");
     await expect(tx((t) => publishKnown(t, pdf, { title: "PDF", body: "x".repeat(2001) }))).rejects.toThrow("body");
     const row = await tx((t) => publishKnown(t, pdf, { title: "  Faktúra   v PDF sa nestiahne ", body: "Zatiaľ ju otvorte v náhľade." }));
     expect(row).toMatchObject({ knownTitle: "Faktúra v PDF sa nestiahne", knownBody: "Zatiaľ ju otvorte v náhľade." });
     expect(joinable(row)).toBe(true);
+    expect(await tx(hasKnown)).toBe(true);
     // The database refuses a known idea too.
     await expect(tx((t) => t.update(schema.items).set({ knownTitle: "PDF", knownAt: new Date() }).where(eq(schema.items.id, idea.id)))).rejects.toThrow();
   });
@@ -86,6 +88,7 @@ describe.skipIf(!up)("known issues (ADR-0015 phase 3)", () => {
   it("taken off the list: gone for reporters, joined reports stay merged", async () => {
     await tx(async (t) => unpublishKnown(t, (await t.query.items.findFirst({ where: eq(schema.items.id, pdf.id) }))!));
     expect(await tx((t) => listKnown(t))).toEqual([]);
+    expect(await tx(hasKnown)).toBe(false);
     expect(await tx((t) => matchKnown(t, "Faktúra v PDF sa nestiahne"))).toEqual([]);
     const joined = await tx((t) => t.select().from(schema.items).where(eq(schema.items.mergedIntoId, pdf.id)));
     expect(joined).toHaveLength(1);
