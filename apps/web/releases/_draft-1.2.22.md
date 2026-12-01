@@ -12,6 +12,7 @@ breaking: false
 - Pri hlasovaní podľa dôležitosti blok „Novinka“ ukazuje počet ľudí, ktorí dostanú e-mail, nie súčet ich bodov.
 - Autor a komentujúci, ktorým prišiel e-mail „Vydané“, už k tomu istému nápadu nedostanú aj e-mail s novinkou. Hlasujúci ju dostanú ako doteraz a počet pred zverejnením s tým počíta.
 - Keď tím schváli nápad čakajúci na schválenie, autorovi príde e-mail, že je zverejnený. Doteraz sa dozvedel len o zamietnutí.
+- Webhook, ktorého tajný kľúč sa už nedá prečítať, už nezdrží odosielanie ostatných webhookov. Jeho doručenie sa zapíše ako neúspešné a v konzole uvidíte dôvod.
 - Keď niekto narazí na limit (priveľa komentárov, hlasov alebo hlásení za krátky čas), hláška povie, o koľko minút to môže skúsiť znova.
 - Po zahlasovaní v zozname nápadov riadok ostane na mieste a neuskočí spod kurzora. Nové poradie uvidíte po obnovení stránky alebo zmene triedenia.
 - Nový board bez nápadov už nehlási „Žiadne aktívne nápady“, ale vyzve na prvý nápad.
