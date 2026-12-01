@@ -938,6 +938,7 @@
       "noneFixedText": "Once we fix a bug, you’ll find it here.",
       "showAll": "Show all",
       "search": "Search bugs (title, description or number)",
+      "searchShort": "Search bugs",
       "exactStatus": "Exact status",
       "anyStatus": "Any status",
       "order": "Order",

@@ -938,6 +938,7 @@
       "noneFixedText": "Ha kijavítunk egy hibát, itt találod.",
       "showAll": "Összes megjelenítése",
       "search": "Hibák keresése (cím, leírás vagy szám)",
+      "searchShort": "Hibák keresése",
       "exactStatus": "Pontos állapot",
       "anyStatus": "Bármilyen állapot",
       "order": "Sorrend",

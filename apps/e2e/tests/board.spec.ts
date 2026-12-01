@@ -425,6 +425,11 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/unanswered`);
     await expect(nav.getByRole("link", { name: /Bez odpovede/ })).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/bugs?s=all`);
+    // Every filter and the sort are on screen (the row used to scroll sideways with no cue); the search hint is not cut.
+    const main = page.getByRole("main");
+    for (const name of ["Najstaršie", "Najviac dotknutých"]) await expect(main.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("combobox", { name: "Rieši" })).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("searchbox", { name: "Hľadať v chybách (názov, popis alebo číslo)" }).or(main.getByLabel("Hľadať v chybách (názov, popis alebo číslo)"))).toHaveAttribute("placeholder", "Hľadať v chybách");
     await page.getByRole("checkbox", { name: `Vybrať #${n1}` }).check();
     const bar = page.locator("form#bulk");
     await expect(bar).toBeVisible();

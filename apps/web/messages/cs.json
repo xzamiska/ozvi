@@ -938,6 +938,7 @@
       "noneFixedText": "Až některou chybu opravíme, najdete ji tady.",
       "showAll": "Zobrazit všechny",
       "search": "Hledat v chybách (název, popis nebo číslo)",
+      "searchShort": "Hledat v chybách",
       "exactStatus": "Přesný stav",
       "anyStatus": "Jakýkoli stav",
       "order": "Pořadí",

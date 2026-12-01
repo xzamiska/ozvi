@@ -938,6 +938,7 @@
       "noneFixedText": "Sobald wir einen Fehler behoben haben, finden Sie ihn hier.",
       "showAll": "Alle anzeigen",
       "search": "Fehler durchsuchen (Titel, Beschreibung oder Nummer)",
+      "searchShort": "Fehler durchsuchen",
       "exactStatus": "Genauer Status",
       "anyStatus": "Beliebiger Status",
       "order": "Reihenfolge",

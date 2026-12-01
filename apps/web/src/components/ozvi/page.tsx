@@ -71,7 +71,8 @@ export function Segments({ label, items, className }: {
 /** A row of filter controls: wraps on wide screens, one sideways-scrolling line on phones. */
 export function FilterBar({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden", className)}>
+    // Wraps on phones too: a row that scrolled sideways hid the sort and status filters with no cue (QA 2026-11-20).
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-2", className)}>
       {children}
     </div>
   );

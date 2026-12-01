@@ -15,3 +15,4 @@ breaking: false
 - Keď niekto narazí na limit (priveľa komentárov, hlasov alebo hlásení za krátky čas), hláška povie, o koľko minút to môže skúsiť znova.
 - Po zahlasovaní v zozname nápadov riadok ostane na mieste a neuskočí spod kurzora. Nové poradie uvidíte po obnovení stránky alebo zmene triedenia.
 - Nový board bez nápadov už nehlási „Žiadne aktívne nápady“, ale vyzve na prvý nápad.
+- Na telefóne sa filtre a triedenie v zoznamoch zalomia na ďalší riadok namiesto toho, aby sa skrývali za okrajom obrazovky, a vyhľadávanie v chybách už nemá odrezaný text.
