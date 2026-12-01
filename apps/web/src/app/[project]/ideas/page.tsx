@@ -7,6 +7,7 @@ import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { ExportMenu } from "@/components/ExportMenu";
 import { ItemRow } from "@/components/ItemRow";
+import { StableOrder } from "@/components/StableOrder";
 import { ListTools } from "@/components/ozvi/ListTools";
 import { EmptyState, FilterBar, Page, PageHead, Panel, RailSection, Segments } from "@/components/ozvi/page";
 import { RouteLegend, StatusMark } from "@/components/ozvi/route";
@@ -175,8 +176,11 @@ export default async function Ideas({ params, searchParams }: {
               {isTeam && <ListTools count={rows.length} />}
               <TitlesBar className="mb-2" />
               <Panel as="ul" className="divide-y">
-                {rows.map((r) => <ItemRow key={r.id} slug={slug} row={r} voted={voted.has(r.id)} weight={weights.get(r.id)} vote={vote} login={login} locale={locale}
-                  tagHref={(x) => `?${new URLSearchParams({ ...keep, tag: x.name })}`} tagging={isTeam ? { all: allTags, admin: user?.role === "admin" } : undefined} selectable={isTeam} />)}
+                {/* A vote re-sorts the rows on the server; they stay put on screen until the view changes. */}
+                <StableOrder view={JSON.stringify({ ...keep, page })} ids={rows.map((r) => r.id)}>
+                  {rows.map((r) => <ItemRow key={r.id} slug={slug} row={r} voted={voted.has(r.id)} weight={weights.get(r.id)} vote={vote} login={login} locale={locale}
+                    tagHref={(x) => `?${new URLSearchParams({ ...keep, tag: x.name })}`} tagging={isTeam ? { all: allTags, admin: user?.role === "admin" } : undefined} selectable={isTeam} />)}
+                </StableOrder>
               </Panel>
             </TranslationScope>
           )}

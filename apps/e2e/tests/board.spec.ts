@@ -673,6 +673,32 @@ test.describe("public board", () => {
     await guest.close(); await ann.ctx.close(); await ben.ctx.close();
   });
 
+  test("a vote in the list does not move the row away under the pointer; a reload shows the new order", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const first = uniq("Starší nápad"), second = uniq("Novší nápad");
+    const n1 = await createItem(ann.page, b.slug, "idea", first);
+    await createItem(ann.page, b.slug, "idea", second);
+    const ben = await boardUser(browser, b, "ben");
+    await ben.page.goto(`/${b.slug}/i/${n1}`);
+    await act(ben.page, () => ben.page.getByRole("button", { name: /^Hlasovať, 0 hlasov/ }).click());
+
+    // Top: the older idea leads with Ben's vote. Carl's vote for the newer one ties them, and a tie puts the newer first.
+    const carl = await boardUser(browser, b, "carl");
+    const p = carl.page;
+    await p.goto(`/${b.slug}/ideas?sort=top`);
+    const titles = () => p.getByRole("main").getByRole("link", { name: new RegExp(`${first}|${second}`) }).allTextContents();
+    await expect.poll(titles).toEqual([first, second]);
+    const row = p.getByRole("listitem").filter({ hasText: second });
+    await act(p, () => row.getByRole("button", { name: /^Hlasovať, 0 hlasov/ }).click());
+    await expect(row.getByRole("button", { name: /^Zrušiť hlas, 1 hlas/ })).toBeVisible();
+    await p.waitForLoadState("networkidle");
+    expect(await titles()).toEqual([first, second]);
+    await p.reload();
+    await expect.poll(titles).toEqual([second, first]);
+    await ann.ctx.close(); await ben.ctx.close(); await carl.ctx.close();
+  });
+
   test("text typed before the page has finished loading stays in the new idea form", async ({ page, browser }) => {
     const b = await ownerBoard(page);
     const ann = await boardUser(browser, b, "anna");
