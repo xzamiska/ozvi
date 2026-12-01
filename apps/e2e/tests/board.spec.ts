@@ -98,8 +98,11 @@ test.describe("public board", () => {
     await g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).click();
     await expect(g.getByRole("heading", { name: "Prihláste sa" })).toBeVisible();
     await g.goBack();
+    // WebKit returns from goBack() before the idea page is back; measuring then hits the page being replaced.
+    await expect(g).toHaveURL(new RegExp(`/${b.slug}/i/${n}$`));
+    await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ })).toBeVisible();
     // The page fits the phone: no sideways scrolling.
-    expect(await g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await expect.poll(() => g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1).catch(() => null)).toBe(true);
     await guest.close(); await ann.ctx.close();
   });
 
