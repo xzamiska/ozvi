@@ -37,7 +37,7 @@ const FEATURES = (p: "free" | PaidPlan, t: PlanT, locale: Locale) => {
   ];
 };
 
-export default async function Billing({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; i?: string; done?: string }> }) {
+export default async function Billing({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; i?: string; done?: string; want?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const account = await getAccount();
@@ -58,6 +58,9 @@ export default async function Billing({ params, searchParams }: { params: Promis
   const end = ws.planPeriodEnd ? day(ws.planPeriodEnd, locale) : null;
   const per = (i: Interval) => (i === "year" ? t("perYear") : t("perQuarter"));
   const priceOf = (p: PaidPlan, i: Interval) => `${eur(PRICES[p][i], locale)} ${per(i)}`;
+  // Picked on the pricing table before signing up (wantedPlan): say so and mark that plan, while still on another plan.
+  const want = sp.want === "pro" || sp.want === "studio" ? (sp.want as PaidPlan) : null;
+  const wanted = want && ws.plan !== want ? want : null;
   const doneKey = sp.done ?? "";
   const donePlan = /^(pro|studio)-(year|quarter)$/.exec(doneKey);
   const done = donePlan ? { title: t("doneChangeTitle", { plan: PLAN_NAME[donePlan[1] as PaidPlan] }), text: t("doneChange", { price: priceOf(donePlan[1] as PaidPlan, donePlan[2] as Interval) }) }
@@ -103,6 +106,12 @@ export default async function Billing({ params, searchParams }: { params: Promis
             <CircleCheck className="text-success" />
             <AlertTitle>{done.title}</AlertTitle>
             <AlertDescription>{done.text}</AlertDescription>
+          </Alert>
+        )}
+        {wanted && (
+          <Alert>
+            <AlertTitle>{t("wantTitle", { plan: PLAN_NAME[wanted] })}</AlertTitle>
+            <AlertDescription>{t("wantText")}</AlertDescription>
           </Alert>
         )}
         {ws.planStatus === "past_due" && (
@@ -172,8 +181,8 @@ export default async function Billing({ params, searchParams }: { params: Promis
           const price = p === "free" ? null : PRICES[p][interval];
           return (
             <div key={p} aria-labelledby={`plan-${p}`} aria-current={current ? "true" : undefined}
-              className={cn("relative flex flex-col gap-5 p-5 sm:p-6", current && "bg-brand-soft/40")}>
-              {current && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-primary" />}
+              className={cn("relative flex flex-col gap-5 p-5 sm:p-6", (current || p === wanted) && "bg-brand-soft/40")}>
+              {(current || p === wanted) && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-primary" />}
               <div className="grid gap-1">
                 <div className="flex items-center justify-between gap-2">
                   <h2 id={`plan-${p}`} className="text-[16px] font-semibold tracking-tight">{PLAN_NAME[p]}</h2>

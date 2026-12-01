@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { issueBoardLink, issueLogin, LoginError, normalizeEmail, verifyCode } from "@/lib/email-login";
 import { emailUser } from "@/lib/email-user";
 import { appOrigin, projectOrigin, requestOrigin } from "@/lib/email/url";
-import { allow, RateLimitError } from "@/lib/ratelimit";
+import { allow, RateLimitError, waitFor } from "@/lib/ratelimit";
 import { safeReturn } from "@/lib/session";
 import { userFromToken } from "@/lib/sso";
 import { widgetLocale } from "@/lib/widget-api";
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
     try { user = await userFromToken(project, token); } catch (e) {
       return fail(401, e instanceof OzviTokenError && e.reason === "expired" ? t("expired") : t("who"));
     }
-    if (!allow("widgetIp", `${project.id}:${ip}`)) return fail(429, new RateLimitError(locale).message);
+    if (!allow("widgetIp", `${project.id}:${ip}`)) return fail(429, new RateLimitError(locale, waitFor(["widgetIp", `${project.id}:${ip}`])).message);
     // Bound to this user's id, not to their (changeable) e-mail: see issueBoardLink.
     const link = await issueBoardLink(db, project.id, user.id, safeReturn(slug, `/${slug}${body.open}`));
     return json({ url: `${projectOrigin(project)}/${slug}/widget-open?t=${link}` });

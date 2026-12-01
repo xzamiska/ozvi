@@ -98,11 +98,14 @@
     },
     "login": {
       "cloudTitle": "Bejelentkezés az Ozviba",
+      "startTitle": "Kezdd az Ozvival",
       "selfTitle": "Ozvi adminisztráció",
       "cloudLede": "E-mailben küldünk egy bejelentkezési kódot. Még nincs fiókod? Létrehozunk egyet, ingyen és bankkártya nélkül.",
+      "planNext": "Az e-mail megerősítése után létrehozod az első projektet, majd kifizeted a(z) {plan} csomagot.",
       "selfLede": "A hozzáférés az OZVI_ADMIN_EMAILS listában szereplő e-mail-címekre korlátozódik.",
       "foot": "A folytatással elfogadod a <terms>felhasználási feltételeket</terms>, és tudomásul veszed az <privacy>adatvédelmi tájékoztatót</privacy>.",
       "denied": "Ennek az e-mail-címnek nincs hozzáférése. Az adminisztrátori listán szereplő címmel jelentkezz be.",
+      "signedOut": "Minden eszközön és minden boardról kijelentkeztettünk.",
       "linkExpiredTitle": "Ez a link lejárt",
       "linkExpired": "A bejelentkezési linkek 15 percig érvényesek, és egyszer használhatók. Küldj magadnak új kódot.",
       "sendNew": "Új kód küldése",
@@ -149,8 +152,10 @@
       "pickLook": "Válassz megjelenést.",
       "noWorkspaceAccess": "Nincs hozzáférésed ehhez a munkaterülethez.",
       "slugTaken": "A(z) „{slug}” cím már foglalt.",
+      "slugReserved": "A(z) „{slug}” címet az Ozvi használja. Válassz másikat, például a céged nevével.",
       "freeExists": "Már van ingyenes munkaterületed. Ott add hozzá a projektet, vagy válts Pro csomagra.",
       "planLimit": "A(z) {plan} csomag ennyit tartalmaz: {projects}. Válts magasabb csomagra a Csomag és használat oldalon.",
+      "toPlan": "A Csomag és használat megnyitása",
       "ownerOnlyBilling": "A számlázást csak a munkaterület tulajdonosa módosíthatja.",
       "invalidPlan": "Érvénytelen csomag.",
       "billingOff": "A fizetés nincs beállítva.",
@@ -938,6 +943,7 @@
       "noneFixedText": "Ha kijavítunk egy hibát, itt találod.",
       "showAll": "Összes megjelenítése",
       "search": "Hibák keresése (cím, leírás vagy szám)",
+      "searchShort": "Hibák keresése",
       "exactStatus": "Pontos állapot",
       "anyStatus": "Bármilyen állapot",
       "order": "Sorrend",
@@ -1381,7 +1387,7 @@
       "of": "/",
       "noLimit": "nincs korlát",
       "near": "Közel a csomag korlátjához.",
-      "over": "Elérted a korlátot."
+      "over": "Elérted a korlátot. Magasabb csomaggal nő."
     },
     "overview": {
       "projects": "{count, plural, one {# projekt} other {# projekt}}",
@@ -1577,6 +1583,7 @@
         "comment": "Hozzászólás",
         "comment_internal": "Belső megjegyzés",
         "comment_queued": "Jóváhagyandó hozzászólás",
+        "idea_approved": "Jóváhagyott ötlet",
         "idea_rejected": "Ötlet elutasítva",
         "bug_status": "Hibajelentés állapota",
         "idea_status": "Ötlet állapota",
@@ -1627,7 +1634,11 @@
       "revoke": "Meghívás visszavonása",
       "revokeTitle": "Visszavonod a meghívást ({email})?",
       "revokeText": "Az e-mailben lévő link nem fog működni. Ha meggondolod magad, küldj új meghívást.",
-      "invite": "Meghívás a csapatba"
+      "invite": "Meghívás a csapatba",
+      "done": {
+        "removed": "A tagot eltávolítottad. Már nem nyithatja meg a munkaterületet.",
+        "role": "A szerepkör megváltozott."
+      }
     },
     "plan": {
       "title": "Csomag és használat",
@@ -1636,6 +1647,8 @@
       "paid": "A csomag azonnal átvált, amint a fizetési szolgáltató visszaigazolja a fizetést, általában egy percen belül.",
       "pastDueTitle": "Az utolsó fizetés sikertelen volt",
       "pastDue": "Frissítsd a kártyádat a Számlák és kártya gombbal, különben a munkaterület az ingyenes csomagra vált.",
+      "wantTitle": "A(z) {plan} csomagot választottad",
+      "wantText": "Válaszd ki a fizetési időszakot, és folytasd a fizetéssel. Amíg nem fizetsz, a projekt a Free csomagban fut.",
       "usageTitle": "Használat ebben a hónapban",
       "emails": "E-mailek",
       "attachments": "Mellékletek",
@@ -1758,7 +1771,9 @@
       "deleteButton": "Munkaterület végleges törlése",
       "deleting": "Törlés…",
       "deleteTypeName": "Írd be a munkaterület pontos nevét.",
-      "deleted": "A munkaterület törölve."
+      "deleted": "A munkaterület törölve.",
+      "left": "Kiléptél a munkaterületről. A projektjei már nem jelennek meg a konzolodban.",
+      "noAccess": "Ehhez a munkaterülethez már nincs hozzáférésed. Ha szükséged van rá, kérj új meghívót a tulajdonosától."
     }
   },
   "release": {
@@ -1897,6 +1912,11 @@
     "rejectedBody": "A csapat átnézte az ötletedet („{title}”), és úgy döntött, hogy nem teszi közzé. Ha kérdésed van, írj a csapatnak.",
     "rejectedBodyReason": "A csapat átnézte az ötletedet („{title}”), és úgy döntött, hogy nem teszi közzé. Üzenetet is írtak hozzá:",
     "rejectedCta": "Ötlet megnyitása",
+    "approvedSubject": "Ötlet közzétéve: {title}",
+    "approvedSummary": "A csapat közzétette az ötletedet („{title}”).",
+    "approvedHeading": "Az ötleted felkerült a boardra",
+    "approvedBody": "A csapat jóváhagyta az ötletedet („{title}”). Most már mindenki látja, és szavazhat rá. Ha változik az állapota, írunk neked.",
+    "approvedCta": "Ötlet megnyitása",
     "mergedSubject": "A(z) #{n} alatt követjük: {title}",
     "mergedSummary": "A(z) „{title}” ötletet összevontuk az azonos #{n} ötlettel.",
     "mergedHeading": "A(z) #{n} alatt követjük",
@@ -1976,6 +1996,7 @@
     "titleLong": "A cím legfeljebb 200 karakter lehet.",
     "bodyLong": "A leírás legfeljebb 10 000 karakter lehet.",
     "rateLimit": "Túl sok művelet rövid idő alatt. Próbáld újra egy kicsit később.",
+    "rateLimitWait": "Túl sok művelet rövid idő alatt. Próbáld újra {minutes} perc múlva.",
     "tooManyFiles": "Legfeljebb {max} fájlt csatolhatsz.",
     "fileTooBig": "„{name}” nagyobb 10 MB-nál.",
     "fileType": "Ezt a fájlt nem támogatjuk: „{name}”. Küldj képet, PDF-et vagy szöveges naplót.",

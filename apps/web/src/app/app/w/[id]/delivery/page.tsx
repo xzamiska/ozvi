@@ -19,8 +19,8 @@ type MailStatus = "sent" | "digested" | "queued" | "deferred" | "failed" | "skip
 type HookStatus = "sent" | "queued" | "failed";
 const MAIL_TONE: Record<MailStatus, Tone> = { sent: "ok", digested: "ok", queued: "wait", deferred: "wait", failed: "bad", skipped: "off" };
 const HOOK_TONE: Record<HookStatus, Tone> = { sent: "ok", queued: "wait", failed: "bad" };
-type Kind = "new_bug" | "new_idea" | "comment" | "comment_internal" | "comment_queued" | "idea_rejected" | "bug_status" | "idea_status" | "changelog" | "team_digest" | "digest" | "login" | "invite";
-const KINDS = new Set<string>(["new_bug", "new_idea", "comment", "comment_internal", "comment_queued", "idea_rejected", "bug_status", "idea_status", "changelog", "team_digest", "digest", "login", "invite"]);
+type Kind = "new_bug" | "new_idea" | "comment" | "comment_internal" | "comment_queued" | "idea_approved" | "idea_rejected" | "bug_status" | "idea_status" | "changelog" | "team_digest" | "digest" | "login" | "invite";
+const KINDS = new Set<string>(["new_bug", "new_idea", "comment", "comment_internal", "comment_queued", "idea_approved", "idea_rejected", "bug_status", "idea_status", "changelog", "team_digest", "digest", "login", "invite"]);
 
 /** Status chip: shape + word, never colour alone. */
 function Chip({ label, tone }: { label: string; tone: Tone }) {

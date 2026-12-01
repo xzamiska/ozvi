@@ -707,7 +707,9 @@ export const importRecords = pgTable("import_records", {
   sourceId: text("source_id").notNull(),
   targetId: text("target_id").notNull(),
   createdAt: createdAt(),
-}, (t) => [uniqueIndex("import_records_source").on(t.projectId, t.source, t.sourceType, t.sourceId), index("import_records_run").on(t.runId)]);
+}, (t) => [uniqueIndex("import_records_source").on(t.projectId, t.source, t.sourceType, t.sourceId), index("import_records_run").on(t.runId),
+  // "Bez odpovede" looks up when an imported item came in (lib/unanswered.ts).
+  index("import_records_target").on(t.targetId)]);
 
 /**
  * Anonymous usage counts that self-hosted servers send to the cloud only after their operator opted in

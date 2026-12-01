@@ -7,6 +7,7 @@ import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { ExportMenu } from "@/components/ExportMenu";
 import { ItemRow } from "@/components/ItemRow";
+import { StableOrder } from "@/components/StableOrder";
 import { ListTools } from "@/components/ozvi/ListTools";
 import { EmptyState, FilterBar, Page, PageHead, Panel, RailSection, Segments } from "@/components/ozvi/page";
 import { RouteLegend, StatusMark } from "@/components/ozvi/route";
@@ -69,7 +70,7 @@ export default async function Ideas({ params, searchParams }: {
   }
 
   const { items } = schema;
-  const { queued, rows, hasMore, total, voted, weights, left, plans, shipped, allTags, tag, members, who, translation } = await withProject(db, project.id, async (tx) => {
+  const { none, queued, rows, hasMore, total, voted, weights, left, plans, shipped, allTags, tag, members, who, translation } = await withProject(db, project.id, async (tx) => {
     // Tags: everybody filters by public ones; team-only tags exist (and filter) only for the team.
     const allTags = await listTags(tx, isTeam);
     const tag = tagFromParam(allTags, sp.tag, isTeam);
@@ -79,6 +80,8 @@ export default async function Ideas({ params, searchParams }: {
     const where = [eq(items.kind, "idea"), inArray(items.status, [...FILTERS[f].statuses]), ...textMatch(q), ...(plan ? [wantedByPlan(plan)] : []), ...(tag ? [hasTag(tag.id)] : []), ...byWho];
     const { rows, hasMore } = takePage(await listItems(tx, where, sort, isTeam, { limit: fetchLimit(page), team: isTeam, viewerId: user?.id, queue }), page);
     const total = hasMore || page > 1 ? await countItems(tx, where, { viewerId: user?.id, queue }) : rows.length;
+    // A board with no ideas at all gets the "first idea" state, not "nothing in this filter".
+    const none = rows.length === 0 && !q && f !== "all" && (await countItems(tx, [eq(items.kind, "idea")], { viewerId: user?.id })) === 0;
     const queued = isTeam ? await countItems(tx, [eq(items.kind, "idea")], { queue: true }) : 0;
     const weights = await myVoteWeights(tx, user?.id, rows.map((r) => r.id));
     await decorateRows(tx, project, locale, rows, isTeam);
@@ -92,7 +95,7 @@ export default async function Ideas({ params, searchParams }: {
     }
     const shipped = await tx.select({ number: items.number, title: items.title, updatedAt: items.updatedAt }).from(items)
       .where(and(eq(items.kind, "idea"), eq(items.status, "shipped"), isNull(items.mergedIntoId), isNull(items.deletedAt), eq(items.pending, false))).orderBy(desc(items.updatedAt)).limit(4);
-    return { queued, rows, hasMore, total, voted: new Set(weights.keys()), weights, left: await budgetLeft(tx, project, user?.id), plans, shipped, allTags, tag, members, who, translation };
+    return { none, queued, rows, hasMore, total, voted: new Set(weights.keys()), weights, left: await budgetLeft(tx, project, user?.id), plans, shipped, allTags, tag, members, who, translation };
   });
   const m = await getTranslations("moderation");
   const tg = await getTranslations("tags");
@@ -167,7 +170,7 @@ export default async function Ideas({ params, searchParams }: {
             plan && !q ? <EmptyState title={t("noneForPlan", { plan })} text={t("noneForPlanText")}
               action={<Button asChild variant="outline"><Link href={`?${new URLSearchParams({ sort, f })}`}>{t("allPlans")}</Link></Button>} /> :
             q ? <EmptyState title={t("nothingFor", { q })} text={t("nothingForText")} action={<Button asChild variant="outline"><Link href={`?${new URLSearchParams({ sort, f, ...(plan ? { plan } : {}) })}`}>{t("clearSearch")}</Link></Button>} />
-              : f !== "all" ? <EmptyState title={f === "shipped" ? t("noneShipped") : t("noneActive")} text={t("emptyFilter")}
+              : f !== "all" && !none ? <EmptyState title={f === "shipped" ? t("noneShipped") : t("noneActive")} text={t("emptyFilter")}
                   action={<Button asChild variant="outline"><Link href={href({ f: "all" })}>{t("showAll")}</Link></Button>} />
               : <EmptyState title={t("emptyTitle")} text={user ? t("emptyUser") : t("emptyGuest")} />
           ) : (
@@ -175,8 +178,11 @@ export default async function Ideas({ params, searchParams }: {
               {isTeam && <ListTools count={rows.length} />}
               <TitlesBar className="mb-2" />
               <Panel as="ul" className="divide-y">
-                {rows.map((r) => <ItemRow key={r.id} slug={slug} row={r} voted={voted.has(r.id)} weight={weights.get(r.id)} vote={vote} login={login} locale={locale}
-                  tagHref={(x) => `?${new URLSearchParams({ ...keep, tag: x.name })}`} tagging={isTeam ? { all: allTags, admin: user?.role === "admin" } : undefined} selectable={isTeam} />)}
+                {/* A vote re-sorts the rows on the server; they stay put on screen until the view changes. */}
+                <StableOrder view={JSON.stringify({ ...keep, page })} ids={rows.map((r) => r.id)}>
+                  {rows.map((r) => <ItemRow key={r.id} slug={slug} row={r} voted={voted.has(r.id)} weight={weights.get(r.id)} vote={vote} login={login} locale={locale}
+                    tagHref={(x) => `?${new URLSearchParams({ ...keep, tag: x.name })}`} tagging={isTeam ? { all: allTags, admin: user?.role === "admin" } : undefined} selectable={isTeam} />)}
+                </StableOrder>
               </Panel>
             </TranslationScope>
           )}

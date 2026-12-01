@@ -104,7 +104,7 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
             <div className="mb-3 grid gap-2">
               <form className="relative min-w-0" role="search">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input name="q" defaultValue={q} placeholder={t("search")} aria-label={t("search")} className="h-9 bg-surface pl-9" autoComplete="off" />
+                <Input name="q" defaultValue={q} placeholder={t("searchShort")} aria-label={t("search")} title={t("search")} className="h-9 bg-surface pl-9" autoComplete="off" />
                 {Object.entries(keep).filter(([k]) => k !== "q").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
               </form>
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">

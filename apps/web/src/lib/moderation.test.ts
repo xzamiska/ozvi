@@ -175,6 +175,9 @@ describe.skipIf(!up)("moderation integration", () => {
     await withProject(db, project.id, async (tx) => mod.approveItem(tx, project, tm, await byNumber(n)));
     expect(await ids(ot.id)).toContain(n);
     expect((await deliveries("item.created")).length).toBe(before + 1);
+    // The author hears that the idea is public now (once, in their language).
+    const approved = await withProject(db, project.id, (tx) => tx.select().from(schema.emails).where(eq(schema.emails.kind, "idea_approved")));
+    expect(approved.filter((m) => m.userId === mb.id).map((m) => m.subject)).toEqual(["Nápad zverejnený: Fakturácia v EUR aj CZK"]);
 
     // Team posts are never queued; links send a post to the queue even with moderation off.
     await withSystem(db, (tx) => tx.update(schema.projects).set({ moderateIdeas: false }).where(eq(schema.projects.id, project.id)));

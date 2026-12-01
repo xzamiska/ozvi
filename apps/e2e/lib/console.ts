@@ -2,8 +2,9 @@ import { expect, type Page } from "@playwright/test";
 import { codeIn, lastMail } from "./mail";
 
 /** Signs in to the console (/app) with the e-mailed 6-digit code, as a person would. New addresses get an account. */
-export async function consoleLogin(page: Page, email: string) {
-  await page.goto("/app/login");
+/** `here`: the page is already on the sign-in form (e.g. reached from the pricing table). */
+export async function consoleLogin(page: Page, email: string, opts: { here?: boolean } = {}) {
+  if (!opts.here) await page.goto("/app/login");
   await page.getByLabel("E-mail").fill(email);
   const sentAt = Date.now();
   await page.getByRole("button", { name: "Poslať kód" }).click();

@@ -98,11 +98,14 @@
     },
     "login": {
       "cloudTitle": "Sign in to Ozvi",
+      "startTitle": "Get started with Ozvi",
       "selfTitle": "Ozvi admin",
       "cloudLede": "We’ll e-mail you a sign-in code. No account yet? We’ll create one, free and with no card.",
+      "planNext": "After confirming your e-mail you create your first project, then pay for the {plan} plan.",
       "selfLede": "Access is limited to e-mails in OZVI_ADMIN_EMAILS.",
       "foot": "By continuing, you agree to the <terms>terms of service</terms> and acknowledge the <privacy>privacy policy</privacy>.",
       "denied": "This e-mail doesn’t have access. Sign in with an address on the admin list.",
+      "signedOut": "You are signed out on every device and from every board.",
       "linkExpiredTitle": "This link has expired",
       "linkExpired": "Sign-in links are valid for 15 minutes and work once. Send yourself a new code.",
       "sendNew": "Send a new code",
@@ -149,8 +152,10 @@
       "pickLook": "Pick a look.",
       "noWorkspaceAccess": "You don’t have access to this workspace.",
       "slugTaken": "The address “{slug}” is taken.",
+      "slugReserved": "The address “{slug}” is reserved by Ozvi. Choose another one, for example with your company name.",
       "freeExists": "You already have a free workspace. Add the project there or upgrade to Pro.",
       "planLimit": "The {plan} plan includes {projects}. Upgrade under Plan & usage.",
+      "toPlan": "Open Plan & usage",
       "ownerOnlyBilling": "Only the workspace owner can change billing.",
       "invalidPlan": "Invalid plan.",
       "billingOff": "Payments aren’t configured.",
@@ -938,6 +943,7 @@
       "noneFixedText": "Once we fix a bug, you’ll find it here.",
       "showAll": "Show all",
       "search": "Search bugs (title, description or number)",
+      "searchShort": "Search bugs",
       "exactStatus": "Exact status",
       "anyStatus": "Any status",
       "order": "Order",
@@ -1381,7 +1387,7 @@
       "of": "of",
       "noLimit": "no limit",
       "near": "Close to the plan limit.",
-      "over": "Limit reached."
+      "over": "Limit reached. A higher plan raises it."
     },
     "overview": {
       "projects": "{count, plural, one {# project} other {# projects}}",
@@ -1577,6 +1583,7 @@
         "comment": "Comment",
         "comment_internal": "Internal note",
         "comment_queued": "Comment to approve",
+        "idea_approved": "Approved idea",
         "idea_rejected": "Idea rejected",
         "bug_status": "Bug report status",
         "idea_status": "Idea status",
@@ -1627,7 +1634,11 @@
       "revoke": "Revoke invitation",
       "revokeTitle": "Revoke the invitation for {email}?",
       "revokeText": "The link in the e-mail will stop working. If you change your mind, send a new invitation.",
-      "invite": "Invite to the team"
+      "invite": "Invite to the team",
+      "done": {
+        "removed": "Member removed. They can no longer open the workspace.",
+        "role": "Role changed."
+      }
     },
     "plan": {
       "title": "Plan & usage",
@@ -1636,6 +1647,8 @@
       "paid": "The plan switches as soon as the payment gateway confirms the payment, usually within a minute.",
       "pastDueTitle": "The last payment failed",
       "pastDue": "Update your card with the Invoices and card button, or the workspace will switch to Free.",
+      "wantTitle": "You picked the {plan} plan",
+      "wantText": "Choose how often to pay and continue to checkout. Until you pay, the project runs on the Free plan.",
       "usageTitle": "Usage this month",
       "emails": "E-mails",
       "attachments": "Attachments",
@@ -1758,7 +1771,9 @@
       "deleteButton": "Delete workspace permanently",
       "deleting": "Deleting…",
       "deleteTypeName": "Type the exact workspace name.",
-      "deleted": "The workspace is deleted."
+      "deleted": "The workspace is deleted.",
+      "left": "You left the workspace. Its projects no longer show in your console.",
+      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation."
     }
   },
   "release": {
@@ -1897,6 +1912,11 @@
     "rejectedBody": "The team reviewed your idea “{title}” and decided not to publish it. If you have a question, write to the team.",
     "rejectedBodyReason": "The team reviewed your idea “{title}” and decided not to publish it. They added a message:",
     "rejectedCta": "Open the idea",
+    "approvedSubject": "Idea published: {title}",
+    "approvedSummary": "The team published your idea “{title}”.",
+    "approvedHeading": "Your idea is on the board",
+    "approvedBody": "The team approved your idea “{title}”. Everyone can see it and vote for it now. We’ll write to you when its status changes.",
+    "approvedCta": "Open idea",
     "mergedSubject": "We're tracking this under #{n}: {title}",
     "mergedSummary": "We merged the idea “{title}” with the same idea, #{n}.",
     "mergedHeading": "We're tracking this under #{n}",
@@ -1976,6 +1996,7 @@
     "titleLong": "The title can be at most 200 characters.",
     "bodyLong": "The description can be at most 10,000 characters.",
     "rateLimit": "Too many actions in a short time. Please try again in a moment.",
+    "rateLimitWait": "Too many actions in a short time. Try again in {minutes} min.",
     "tooManyFiles": "You can attach at most {max} files.",
     "fileTooBig": "“{name}” is larger than 10 MB.",
     "fileType": "We don’t support “{name}”. Send an image, PDF or text log.",

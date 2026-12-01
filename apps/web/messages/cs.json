@@ -98,11 +98,14 @@
     },
     "login": {
       "cloudTitle": "Přihlaste se do Ozvi",
+      "startTitle": "Začněte s Ozvi",
       "selfTitle": "Správa Ozvi",
       "cloudLede": "Pošleme vám přihlašovací kód. Pokud účet ještě nemáte, vytvoříme ho zdarma a bez karty.",
+      "planNext": "Po ověření e-mailu založíte první projekt a pak zaplatíte plán {plan}.",
       "selfLede": "Přístup mají e-maily z OZVI_ADMIN_EMAILS.",
       "foot": "Pokračováním souhlasíte s <terms>obchodními podmínkami</terms> a berete na vědomí <privacy>zásady ochrany soukromí</privacy>.",
       "denied": "Tento e-mail nemá přístup. Přihlaste se adresou, která je mezi správci.",
+      "signedOut": "Odhlásili jsme vás na všech zařízeních i ze všech boardů.",
       "linkExpiredTitle": "Odkaz už neplatí",
       "linkExpired": "Přihlašovací odkaz platí 15 minut a dá se použít jen jednou. Pošlete si nový kód.",
       "sendNew": "Poslat nový kód",
@@ -149,8 +152,10 @@
       "pickLook": "Vyberte vzhled.",
       "noWorkspaceAccess": "K tomuto prostoru nemáte přístup.",
       "slugTaken": "Adresa „{slug}“ je obsazená.",
+      "slugReserved": "Adresu „{slug}“ používá Ozvi. Zvolte jinou, třeba s názvem vaší firmy.",
       "freeExists": "Bezplatný prostor už máte. Přidejte nový projekt do něj, nebo přejděte na Pro.",
       "planLimit": "Plán {plan} zahrnuje {projects}. Přejděte na vyšší plán v Plánu a využití.",
+      "toPlan": "Otevřít Plán a využití",
       "ownerOnlyBilling": "Platby může měnit jen vlastník prostoru.",
       "invalidPlan": "Neplatný plán.",
       "billingOff": "Platby nejsou nastavené.",
@@ -938,6 +943,7 @@
       "noneFixedText": "Až některou chybu opravíme, najdete ji tady.",
       "showAll": "Zobrazit všechny",
       "search": "Hledat v chybách (název, popis nebo číslo)",
+      "searchShort": "Hledat v chybách",
       "exactStatus": "Přesný stav",
       "anyStatus": "Jakýkoli stav",
       "order": "Pořadí",
@@ -1381,7 +1387,7 @@
       "of": "z",
       "noLimit": "bez limitu",
       "near": "Blížíte se k limitu plánu.",
-      "over": "Limit je vyčerpán."
+      "over": "Limit je vyčerpán. Vyšší plán ho zvýší."
     },
     "overview": {
       "projects": "{count, plural, one {# projekt} few {# projekty} other {# projektů}}",
@@ -1577,6 +1583,7 @@
         "comment": "Komentář",
         "comment_internal": "Interní poznámka",
         "comment_queued": "Komentář ke schválení",
+        "idea_approved": "Schválený nápad",
         "idea_rejected": "Zamítnutý nápad",
         "bug_status": "Stav hlášení",
         "idea_status": "Stav nápadu",
@@ -1627,7 +1634,11 @@
       "revoke": "Zrušit pozvánku",
       "revokeTitle": "Zrušit pozvánku pro {email}?",
       "revokeText": "Odkaz v e-mailu přestane fungovat. Pokud si to rozmyslíte, pošlete novou pozvánku.",
-      "invite": "Pozvat do týmu"
+      "invite": "Pozvat do týmu",
+      "done": {
+        "removed": "Člena jste odebrali. Do prostoru se už nedostane.",
+        "role": "Roli jsme změnili."
+      }
     },
     "plan": {
       "title": "Plán a využití",
@@ -1636,6 +1647,8 @@
       "paid": "Plán se přepne, jakmile platbu potvrdí platební brána, obvykle do minuty.",
       "pastDueTitle": "Poslední platba selhala",
       "pastDue": "Aktualizujte kartu přes tlačítko Faktury a karta, jinak se prostor přepne na Free.",
+      "wantTitle": "Vybrali jste si plán {plan}",
+      "wantText": "Zvolte období platby a pokračujte k platbě. Dokud nezaplatíte, projekt běží na plánu Free.",
       "usageTitle": "Využití tento měsíc",
       "emails": "E-maily",
       "attachments": "Přílohy",
@@ -1758,7 +1771,9 @@
       "deleteButton": "Smazat prostor natrvalo",
       "deleting": "Mažu…",
       "deleteTypeName": "Napište přesný název prostoru.",
-      "deleted": "Prostor je smazán."
+      "deleted": "Prostor je smazán.",
+      "left": "Z prostoru jste odešli. Jeho projekty v konzoli už neuvidíte.",
+      "noAccess": "K tomuto prostoru už nemáte přístup. Pokud ho potřebujete, požádejte jeho vlastníka o novou pozvánku."
     }
   },
   "release": {
@@ -1897,6 +1912,11 @@
     "rejectedBody": "Váš nápad „{title}“ tým prošel a rozhodl se ho nezveřejnit. Pokud máte dotaz, napište týmu.",
     "rejectedBodyReason": "Váš nápad „{title}“ tým prošel a rozhodl se ho nezveřejnit. Připojil k tomu zprávu:",
     "rejectedCta": "Otevřít nápad",
+    "approvedSubject": "Nápad zveřejněn: {title}",
+    "approvedSummary": "Tým zveřejnil váš nápad „{title}“.",
+    "approvedHeading": "Váš nápad je na boardu",
+    "approvedBody": "Tým schválil váš nápad „{title}“. Teď ho vidí všichni a mohou pro něj hlasovat. Až se změní jeho stav, napíšeme vám.",
+    "approvedCta": "Otevřít nápad",
     "mergedSubject": "Sledujeme to pod #{n}: {title}",
     "mergedSummary": "Nápad „{title}“ jsme spojili se stejným nápadem #{n}.",
     "mergedHeading": "Sledujeme to pod #{n}",
@@ -1976,6 +1996,7 @@
     "titleLong": "Název může mít nejvýš 200 znaků.",
     "bodyLong": "Popis může mít nejvýš 10 000 znaků.",
     "rateLimit": "Příliš mnoho akcí za krátkou dobu. Zkuste to prosím za chvíli.",
+    "rateLimitWait": "Příliš mnoho akcí za krátkou dobu. Zkuste to znovu za {minutes} min.",
     "tooManyFiles": "Přiložit můžete nejvýš {max} souborů.",
     "fileTooBig": "Soubor „{name}“ má víc než 10 MB.",
     "fileType": "Soubor „{name}“ nepodporujeme. Pošlete obrázek, PDF nebo textový log.",

@@ -3,7 +3,7 @@ import { ownFeedback } from "@/lib/own-feedback";
 import { OZVI_VERSION } from "@/lib/version";
 import { schema, withProject } from "@ozvi/db";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ConsoleShell } from "@/components/ozvi/ConsoleNav";
 import { getAccount } from "@/lib/account";
 import { consoleWorkspace } from "@/lib/console";
@@ -32,7 +32,8 @@ export default async function ConsoleLayout({ children, params }: { children: Re
   const account = await getAccount();
   if (!account) redirect("/app/login");
   const ws = await consoleWorkspace(account.id, id);
-  if (!ws) notFound();
+  // Removed from it (or never in it): back to own workspaces with a word, not a bare 404.
+  if (!ws) redirect("/app?noAccess=1");
   const cloud = process.env.OZVI_MODE === "cloud";
   const failures = await recentFailures(ws.projects.map((p) => p.id));
   const own = await ownFeedback();

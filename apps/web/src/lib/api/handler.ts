@@ -70,10 +70,11 @@ function toProblem(e: unknown): ApiProblem {
   if (e instanceof ApiProblem) return e;
   if (e instanceof ApiNotFound) return new ApiProblem("not_found", e.message);
   if (e instanceof CursorError) return new ApiProblem("invalid_cursor", "Start again without cursor, or pass nextCursor from the same list and sort.");
-  if (e instanceof RateLimitError) return new ApiProblem("rate_limited", e.message, {}, { "retry-after": "60" });
+  if (e instanceof RateLimitError) return new ApiProblem("rate_limited", e.message, {}, { "retry-after": String(e.seconds || 60) });
   if (e instanceof ToolError || e instanceof DomainError || e instanceof ValidationError) {
-    // The MCP backend wraps rate limits from the domain as ToolErrors with the same text.
-    if (e.message === new RateLimitError().message) return new ApiProblem("rate_limited", e.message, {}, { "retry-after": "60" });
+    // The MCP backend wraps rate limits from the domain as ToolErrors (rateLimited() keeps the wait).
+    const wait = (e as { rateLimitSeconds?: number }).rateLimitSeconds;
+    if (wait) return new ApiProblem("rate_limited", e.message, {}, { "retry-after": String(wait) });
     return new ApiProblem("unprocessable", e.message);
   }
   console.error("[ozvi] api request failed", e);

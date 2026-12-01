@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { translator } from "@/i18n/messages";
 import { isBlocked } from "@/lib/moderation-rules";
-import { allow, RateLimitError } from "@/lib/ratelimit";
+import { allow, RateLimitError, waitFor } from "@/lib/ratelimit";
 import { applyVote, budgetLeft, voteModeOf, votersSql, votesLabel } from "@/lib/votes";
 import { parseVote } from "@/lib/widget-rules";
 import { readProject, widgetPreflight, widgetRead } from "@/lib/widget-api";
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest, { params }: P) {
   const tw = translator(locale, "widget");
   if (!user) return json({ error: te("signIn") }, 401);
   if (isBlocked(user)) return json({ error: te("blocked") }, 403);
-  if (!allow("vote", user.id)) return json({ error: new RateLimitError(locale).message }, 429);
+  if (!allow("vote", user.id)) return json({ error: new RateLimitError(locale, waitFor(["vote", user.id])).message }, 429);
   const body = parseVote(await req.json().catch(() => null));
   if (!body) return json({ error: tw("form") }, 400);
   const out = await readProject(project, async (tx) => {

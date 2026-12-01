@@ -13,7 +13,7 @@ import { projectOrigin } from "./email/url";
 import { createIssue, getGithub, linkIssue } from "./github";
 import { createItemFor, ValidationError } from "./items";
 import { publishEntry, publishReach, saveEntry } from "./changelog";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, rateLimited, waitFor } from "./ratelimit";
 import { embeddingsConfig, embeddingsFor, embedQuery, findSimilar } from "./similar";
 import { attachProof, listProofs, readProof } from "./proof";
 import { mcpUpdates } from "./release-mcp";
@@ -51,7 +51,8 @@ export async function mcpBackend(auth: TokenAuth, channel: Extract<ItemSource, "
     try {
       return await fn(tx);
     } catch (e) {
-      if (e instanceof DomainError || e instanceof ValidationError || e instanceof RateLimitError) throw new ToolError(e.message);
+      if (e instanceof RateLimitError) throw rateLimited(new ToolError(e.message), e);
+      if (e instanceof DomainError || e instanceof ValidationError) throw new ToolError(e.message);
       throw e;
     }
   });
@@ -256,7 +257,7 @@ export async function mcpBackend(auth: TokenAuth, channel: Extract<ItemSource, "
     }),
 
     addComment: (n, body, internal) => run(async (tx) => {
-      if (!allow("comment", user.id)) throw new RateLimitError(apiLoc);
+      if (!allow("comment", user.id)) throw new RateLimitError(apiLoc, waitFor(["comment", user.id]));
       const c = await addCommentTo(tx, project, user, await mustGet(tx, n), body, internal, channel);
       return { id: c.id, author: authorOf(user), source: sourceOf(c.source), body: c.body, internal: c.internal, pending: c.pending, createdAt: c.createdAt.toISOString() };
     }),
@@ -276,7 +277,7 @@ export async function mcpBackend(auth: TokenAuth, channel: Extract<ItemSource, "
 
     vote: (n, v) => run(async (tx) => {
       if (!customers) throw new ToolError("Voting on behalf of a customer is for team tokens with the triage scope.");
-      if (!allow("vote", `api:${auth.tokenId}`)) throw new RateLimitError(apiLoc);
+      if (!allow("vote", `api:${auth.tokenId}`)) throw new RateLimitError(apiLoc, waitFor(["vote", `api:${auth.tokenId}`]));
       const item = await idea(tx, n);
       const who = (await voterFor(tx, v, true))!;
       const customer = { known: who.known, email: who.email, externalId: who.user.externalId, trust: trustOf(who.user) };
@@ -512,7 +513,8 @@ export async function mcpBackend(auth: TokenAuth, channel: Extract<ItemSource, "
         const number = await createItemFor(project, user, { kind: a.kind, title: a.title, body: a.body, context: { appVersion: channel === "api" ? "API" : "MCP" }, files: [], source: channel });
         return run(async (tx) => toMcp((await itemByNumber(tx, number))!, user));
       } catch (e) {
-        if (e instanceof ValidationError || e instanceof RateLimitError || e instanceof DomainError) throw new ToolError(e.message);
+        if (e instanceof RateLimitError) throw rateLimited(new ToolError(e.message), e);
+        if (e instanceof ValidationError || e instanceof DomainError) throw new ToolError(e.message);
         throw e;
       }
     },
@@ -520,7 +522,7 @@ export async function mcpBackend(auth: TokenAuth, channel: Extract<ItemSource, "
     submitInsight: async (a) => {
       if (!customers) throw new ToolError("Insights are for team tokens with the triage scope.");
       if (!sectionOn(project, "ideas")) throw sectionOff("ideas");
-      if (!allow("item", user.id)) throw new ToolError(new RateLimitError().message);
+      if (!allow("item", user.id)) { const e = new RateLimitError(undefined, waitFor(["item", user.id])); throw rateLimited(new ToolError(e.message), e); }
       const queryVector = !a.match && aiAllowed ? await embedQuery(`${a.title}\n\n${a.text}`) : null;
       return run(async (tx) => {
         const r = await submitInsight(tx, project, user, a, { queryVector, mustGet });
@@ -537,7 +539,7 @@ export async function mcpBackend(auth: TokenAuth, channel: Extract<ItemSource, "
     },
 
     comment: (n, body, internal) => run(async (tx) => {
-      if (!allow("comment", user.id)) throw new RateLimitError();
+      if (!allow("comment", user.id)) throw new RateLimitError(undefined, waitFor(["comment", user.id]));
       await addCommentTo(tx, project, user, await mustGet(tx, n), body, internal, channel);
     }),
 

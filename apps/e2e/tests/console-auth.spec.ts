@@ -16,6 +16,24 @@ test.describe("console sign-in and first project", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Nápady" })).toBeVisible();
   });
 
+  test("the app name typed before the page has finished loading stays in the new project form", async ({ page }) => {
+    await consoleLogin(page, email("np-early"));
+    await gotoNewProject(page);
+    // A slow phone: the form is on screen (server-rendered, name field focused) before its JavaScript runs.
+    let release!: () => void;
+    const loaded = new Promise<void>((r) => { release = r; });
+    await page.route("**/_next/static/chunks/**", async (route) => { await loaded; await route.continue(); });
+    await page.goto("/app/new", { waitUntil: "commit" });
+    await page.locator("#np-name").pressSequentially("Faktúry Plus");
+    release();
+    await page.waitForLoadState("load");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByLabel("Názov aplikácie")).toHaveValue("Faktúry Plus");
+    // The address is suggested from it, as when typed after loading.
+    await expect(page.getByLabel("Adresa boardu")).toHaveValue("faktury-plus");
+    await page.unroute("**/_next/static/chunks/**");
+  });
+
   test("the e-mailed link signs in only after a click (mail scanners cannot use it up)", async ({ page, request }) => {
     const me = email("link");
     await page.goto("/app/login");
@@ -51,7 +69,14 @@ test.describe("console sign-in and first project", () => {
     await page.getByLabel("Názov aplikácie").fill("Rezervované");
     await page.getByLabel("Adresa boardu").fill("admin");
     await page.getByRole("button", { name: "Založiť projekt" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /adresu|adresa/i })).toBeVisible();
+    // The error names the word and sits at the address field (not under the theme picker), which is marked invalid.
+    const slug = page.getByLabel("Adresa boardu");
+    await expect(page.locator("form").getByRole("alert")).toHaveText("Adresu „admin“ používa Ozvi. Zvoľte inú, napríklad s názvom vašej firmy.");
+    await expect(slug).toHaveAttribute("aria-invalid", "true");
+    await expect(slug).toHaveAccessibleDescription(/používa Ozvi/);
+    const [field, alert, looks] = await Promise.all([slug.boundingBox(), page.locator("form").getByRole("alert").boundingBox(), page.getByRole("group", { name: "Vzhľad" }).boundingBox()]);
+    expect(alert!.y).toBeGreaterThan(field!.y);
+    expect(alert!.y).toBeLessThan(looks!.y);
     await expect(page).toHaveURL(/\/app\/new/);
   });
 });

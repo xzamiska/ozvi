@@ -135,8 +135,15 @@ test.describe("console overview and plan limits", () => {
   test("Free has one project: a second one is refused with the plan message", async ({ page }) => {
     const { ws } = await freeWorkspace(page);
     const slug = uniq("second").toLowerCase();
+    // Said before anything is filled in, with the way to a higher plan.
+    await page.goto(`/app/new?w=${ws}`);
+    const before = page.locator("form").getByRole("status");
+    await expect(before).toContainText("Plán Free má 1 projekt. Prejdite na vyšší plán v Pláne a využití.");
+    await expect(before.getByRole("link", { name: "Otvoriť Plán a využitie" })).toHaveAttribute("href", `/app/w/${ws}/plan`);
     await tryProject(page, ws, "Druhý projekt", slug);
-    await expect(page.getByText("Plán Free má 1 projekt. Prejdite na vyšší plán v Pláne a využití.")).toBeVisible();
+    const refused = page.locator("form").getByRole("alert");
+    await expect(refused).toContainText("Plán Free má 1 projekt. Prejdite na vyšší plán v Pláne a využití.");
+    await expect(refused.getByRole("link", { name: "Otvoriť Plán a využitie" })).toBeVisible();
     expect(await db.query.projects.findFirst({ where: eq(schema.projects.slug, slug) })).toBeUndefined();
   });
 
@@ -190,7 +197,7 @@ test.describe("console overview and plan limits", () => {
     await createProject(page, "Pro tri", uniq("pro3").toLowerCase());
     const fourth = uniq("pro4").toLowerCase();
     await tryProject(page, ws, "Pro štyri", fourth);
-    await expect(page.getByText("Plán Pro má 3 projekty. Prejdite na vyšší plán v Pláne a využití.")).toBeVisible();
+    await expect(page.locator("form").getByRole("alert")).toContainText("Plán Pro má 3 projekty. Prejdite na vyšší plán v Pláne a využití.");
 
     // Custom domain is now allowed: saving it shows the DNS records to set.
     await page.goto(`/app/open/${slug}?to=admin`);
@@ -456,6 +463,7 @@ test.describe("account", () => {
     await page.goto("/app/account");
     await page.getByRole("button", { name: "Odhlásiť sa všade" }).click();
     await page.waitForURL(/\/app\/login/);
+    await expect(page.getByText("Odhlásili sme vás na všetkých zariadeniach aj zo všetkých boardov.")).toBeVisible();
     await other.goto(`/app/w/${ws}`);
     await expect(other).toHaveURL(/\/app\/login/);
     await ctx.close();
@@ -734,4 +742,27 @@ test.describe("public site", () => {
       expect(over, `${p}: ${(await overflowingElements(page)).join(", ")}`).toBeLessThanOrEqual(0);
     }
   });
+});
+
+test("a paid plan picked on the pricing table survives sign-up and the first project: the plan page offers it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#pricing").getByRole("link", { name: "Vybrať Pro" }).first().click();
+  await expect(page).toHaveURL(/\/app\/login\?plan=pro/);
+  await expect(page.getByRole("heading", { name: "Začnite s Ozvi" })).toBeVisible();
+  await expect(page.getByText("Po overení e-mailu založíte prvý projekt a potom zaplatíte plán Pro.")).toBeVisible();
+  await consoleLogin(page, email("wants-pro"), { here: true });
+  await expect(page).toHaveURL(/\/app\/new\?plan=pro/);
+  await page.getByLabel("Názov aplikácie").fill("Chcem Pro");
+  await page.getByLabel("Adresa boardu").fill(uniq("pro").toLowerCase());
+  await page.getByRole("button", { name: "Založiť projekt" }).click();
+  await page.waitForURL(/\/app\/w\/[0-9a-f-]{36}\/plan\?want=pro/);
+  await expect(page.getByText("Vybrali ste si plán Pro")).toBeVisible();
+});
+
+test("“Začať zadarmo” from the pricing table opens sign-up as a start, not as “Prihláste sa”", async ({ page }) => {
+  await page.goto("/");
+  const free = page.locator("#pricing").getByRole("link", { name: /^Začať/ }).first();
+  await free.click();
+  await expect(page).toHaveURL(/\/app\/login\?start=1/);
+  await expect(page.getByRole("heading", { name: "Začnite s Ozvi" })).toBeVisible();
 });

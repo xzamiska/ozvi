@@ -1,5 +1,5 @@
 import { PLAN_LIMITS, type PlanName } from "@ozvi/db";
-import { AlertTriangle, ArrowUpRight, CheckCircle2, Plug, Plus, Settings, UserRound } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CheckCircle2, Plug, Plus, Settings, UserRound, Info } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActivityLine, ago, bytes, Card, ConsoleHead, Meter, SectionHead, Stat } from "@/components/ozvi/console";
@@ -17,9 +17,9 @@ export const generateMetadata = consoleTitle("overview");
 
 export const dynamic = "force-dynamic";
 
-export default async function Overview({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; workspaceDeleted?: string }> }) {
+export default async function Overview({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; workspaceDeleted?: string; left?: string; noAccess?: string }> }) {
   const { id } = await params;
-  const { created, workspaceDeleted } = await searchParams;
+  const { created, workspaceDeleted, left, noAccess } = await searchParams;
   const tSet = await getTranslations("console.settings");
   const account = await getAccount();
   if (!account) redirect("/app/login");
@@ -55,8 +55,8 @@ export default async function Overview({ params, searchParams }: { params: Promi
       />
 
       <div className="mb-8 grid gap-3 empty:hidden">
-        {workspaceDeleted && (
-          <p role="status" className="flex items-center gap-2 rounded-xl border bg-surface px-5 py-3 text-[14px] font-medium"><CheckCircle2 className="size-4 text-success" aria-hidden />{tSet("deleted")}</p>
+        {(workspaceDeleted || left || noAccess) && (
+          <p role="status" className="flex items-center gap-2 rounded-xl border bg-surface px-5 py-3 text-[14px] font-medium">{noAccess && !workspaceDeleted && !left ? <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden /> : <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />}{tSet(workspaceDeleted ? "deleted" : left ? "left" : "noAccess")}</p>
         )}
         {fresh && (
           <div role="status" className="grid gap-4 rounded-xl border border-brand-line bg-brand-soft/50 px-5 py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">

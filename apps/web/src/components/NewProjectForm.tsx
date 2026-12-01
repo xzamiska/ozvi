@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +13,11 @@ import { createProject, type NewProjectState } from "@/lib/app-actions";
 const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 41);
 const labelCls = "text-[14px] font-semibold";
 
-export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspace = false }: {
+export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspace = false, plan = null, full = {} }: {
+  /** Workspaces at their plan's project limit: what to say and where to raise it. */
+  full?: Record<string, { text: string; href: string; label: string }>;
+  /** A paid plan picked on the pricing table: after creating, the console goes on to its checkout. */
+  plan?: string | null;
   workspaces: { id: string; name: string }[];
   initial?: string;
   /** The project founds a new workspace instead of joining an existing one. */
@@ -25,20 +29,28 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
   const t = useTranslations("account.newProject");
   const v = useTranslations("forms.validation");
   const [name, setName] = useState("");
+  const [ws, setWs] = useState(workspaces.some((w) => w.id === initial) ? initial! : workspaces[0]?.id ?? "");
+  const limit = !newWorkspace ? full[ws] : undefined;
+  // The name field is focused from the start: on a slow phone people type before this script runs. That text is
+  // in the field but not in the state; take it over, or the next render erases it (and the address stays empty).
+  const nameRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { const typed = nameRef.current?.value; if (typed) setName((x) => x || typed); }, []);
   const [slug, setSlug] = useState("");
   const [touched, setTouched] = useState(false);
   const shown = touched ? slug : slugify(name);
   const prefix = base ? `${base}/` : "/";
   useEffect(() => {
-    if (state.created) window.location.assign(`/app?created=${encodeURIComponent(state.created)}`);
-  }, [state.created]);
+    if (state.created) window.location.assign(`/app?created=${encodeURIComponent(state.created)}${plan ? `&plan=${encodeURIComponent(plan)}` : ""}`);
+  }, [state.created, plan]);
 
   return (
     <form action={action} className="grid gap-7 rounded-xl border bg-surface p-5 sm:p-7">
       <div className="grid gap-2">
         <Label htmlFor="np-name" className={labelCls}>{t("appName")}</Label>
-        <Input id="np-name" name="name" required minLength={2} maxLength={60} autoFocus value={name} onChange={(e) => setName(e.target.value)}
-          placeholder={t("appPlaceholder")} className="h-11 text-[16px]" autoComplete="off" />
+        <Input ref={nameRef} id="np-name" name="name" required minLength={2} maxLength={60} autoFocus value={name} onChange={(e) => setName(e.target.value)}
+          placeholder={t("appPlaceholder")} className="h-11 text-[16px]" autoComplete="off"
+          aria-invalid={state.field === "name" ? "true" : undefined} aria-describedby={state.field === "name" ? "np-error" : undefined} />
+        {state.field === "name" && <FieldError text={state.error!} />}
       </div>
 
       <div className="grid gap-2">
@@ -48,10 +60,11 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
             {prefix}
           </span>
           <input id="np-slug" name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,40}" data-error={v("slug")} value={shown} spellCheck={false} autoComplete="off"
-            aria-describedby="np-prefix np-slug-hint"
+            aria-describedby={state.field === "slug" ? "np-prefix np-error np-slug-hint" : "np-prefix np-slug-hint"} aria-invalid={state.field === "slug" ? "true" : undefined}
             onChange={(e) => { setTouched(true); setSlug(slugify(e.target.value)); }}
             className="h-11 min-w-0 flex-1 bg-transparent px-3 font-mono text-[15px] outline-none" />
         </div>
+        {state.field === "slug" && <FieldError text={state.error!} />}
         <p id="np-slug-hint" className="text-[13px] text-muted-foreground">{t("slugHint")} <span className="break-all sm:hidden">{t("boardAt")}<span className="font-mono text-foreground">{prefix}{shown || "…"}</span>.</span></p>
       </div>
 
@@ -59,13 +72,19 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
       {!newWorkspace && workspaces.length > 1 && (
         <div className="grid gap-2">
           <Label htmlFor="np-ws" className={labelCls}>{t("workspace")}</Label>
-          <Select name="workspace" defaultValue={workspaces.some((w) => w.id === initial) ? initial : workspaces[0]!.id}>
+          <Select name="workspace" value={ws} onValueChange={setWs}>
             <SelectTrigger id="np-ws" className="h-11! w-full sm:max-w-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{workspaces.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
           </Select>
         </div>
       )}
       {!newWorkspace && workspaces.length === 1 && <input type="hidden" name="workspace" value={workspaces[0]!.id} />}
+      {limit && (
+        <div className="grid gap-1.5 rounded-lg border border-warn/40 bg-warn/10 px-3.5 py-3" role="status">
+          <p className="text-[14px] font-medium">{limit.text}</p>
+          <Link href={limit.href} className="text-[14px] font-medium text-brand-text hover:underline">{limit.label}</Link>
+        </div>
+      )}
 
       <fieldset className="grid gap-3">
         <legend className={`${labelCls} mb-2`}>{t("look")}</legend>
@@ -90,7 +109,7 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
         </div>
       </fieldset>
 
-      {state.error && (
+      {state.error && !state.field && (
         <div className="grid gap-1.5" role="alert">
           <p className="text-[14px] font-medium text-destructive">{state.error}</p>
           {state.link && <Link href={state.link.href} className="text-[14px] font-medium text-brand-text hover:underline">{state.link.label}</Link>}
@@ -103,4 +122,9 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
       </div>
     </form>
   );
+}
+
+/** A server error next to the field it is about (NewProjectState.field). */
+function FieldError({ text }: { text: string }) {
+  return <p id="np-error" role="alert" className="text-[14px] font-medium text-destructive">{text}</p>;
 }

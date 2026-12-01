@@ -9,7 +9,7 @@ import { corsHeaders } from "@/lib/cors";
 import { db } from "@/lib/db";
 import { createItem, ValidationError } from "@/lib/items";
 import { DomainError } from "@/lib/domain";
-import { allow, RateLimitError } from "@/lib/ratelimit";
+import { allow, RateLimitError, waitFor } from "@/lib/ratelimit";
 import { userFromToken } from "@/lib/sso";
 import { appOrigin, requestOrigin } from "@/lib/email/url";
 import { widgetLocale } from "@/lib/widget-api";
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
     return fail(403, t("origin"));
   }
   const ip = clientIp(req.headers);
-  if (!allow("widgetIp", `${project.id}:${ip}`)) return fail(429, new RateLimitError(locale).message);
+  if (!allow("widgetIp", `${project.id}:${ip}`)) return fail(429, new RateLimitError(locale, waitFor(["widgetIp", `${project.id}:${ip}`])).message);
 
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   let user;

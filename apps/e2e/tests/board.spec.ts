@@ -98,8 +98,11 @@ test.describe("public board", () => {
     await g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).click();
     await expect(g.getByRole("heading", { name: "Prihláste sa" })).toBeVisible();
     await g.goBack();
+    // WebKit returns from goBack() before the idea page is back; measuring then hits the page being replaced.
+    await expect(g).toHaveURL(new RegExp(`/${b.slug}/i/${n}$`));
+    await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ })).toBeVisible();
     // The page fits the phone: no sideways scrolling.
-    expect(await g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await expect.poll(() => g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1).catch(() => null)).toBe(true);
     await guest.close(); await ann.ctx.close();
   });
 
@@ -422,6 +425,11 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/unanswered`);
     await expect(nav.getByRole("link", { name: /Bez odpovede/ })).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/bugs?s=all`);
+    // Every filter and the sort are on screen (the row used to scroll sideways with no cue); the search hint is not cut.
+    const main = page.getByRole("main");
+    for (const name of ["Najstaršie", "Najviac dotknutých"]) await expect(main.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("combobox", { name: "Rieši" })).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("searchbox", { name: "Hľadať v chybách (názov, popis alebo číslo)" }).or(main.getByLabel("Hľadať v chybách (názov, popis alebo číslo)"))).toHaveAttribute("placeholder", "Hľadať v chybách");
     await page.getByRole("checkbox", { name: `Vybrať #${n1}` }).check();
     const bar = page.locator("form#bulk");
     await expect(bar).toBeVisible();
@@ -668,6 +676,46 @@ test.describe("public board", () => {
     await ann.page.goto(`/${b.slug}/bugs?s=fixed`);
     await expect(ann.page.getByRole("link", { name: title })).toBeVisible();
     await guest.close(); await ann.ctx.close(); await ben.ctx.close();
+  });
+
+  test("a new board without ideas invites the first one instead of saying the filter is empty", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    await ann.page.goto(`/${b.slug}/ideas`);
+    await expect(ann.page.getByText("Zatiaľ tu nič nie je")).toBeVisible();
+    await expect(ann.page.getByText("Navrhnite prvý nápad, ostatní zaň budú môcť hlasovať.")).toBeVisible();
+    await expect(ann.page.getByText("Žiadne aktívne nápady")).toHaveCount(0);
+    // Once there is an idea, an empty filter says so as before.
+    await createItem(ann.page, b.slug, "idea", uniq("Prvý nápad"));
+    await ann.page.goto(`/${b.slug}/ideas?f=shipped`);
+    await expect(ann.page.getByText("V tomto filtri nič nie je.")).toBeVisible();
+    await ann.ctx.close();
+  });
+
+  test("a vote in the list does not move the row away under the pointer; a reload shows the new order", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const first = uniq("Starší nápad"), second = uniq("Novší nápad");
+    const n1 = await createItem(ann.page, b.slug, "idea", first);
+    await createItem(ann.page, b.slug, "idea", second);
+    const ben = await boardUser(browser, b, "ben");
+    await ben.page.goto(`/${b.slug}/i/${n1}`);
+    await act(ben.page, () => ben.page.getByRole("button", { name: /^Hlasovať, 0 hlasov/ }).click());
+
+    // Top: the older idea leads with Ben's vote. Carl's vote for the newer one ties them, and a tie puts the newer first.
+    const carl = await boardUser(browser, b, "carl");
+    const p = carl.page;
+    await p.goto(`/${b.slug}/ideas?sort=top`);
+    const titles = () => p.getByRole("main").getByRole("link", { name: new RegExp(`${first}|${second}`) }).allTextContents();
+    await expect.poll(titles).toEqual([first, second]);
+    const row = p.getByRole("listitem").filter({ hasText: second });
+    await act(p, () => row.getByRole("button", { name: /^Hlasovať, 0 hlasov/ }).click());
+    await expect(row.getByRole("button", { name: /^Zrušiť hlas, 1 hlas/ })).toBeVisible();
+    await p.waitForLoadState("networkidle");
+    expect(await titles()).toEqual([first, second]);
+    await p.reload();
+    await expect.poll(titles).toEqual([second, first]);
+    await ann.ctx.close(); await ben.ctx.close(); await carl.ctx.close();
   });
 
   test("text typed before the page has finished loading stays in the new idea form", async ({ page, browser }) => {

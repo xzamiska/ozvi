@@ -53,7 +53,7 @@ export function ListTools({ count }: { count: number }) {
         {t("selectAll", { n: count })}
       </label>
       <button type="button" aria-pressed={dense} onClick={toggleDense}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:text-foreground">
+        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2 font-medium whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:text-foreground">
         {dense ? <Rows4 aria-hidden className="size-4" /> : <Rows3 aria-hidden className="size-4" />}{t("dense")}
       </button>
     </div>

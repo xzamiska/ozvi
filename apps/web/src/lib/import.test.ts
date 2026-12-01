@@ -238,6 +238,25 @@ describe.skipIf(!migrated)("import engine (DB)", () => {
     expect(await counts()).toEqual(before);
   });
 
+  it("imported history does not flood \"Bez odpovede\": waiting starts with what happens after the import", async () => {
+    const { unansweredWhere } = await import("./unanswered");
+    let comment = "";
+    const waiting = () => withProject(db, project.id, async (tx) => (await tx.select({ title: schema.items.title }).from(schema.items).where(unansweredWhere(7))).map((r) => r.title));
+    // Dark mode was posted in March 2024 on the old board: not someone waiting today.
+    expect(await waiting()).not.toContain("Dark mode");
+    // A customer writes on it after the import: now they wait (from that comment).
+    await withProject(db, project.id, async (tx) => {
+      const dark = (await tx.select().from(schema.items).where(eq(schema.items.title, "Dark mode")))[0]!;
+      const member = (await tx.select().from(schema.users).where(eq(schema.users.role, "member")))[0]!;
+      return (await tx.insert(schema.comments).values({ projectId: project.id, itemId: dark.id, authorId: member.id, body: "Stále by sa hodil.", createdAt: new Date(Date.now() + 8 * 86_400_000) }).returning())[0]!;
+    }).then((c) => (comment = c.id));
+    const later = new Date(Date.now() + 16 * 86_400_000);
+    const due = await withProject(db, project.id, async (tx) => (await tx.select({ title: schema.items.title }).from(schema.items).where(unansweredWhere(7, later))).map((r) => r.title));
+    expect(due).toContain("Dark mode");
+    // Leave the run as it was for the export and undo cases below.
+    await withProject(db, project.id, (tx) => tx.delete(schema.comments).where(eq(schema.comments.id, comment)));
+  });
+
   it("exports what was imported, formula-safe, with weighted votes and voter companies", async () => {
     const csvRun = await newRun("canny");
     const text = fixture("canny-posts.csv");
