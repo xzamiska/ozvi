@@ -290,6 +290,19 @@ export async function notifyRejected(tx: Tx, project: Project, item: Item, actor
   return enqueue(tx, project, "idea_rejected", [item.authorId], (t) => rejectionMail(t, item, reason, itemUrl(project, item)));
 }
 
+/** The team approved a queued idea: its author hears it is public now (rejection has its own e-mail). */
+export async function notifyApproved(tx: Tx, project: Project, item: Item, actorId: string) {
+  if (!item.authorId || item.authorId === actorId) return 0;
+  const url = itemUrl(project, item);
+  return enqueue(tx, project, "idea_approved", [item.authorId], (t) => ({
+    subject: t("approvedSubject", { title: item.title }),
+    summary: t("approvedSummary", { title: item.title }),
+    heading: t("approvedHeading"),
+    paragraphs: [t("approvedBody", { title: item.title })],
+    cta: { label: t("approvedCta"), href: url },
+  }));
+}
+
 /**
  * Someone on the team gave items to a colleague: tell the colleague once, however many items (bulk), unless they
  * switched assignment e-mails off ("My data" → Team e-mails). Team mail, never the customer.

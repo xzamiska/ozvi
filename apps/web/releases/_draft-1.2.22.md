@@ -11,3 +11,4 @@ breaking: false
 - Rovnako názov aplikácie pri zakladaní nového projektu: ak ho stihnete napísať pred načítaním stránky, ostane a adresa boardu sa z neho doplní.
 - Pri hlasovaní podľa dôležitosti blok „Novinka“ ukazuje počet ľudí, ktorí dostanú e-mail, nie súčet ich bodov.
 - Autor a komentujúci, ktorým prišiel e-mail „Vydané“, už k tomu istému nápadu nedostanú aj e-mail s novinkou. Hlasujúci ju dostanú ako doteraz a počet pred zverejnením s tým počíta.
+- Keď tím schváli nápad čakajúci na schválenie, autorovi príde e-mail, že je zverejnený. Doteraz sa dozvedel len o zamietnutí.
