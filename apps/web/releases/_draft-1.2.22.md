@@ -8,4 +8,5 @@ breaking: false
 
 ### Opravy
 - Text napísaný do formulára nového nápadu ešte pred úplným načítaním stránky sa už nestratí.
+- Rovnako názov aplikácie pri zakladaní nového projektu: ak ho stihnete napísať pred načítaním stránky, ostane a adresa boardu sa z neho doplní.
 - Pri hlasovaní podľa dôležitosti blok „Novinka“ ukazuje počet ľudí, ktorí dostanú e-mail, nie súčet ich bodov.

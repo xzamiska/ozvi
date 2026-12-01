@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +25,10 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
   const t = useTranslations("account.newProject");
   const v = useTranslations("forms.validation");
   const [name, setName] = useState("");
+  // The name field is focused from the start: on a slow phone people type before this script runs. That text is
+  // in the field but not in the state; take it over, or the next render erases it (and the address stays empty).
+  const nameRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { const typed = nameRef.current?.value; if (typed) setName((x) => x || typed); }, []);
   const [slug, setSlug] = useState("");
   const [touched, setTouched] = useState(false);
   const shown = touched ? slug : slugify(name);
@@ -37,7 +41,7 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
     <form action={action} className="grid gap-7 rounded-xl border bg-surface p-5 sm:p-7">
       <div className="grid gap-2">
         <Label htmlFor="np-name" className={labelCls}>{t("appName")}</Label>
-        <Input id="np-name" name="name" required minLength={2} maxLength={60} autoFocus value={name} onChange={(e) => setName(e.target.value)}
+        <Input ref={nameRef} id="np-name" name="name" required minLength={2} maxLength={60} autoFocus value={name} onChange={(e) => setName(e.target.value)}
           placeholder={t("appPlaceholder")} className="h-11 text-[16px]" autoComplete="off" />
       </div>
 
