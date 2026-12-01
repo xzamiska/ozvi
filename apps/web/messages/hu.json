@@ -149,6 +149,7 @@
       "pickLook": "Válassz megjelenést.",
       "noWorkspaceAccess": "Nincs hozzáférésed ehhez a munkaterülethez.",
       "slugTaken": "A(z) „{slug}” cím már foglalt.",
+      "slugReserved": "A(z) „{slug}” címet az Ozvi használja. Válassz másikat, például a céged nevével.",
       "freeExists": "Már van ingyenes munkaterületed. Ott add hozzá a projektet, vagy válts Pro csomagra.",
       "planLimit": "A(z) {plan} csomag ennyit tartalmaz: {projects}. Válts magasabb csomagra a Csomag és használat oldalon.",
       "ownerOnlyBilling": "A számlázást csak a munkaterület tulajdonosa módosíthatja.",

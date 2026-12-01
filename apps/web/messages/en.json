@@ -149,6 +149,7 @@
       "pickLook": "Pick a look.",
       "noWorkspaceAccess": "You don’t have access to this workspace.",
       "slugTaken": "The address “{slug}” is taken.",
+      "slugReserved": "The address “{slug}” is reserved by Ozvi. Choose another one, for example with your company name.",
       "freeExists": "You already have a free workspace. Add the project there or upgrade to Pro.",
       "planLimit": "The {plan} plan includes {projects}. Upgrade under Plan & usage.",
       "ownerOnlyBilling": "Only the workspace owner can change billing.",

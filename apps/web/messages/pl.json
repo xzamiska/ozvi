@@ -149,6 +149,7 @@
       "pickLook": "Wybierz wygląd.",
       "noWorkspaceAccess": "Nie masz dostępu do tej przestrzeni roboczej.",
       "slugTaken": "Adres „{slug}” jest zajęty.",
+      "slugReserved": "Adres „{slug}” jest zarezerwowany przez Ozvi. Wybierz inny, na przykład z nazwą swojej firmy.",
       "freeExists": "Masz już bezpłatną przestrzeń roboczą. Dodaj projekt tam albo przejdź na plan Pro.",
       "planLimit": "Plan {plan} obejmuje {projects}. Zmień plan w sekcji Plan i wykorzystanie.",
       "ownerOnlyBilling": "Płatności może zmieniać tylko właściciel przestrzeni roboczej.",

@@ -149,6 +149,7 @@
       "pickLook": "Vyberte vzhľad.",
       "noWorkspaceAccess": "K tomuto priestoru nemáte prístup.",
       "slugTaken": "Adresa „{slug}“ je obsadená.",
+      "slugReserved": "Adresu „{slug}“ používa Ozvi. Zvoľte inú, napríklad s názvom vašej firmy.",
       "freeExists": "Bezplatný priestor už máte. Nový projekt pridajte doň alebo prejdite na Pro.",
       "planLimit": "Plán {plan} má {projects}. Prejdite na vyšší plán v Pláne a využití.",
       "ownerOnlyBilling": "Platby môže meniť len vlastník priestoru.",

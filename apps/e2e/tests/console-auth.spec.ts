@@ -69,7 +69,14 @@ test.describe("console sign-in and first project", () => {
     await page.getByLabel("Názov aplikácie").fill("Rezervované");
     await page.getByLabel("Adresa boardu").fill("admin");
     await page.getByRole("button", { name: "Založiť projekt" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /adresu|adresa/i })).toBeVisible();
+    // The error names the word and sits at the address field (not under the theme picker), which is marked invalid.
+    const slug = page.getByLabel("Adresa boardu");
+    await expect(page.locator("form").getByRole("alert")).toHaveText("Adresu „admin“ používa Ozvi. Zvoľte inú, napríklad s názvom vašej firmy.");
+    await expect(slug).toHaveAttribute("aria-invalid", "true");
+    await expect(slug).toHaveAccessibleDescription(/používa Ozvi/);
+    const [field, alert, looks] = await Promise.all([slug.boundingBox(), page.locator("form").getByRole("alert").boundingBox(), page.getByRole("group", { name: "Vzhľad" }).boundingBox()]);
+    expect(alert!.y).toBeGreaterThan(field!.y);
+    expect(alert!.y).toBeLessThan(looks!.y);
     await expect(page).toHaveURL(/\/app\/new/);
   });
 });

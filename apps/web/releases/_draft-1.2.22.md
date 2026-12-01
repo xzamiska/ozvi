@@ -16,3 +16,4 @@ breaking: false
 - Po zahlasovaní v zozname nápadov riadok ostane na mieste a neuskočí spod kurzora. Nové poradie uvidíte po obnovení stránky alebo zmene triedenia.
 - Nový board bez nápadov už nehlási „Žiadne aktívne nápady“, ale vyzve na prvý nápad.
 - Na telefóne sa filtre a triedenie v zoznamoch zalomia na ďalší riadok namiesto toho, aby sa skrývali za okrajom obrazovky, a vyhľadávanie v chybách už nemá odrezaný text.
+- Pri zakladaní projektu sa chyba v adrese boardu ukáže priamo pri adrese, nie až pod výberom vzhľadu. Ak je adresa vyhradená, hláška povie, ktoré slovo používa Ozvi.

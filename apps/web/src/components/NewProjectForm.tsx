@@ -42,7 +42,9 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
       <div className="grid gap-2">
         <Label htmlFor="np-name" className={labelCls}>{t("appName")}</Label>
         <Input ref={nameRef} id="np-name" name="name" required minLength={2} maxLength={60} autoFocus value={name} onChange={(e) => setName(e.target.value)}
-          placeholder={t("appPlaceholder")} className="h-11 text-[16px]" autoComplete="off" />
+          placeholder={t("appPlaceholder")} className="h-11 text-[16px]" autoComplete="off"
+          aria-invalid={state.field === "name" ? "true" : undefined} aria-describedby={state.field === "name" ? "np-error" : undefined} />
+        {state.field === "name" && <FieldError text={state.error!} />}
       </div>
 
       <div className="grid gap-2">
@@ -52,10 +54,11 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
             {prefix}
           </span>
           <input id="np-slug" name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,40}" data-error={v("slug")} value={shown} spellCheck={false} autoComplete="off"
-            aria-describedby="np-prefix np-slug-hint"
+            aria-describedby={state.field === "slug" ? "np-prefix np-error np-slug-hint" : "np-prefix np-slug-hint"} aria-invalid={state.field === "slug" ? "true" : undefined}
             onChange={(e) => { setTouched(true); setSlug(slugify(e.target.value)); }}
             className="h-11 min-w-0 flex-1 bg-transparent px-3 font-mono text-[15px] outline-none" />
         </div>
+        {state.field === "slug" && <FieldError text={state.error!} />}
         <p id="np-slug-hint" className="text-[13px] text-muted-foreground">{t("slugHint")} <span className="break-all sm:hidden">{t("boardAt")}<span className="font-mono text-foreground">{prefix}{shown || "…"}</span>.</span></p>
       </div>
 
@@ -94,7 +97,7 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
         </div>
       </fieldset>
 
-      {state.error && (
+      {state.error && !state.field && (
         <div className="grid gap-1.5" role="alert">
           <p className="text-[14px] font-medium text-destructive">{state.error}</p>
           {state.link && <Link href={state.link.href} className="text-[14px] font-medium text-brand-text hover:underline">{state.link.label}</Link>}
@@ -107,4 +110,9 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
       </div>
     </form>
   );
+}
+
+/** A server error next to the field it is about (NewProjectState.field). */
+function FieldError({ text }: { text: string }) {
+  return <p id="np-error" role="alert" className="text-[14px] font-medium text-destructive">{text}</p>;
 }

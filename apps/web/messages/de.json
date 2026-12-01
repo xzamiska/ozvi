@@ -149,6 +149,7 @@
       "pickLook": "Wählen Sie ein Aussehen.",
       "noWorkspaceAccess": "Sie haben keinen Zugriff auf diesen Workspace.",
       "slugTaken": "Die Adresse „{slug}“ ist bereits vergeben.",
+      "slugReserved": "Die Adresse „{slug}“ ist für Ozvi reserviert. Wählen Sie eine andere, zum Beispiel mit Ihrem Firmennamen.",
       "freeExists": "Sie haben bereits einen kostenlosen Workspace. Fügen Sie das Projekt dort hinzu oder wechseln Sie zu Pro.",
       "planLimit": "Der Tarif {plan} umfasst {projects}. Wechseln Sie unter „Tarif & Nutzung“ zu einem höheren Tarif.",
       "ownerOnlyBilling": "Nur der Inhaber des Workspace kann die Abrechnung ändern.",
