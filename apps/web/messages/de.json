@@ -1982,6 +1982,7 @@
     "titleLong": "Der Titel darf höchstens 200 Zeichen lang sein.",
     "bodyLong": "Die Beschreibung darf höchstens 10.000 Zeichen lang sein.",
     "rateLimit": "Zu viele Aktionen in kurzer Zeit. Bitte versuchen Sie es gleich noch einmal.",
+    "rateLimitWait": "Zu viele Aktionen in kurzer Zeit. Versuchen Sie es in {minutes} Min. noch einmal.",
     "tooManyFiles": "Sie können höchstens {max} Dateien anhängen.",
     "fileTooBig": "„{name}“ ist größer als 10 MB.",
     "fileType": "„{name}“ wird nicht unterstützt. Senden Sie ein Bild, ein PDF oder ein Text-Log.",

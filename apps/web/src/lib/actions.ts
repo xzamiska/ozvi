@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { db } from "./db";
 import { AttachmentError } from "./attachments";
 import { createItemFor, ValidationError } from "./items";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { addCommentTo, assertCanParticipate, canSee, changeStatus, DomainError, itemByNumber, mergeItems, reporterVerdict } from "./domain";
 import { getCtx } from "./project";
 import { rememberLocale } from "./user-locale";
@@ -41,7 +41,7 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function castVote(slug: string, itemId: string, weight: number): Promise<FormState> {
   const { project, user, locale, t } = await requireUser(slug);
   if (isBlocked(user)) return { error: t("blocked") };
-  if (!allow("vote", user.id)) return { error: new RateLimitError(locale).message };
+  if (!allow("vote", user.id)) return { error: new RateLimitError(locale, waitFor(["vote", user.id])).message };
   const r = await withProject(db, project.id, (tx) => applyVote(tx, project, user.id, itemId, weight));
   if (!r.ok) return { error: r.reason === "missing" ? t("ideaMissing") : t("voteBudget", { n: r.left ?? 0 }) };
   await rememberLocale(project.id, user.id, locale);
@@ -103,7 +103,7 @@ export async function addComment(slug: string, itemId: string, _prev: FormState,
     if (e instanceof DomainError) return { error: e.text(locale) };
     throw e;
   }
-  if (!allow("comment", user.id) || !allow("commentBurst", user.id)) return { error: new RateLimitError(locale).message };
+  if (!allow("comment", user.id) || !allow("commentBurst", user.id)) return { error: new RateLimitError(locale, waitFor(["comment", user.id], ["commentBurst", user.id])).message };
   let queued = false;
   try {
     await withProject(db, project.id, async (tx) => {
@@ -269,7 +269,7 @@ export async function mergeInto(slug: string, itemId: string, _prev: FormState, 
 export async function attachToIdea(slug: string, number: number, _prev: FormState, form: FormData): Promise<FormState> {
   const { project, user, locale, t } = await requireUser(slug);
   if (str(form, HONEYPOT)) return {};
-  if (!allow("comment", user.id) || !allow("commentBurst", user.id) || !allow("vote", user.id)) return { error: new RateLimitError(locale).message };
+  if (!allow("comment", user.id) || !allow("commentBurst", user.id) || !allow("vote", user.id)) return { error: new RateLimitError(locale, waitFor(["comment", user.id], ["commentBurst", user.id], ["vote", user.id])).message };
   let queued = false;
   try {
     queued = await withProject(db, project.id, async (tx) => {

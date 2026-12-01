@@ -1982,6 +1982,7 @@
     "titleLong": "Názov môže mať najviac 200 znakov.",
     "bodyLong": "Popis môže mať najviac 10 000 znakov.",
     "rateLimit": "Príliš veľa akcií za krátky čas. Skúste to prosím o chvíľu.",
+    "rateLimitWait": "Príliš veľa akcií za krátky čas. Skúste to znova o {minutes} min.",
     "tooManyFiles": "Priložiť môžete najviac {max} súborov.",
     "fileTooBig": "Súbor „{name}“ má viac ako 10 MB.",
     "fileType": "Súbor „{name}“ nepodporujeme. Pošlite obrázok, PDF alebo textový log.",

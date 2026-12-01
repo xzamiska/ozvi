@@ -8,7 +8,7 @@ import { logActivity, who } from "./activity";
 import { db } from "./db";
 import { DomainError, isTeamRole } from "./domain";
 import { getCtx } from "./project";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { saveStatuses } from "./sub-statuses";
 import type { Tag } from "./tag-rules";
 import { createTag, deleteTag, mergeTags, setItemTags, updateTag } from "./tags";
@@ -33,7 +33,7 @@ async function ctxFor(slug: string, need: "team" | "admin") {
 async function guarded<T extends TagState>(slug: string, need: "team" | "admin", fn: (c: Awaited<ReturnType<typeof ctxFor>>) => Promise<T>): Promise<T | TagState> {
   const c = await ctxFor(slug, need);
   if (!c.allowed || !c.user) return { error: need === "admin" ? c.t("adminOnly") : c.t("teamOnly") };
-  if (!allow("edit", c.user.id)) return { error: new RateLimitError(c.locale).message };
+  if (!allow("edit", c.user.id)) return { error: new RateLimitError(c.locale, waitFor(["edit", c.user.id])).message };
   try {
     const r = await fn(c);
     revalidatePath(`/${slug}`, "layout");

@@ -1982,6 +1982,7 @@
     "titleLong": "The title can be at most 200 characters.",
     "bodyLong": "The description can be at most 10,000 characters.",
     "rateLimit": "Too many actions in a short time. Please try again in a moment.",
+    "rateLimitWait": "Too many actions in a short time. Try again in {minutes} min.",
     "tooManyFiles": "You can attach at most {max} files.",
     "fileTooBig": "“{name}” is larger than 10 MB.",
     "fileType": "We don’t support “{name}”. Send an image, PDF or text log.",

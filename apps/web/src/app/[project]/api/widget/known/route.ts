@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { translator } from "@/i18n/messages";
 import { matchKnown } from "@/lib/known-issues";
-import { allow, RateLimitError } from "@/lib/ratelimit";
+import { allow, RateLimitError, waitFor } from "@/lib/ratelimit";
 import { readProject, widgetPreflight, widgetRead } from "@/lib/widget-api";
 
 type P = { params: Promise<{ project: string }> };
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest, { params }: P) {
   if (!r.ok) return r.res;
   const { project, user, locale } = r;
   if (!user) return r.json({ error: translator(locale, "widget")("who") }, 401);
-  if (!allow("similar", `known:${project.id}:${user.id}`)) return r.json({ error: new RateLimitError(locale).message }, 429);
+  if (!allow("similar", `known:${project.id}:${user.id}`)) return r.json({ error: new RateLimitError(locale, waitFor(["similar", `known:${project.id}:${user.id}`])).message }, 429);
   const q = req.nextUrl.searchParams.get("q")?.trim().slice(0, 200) ?? "";
   if (q.length < 3) return r.json({ known: [] });
   const rows = await readProject(project, (tx) => matchKnown(tx, q));

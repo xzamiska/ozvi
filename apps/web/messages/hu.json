@@ -1982,6 +1982,7 @@
     "titleLong": "A cím legfeljebb 200 karakter lehet.",
     "bodyLong": "A leírás legfeljebb 10 000 karakter lehet.",
     "rateLimit": "Túl sok művelet rövid idő alatt. Próbáld újra egy kicsit később.",
+    "rateLimitWait": "Túl sok művelet rövid idő alatt. Próbáld újra {minutes} perc múlva.",
     "tooManyFiles": "Legfeljebb {max} fájlt csatolhatsz.",
     "fileTooBig": "„{name}” nagyobb 10 MB-nál.",
     "fileType": "Ezt a fájlt nem támogatjuk: „{name}”. Küldj képet, PDF-et vagy szöveges naplót.",

@@ -1982,6 +1982,7 @@
     "titleLong": "Tytuł może mieć maksymalnie 200 znaków.",
     "bodyLong": "Opis może mieć maksymalnie 10 000 znaków.",
     "rateLimit": "Za dużo działań w krótkim czasie. Spróbuj ponownie za chwilę.",
+    "rateLimitWait": "Za dużo działań w krótkim czasie. Spróbuj ponownie za {minutes} min.",
     "tooManyFiles": "Możesz dołączyć maksymalnie {max} plików.",
     "fileTooBig": "Plik „{name}” jest większy niż 10 MB.",
     "fileType": "Nie obsługujemy pliku „{name}”. Wyślij obraz, PDF albo log tekstowy.",

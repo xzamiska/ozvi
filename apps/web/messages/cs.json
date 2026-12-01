@@ -1982,6 +1982,7 @@
     "titleLong": "Název může mít nejvýš 200 znaků.",
     "bodyLong": "Popis může mít nejvýš 10 000 znaků.",
     "rateLimit": "Příliš mnoho akcí za krátkou dobu. Zkuste to prosím za chvíli.",
+    "rateLimitWait": "Příliš mnoho akcí za krátkou dobu. Zkuste to znovu za {minutes} min.",
     "tooManyFiles": "Přiložit můžete nejvýš {max} souborů.",
     "fileTooBig": "Soubor „{name}“ má víc než 10 MB.",
     "fileType": "Soubor „{name}“ nepodporujeme. Pošlete obrázek, PDF nebo textový log.",

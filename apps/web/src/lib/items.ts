@@ -5,7 +5,7 @@ import { db } from "./db";
 import { notifyNewBug, notifyNewIdea } from "./email/notify";
 import { emit } from "./events";
 import type { Project, User } from "./project";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { translator } from "@/i18n/messages";
 import { assertCanParticipate, DomainError, mergeItems } from "./domain";
 import { joinable } from "./known-issues";
@@ -72,7 +72,7 @@ export async function createItem(project: Project, user: User, input: NewItem, l
       gte(schema.items.createdAt, new Date(Date.now() - DUPLICATE_ITEM_WINDOW_MS)))).orderBy(desc(schema.items.createdAt)).limit(10));
   const dup = recent.find((r) => sameTitle(r.title, title));
   if (dup) return { number: dup.number, pending: (dup.pending as PendingReason | null) ?? null };
-  if (!allow("item", user.id) || !allow("itemBurst", user.id)) throw new RateLimitError(locale);
+  if (!allow("item", user.id) || !allow("itemBurst", user.id)) throw new RateLimitError(locale, waitFor(["item", user.id], ["itemBurst", user.id]));
   const pending = pendingReason({ kind: input.kind, title, body }, user, project);
   const context = input.kind === "bug" ? cleanContext(input.context) : input.similarSeen ? { similarSeen: input.similarSeen } : null;
 
