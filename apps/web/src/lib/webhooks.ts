@@ -180,13 +180,23 @@ export async function checkTarget(url: string, mode = process.env.OZVI_MODE ?? "
   return checkUrl(url, mode, locale);
 }
 
+/** Stored as the delivery's last error when the hook's secret can't be decrypted. */
+const UNREADABLE_SECRET = "webhook secret unreadable";
+
 export async function deliver(
   hook: typeof webhooks.$inferSelect, payload: unknown, f: Fetcher = safeFetch, deliveryId?: string, locale: Locale = "sk",
 ): Promise<{ ok: boolean; code: number | null; error?: string }> {
   const body = chatBody(hook.format, payload, locale);
   const headers: Record<string, string> = { "content-type": "application/json", "user-agent": "Ozvi-Webhook/1" };
   if (hook.format === "json") {
-    const secret = decryptSecret(hook.secretEnc);
+    // A secret that no longer decrypts (key rotated, damaged row) fails this delivery like any other
+    // error. Thrown, it would reject the whole batch in webhookTick and stall every other hook's queue.
+    let secret: string;
+    try {
+      secret = decryptSecret(hook.secretEnc);
+    } catch {
+      return { ok: false, code: null, error: UNREADABLE_SECRET };
+    }
     const t = Math.floor(Date.now() / 1000);
     headers["ozvi-signature"] = sign(secret, body, t);
     headers["ozvi-event"] = (payload as Payload).event;

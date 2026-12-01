@@ -22,6 +22,13 @@ describe("webhook signatures", () => {
   const secret = newSecret();
   const hook = { id: "h", projectId: "p", url: "https://example.com/hook", secretEnc: encryptSecret(secret), format: "json", events: [], includeBugs: false, active: true, createdAt: new Date() } as never;
 
+  it("a secret that no longer decrypts fails that delivery instead of throwing", async () => {
+    let sent = false;
+    const r = await deliver({ ...(hook as object), secretEnc: "x" } as never, { event: "item.created" }, async () => { sent = true; return new Response("ok"); });
+    expect(r).toEqual({ ok: false, code: null, error: "webhook secret unreadable" });
+    expect(sent).toBe(false);
+  });
+
   it("sends Standard Webhooks headers next to Ozvi-Signature, both valid", async () => {
     let seen: { headers: Record<string, string>; body: string } | null = null;
     const r = await deliver(hook, { event: "item.created", item: { number: 1 } }, async (_url, init) => {
