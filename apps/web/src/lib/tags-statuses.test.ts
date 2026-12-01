@@ -65,6 +65,9 @@ describe("unanswered computation", () => {
     expect(waitingSince({ at: d(1), team: false }, [{ at: d(3), team: true }, { at: d(5), team: false }, { at: d(6), team: false }])).toEqual(d(5));
     // Posted by the team itself: nobody waits until someone else writes.
     expect(waitingSince({ at: d(1), team: true }, [])).toBeNull();
+    // Imported: the old board's history ends at the import.
+    expect(waitingSince({ at: d(1), team: false }, [{ at: d(2), team: false }], d(4))).toBeNull();
+    expect(waitingSince({ at: d(1), team: false }, [{ at: d(5), team: false }], d(4))).toEqual(d(5));
   });
   it("only active stages, strictly longer than N days; days clamp to 1–90", () => {
     const now = d(20);

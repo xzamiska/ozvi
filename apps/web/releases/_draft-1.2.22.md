@@ -20,3 +20,4 @@ breaking: false
 - Plán vybraný v cenníku sa už nestratí: po registrácii a založení prvého projektu vás konzola zavedie na platbu tohto plánu. Registrácia z cenníka je nadpísaná „Začnite s Ozvi“, nie „Prihláste sa do Ozvi“.
 - Ak je priestor na limite projektov svojho plánu, formulár nového projektu to povie ešte pred vyplnením a ponúkne odkaz na Plán a využitie. Pri využití plánu hláška „Limit je minutý“ dodá, že ho zvýši vyšší plán.
 - Konzola potvrdí zmenu roly, odobratie člena, odchod z priestoru aj odhlásenie zo všetkých zariadení. Kto otvorí priestor, do ktorého už nepatrí, dozvie sa prečo namiesto chyby 404.
+- Položky prenesené importom (napríklad z Fideru) už nezaplavia „Bez odpovede“ svojou starou históriou. Čakanie sa počíta až od toho, čo sa na nich stane po importe.

@@ -1,0 +1,1 @@
+CREATE INDEX "import_records_target" ON "import_records" USING btree ("target_id");
