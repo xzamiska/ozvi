@@ -673,6 +673,20 @@ test.describe("public board", () => {
     await guest.close(); await ann.ctx.close(); await ben.ctx.close();
   });
 
+  test("a new board without ideas invites the first one instead of saying the filter is empty", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    await ann.page.goto(`/${b.slug}/ideas`);
+    await expect(ann.page.getByText("Zatiaľ tu nič nie je")).toBeVisible();
+    await expect(ann.page.getByText("Navrhnite prvý nápad, ostatní zaň budú môcť hlasovať.")).toBeVisible();
+    await expect(ann.page.getByText("Žiadne aktívne nápady")).toHaveCount(0);
+    // Once there is an idea, an empty filter says so as before.
+    await createItem(ann.page, b.slug, "idea", uniq("Prvý nápad"));
+    await ann.page.goto(`/${b.slug}/ideas?f=shipped`);
+    await expect(ann.page.getByText("V tomto filtri nič nie je.")).toBeVisible();
+    await ann.ctx.close();
+  });
+
   test("a vote in the list does not move the row away under the pointer; a reload shows the new order", async ({ page, browser }) => {
     const b = await ownerBoard(page);
     const ann = await boardUser(browser, b, "anna");
