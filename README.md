@@ -71,7 +71,7 @@ With `pnpm dev` and `OZVI_DEV_LOGIN=1` (in `.env.example`): http://localhost:330
 | `packages/db` | Drizzle schema and migrations (Postgres 17) |
 | `packages/theme` | `theme.json` schema, presets, CSS variables, contrast checks |
 | `packages/sdk` | `signOzviToken` for host-app SSO (MIT) |
-| `packages/widget` | Embeddable `<ozvi-widget>` (Preact, shadow DOM, ~10 kB gzip) |
+| `packages/widget` | Embeddable `<ozvi-widget>` (Preact, shadow DOM, under 20 kB gzip; the rest loads on demand) (MIT) |
 | `packages/mcp` | MCP tools served at `/mcp` |
 
 ## Licence
