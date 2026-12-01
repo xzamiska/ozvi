@@ -237,4 +237,25 @@ describe.skipIf(!up)("notifications follow the item", () => {
     expect(await sent("changelog")).toEqual(["author", "talker", "voter"]);
     await withSystem(db, (t) => t.update(schema.users).set({ emailOptOut: false }).where(eq(schema.users.id, u.stranger.id)));
   });
+
+  it("one e-mail per release: people told \"Vydané\" do not get the changelog about the same idea; voters do", async () => {
+    const [x] = await withSystem(db, (t) => t.insert(schema.items).values(
+      { projectId: project.id, kind: "idea", number: 31, title: "Tmavý režim", status: "in_progress", authorId: u.author.id }).returning()) as [Item];
+    // The author voted too: still one e-mail.
+    await withSystem(db, (t) => t.insert(schema.votes).values([u.voter, u.author].map((v) => ({ projectId: project.id, itemId: x.id, userId: v.id }))));
+    await withProject(db, project.id, (t) => addCommentTo(t, project, u.talker, x, "Konečne!", false));
+    await sent("comment");
+    await withProject(db, project.id, (t) => changeStatus(t, project, u.team, x, "shipped"));
+    expect(await sent("idea_status")).toEqual(["author", "talker"]);
+    const shipped = (await withProject(db, project.id, (t) => t.query.items.findFirst({ where: eq(schema.items.id, x.id) })))!;
+    const reach = await withProject(db, project.id, (t) => publishReach(t, [shipped], u.team.id, null));
+    expect(reach.get(x.id)!.length).toBe(1);
+    const r = await withProject(db, project.id, async (t) => {
+      const e = await saveEntry(t, project, u.team, { title: "Tmavý režim", body: "Je tu.", itemIds: [x.id] });
+      return publishEntry(t, project, u.team, e.id);
+    });
+    expect(r.emailed).toBe(1);
+    expect(await sent("changelog")).toEqual(["voter"]);
+    expect(await sent("idea_status")).toEqual([]);
+  });
 });

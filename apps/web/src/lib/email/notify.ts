@@ -357,19 +357,28 @@ export const changelogMail = (t: EmailT, entry: { title: string; body: string; u
  * Who hears about each idea of a changelog entry: its voters, plus its authors and commenters (also of duplicates
  * merged into it), who follow it. The publisher never does.
  */
-async function changelogAudience(tx: Tx, ideas: Item[], actorId: string | null) {
+/**
+ * `told`: ideas that were already "Vydané" before the changelog. Their authors and commenters got the status
+ * e-mail then, so the changelog does not write to them about the same release again (voters still hear of it).
+ */
+async function changelogAudience(tx: Tx, ideas: Item[], actorId: string | null, told: ReadonlySet<string>) {
   const ids = ideas.map((i) => i.id);
   const voterRows = ids.length ? await tx.select({ userId: votes.userId, itemId: votes.itemId }).from(votes).where(inArray(votes.itemId, ids)) : [];
   const people = await participants(tx, ideas);
-  return [...voterRows.map((v) => ({ ...v, follows: false })), ...people.map((p) => ({ ...p, follows: true }))].filter((r) => r.userId !== actorId);
+  const heard = new Set(people.filter((p) => told.has(p.itemId)).map((p) => `${p.itemId}:${p.userId}`));
+  return [...voterRows.map((v) => ({ ...v, follows: false })), ...people.map((p) => ({ ...p, follows: true }))]
+    .filter((r) => r.userId !== actorId && !heard.has(`${r.itemId}:${r.userId}`));
 }
+
+/** Ideas already shipped (before publishing): their followers had the "Vydané" e-mail. */
+export const toldShipped = (ideas: Item[]) => new Set(ideas.filter((i) => i.status === "shipped").map((i) => i.id));
 
 /**
  * The people a changelog e-mail would reach, per idea (only those with an address who did not opt out): the
  * changelog form and the MCP preview count these, so the number shown before publishing is the one that goes out.
  */
 export async function changelogReach(tx: Tx, ideas: Item[], actorId: string | null): Promise<Map<string, string[]>> {
-  const rows = await changelogAudience(tx, ideas, actorId);
+  const rows = await changelogAudience(tx, ideas, actorId, toldShipped(ideas));
   const userIds = [...new Set(rows.map((r) => r.userId))];
   const mailable = new Set(userIds.length ? (await tx.select({ id: users.id }).from(users)
     .where(and(inArray(users.id, userIds), isNotNull(users.email), eq(users.emailOptOut, false)))).map((u) => u.id) : []);
@@ -383,12 +392,13 @@ export async function changelogReach(tx: Tx, ideas: Item[], actorId: string | nu
 
 export async function notifyChangelog(
   tx: Tx, project: Project, entry: { title: string; body: string; url: string }, ideas: Item[], actorId: string | null,
+  told: ReadonlySet<string> = toldShipped(ideas),
 ) {
   if (ideas.length === 0) return 0;
   const mine = new Map<string, Item[]>();
   // Authors and commenters follow their ideas; everyone else here only voted.
   const following = new Set<string>();
-  for (const r of await changelogAudience(tx, ideas, actorId)) {
+  for (const r of await changelogAudience(tx, ideas, actorId, told)) {
     const it = ideas.find((i) => i.id === r.itemId)!;
     const list = mine.get(r.userId) ?? [];
     if (!list.includes(it)) list.push(it);
