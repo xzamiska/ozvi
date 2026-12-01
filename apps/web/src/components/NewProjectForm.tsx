@@ -13,7 +13,9 @@ import { createProject, type NewProjectState } from "@/lib/app-actions";
 const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 41);
 const labelCls = "text-[14px] font-semibold";
 
-export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspace = false }: {
+export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspace = false, plan = null }: {
+  /** A paid plan picked on the pricing table: after creating, the console goes on to its checkout. */
+  plan?: string | null;
   workspaces: { id: string; name: string }[];
   initial?: string;
   /** The project founds a new workspace instead of joining an existing one. */
@@ -34,8 +36,8 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
   const shown = touched ? slug : slugify(name);
   const prefix = base ? `${base}/` : "/";
   useEffect(() => {
-    if (state.created) window.location.assign(`/app?created=${encodeURIComponent(state.created)}`);
-  }, [state.created]);
+    if (state.created) window.location.assign(`/app?created=${encodeURIComponent(state.created)}${plan ? `&plan=${encodeURIComponent(plan)}` : ""}`);
+  }, [state.created, plan]);
 
   return (
     <form action={action} className="grid gap-7 rounded-xl border bg-surface p-5 sm:p-7">

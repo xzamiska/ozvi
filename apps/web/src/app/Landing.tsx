@@ -193,9 +193,13 @@ export async function Landing({ locale, signedIn = false }: { locale: Locale; si
   const start = signedIn ? { href: "/app", label: t("nav.console") } : { href: withLang("/app/login", locale), label: t("nav.start") };
   const soon = !signedIn && signupClosed();
   /** The sign-up button, or before launch a plain "launching soon" label in the same place and size. */
-  const go = (label: string, className: string, extra?: string) => soon
+  // From the pricing table the chosen plan goes along: sign-up, first project, then that plan's checkout.
+  const startWith = (plan?: (typeof PLANS)[number]) => !plan ? start.href : plan === "free"
+    ? (signedIn ? "/app" : withLang("/app/login?start=1", locale))
+    : (signedIn ? `/app?plan=${plan}` : withLang(`/app/login?plan=${plan}`, locale));
+  const go = (label: string, className: string, extra?: string, plan?: (typeof PLANS)[number]) => soon
     ? <span className={cn(soonLabel, extra)}>{t("nav.soon")}</span>
-    : <Link href={start.href} className={cn(className, extra)}>{label}</Link>;
+    : <Link href={startWith(plan)} className={cn(className, extra)}>{label}</Link>;
   const own = await ownFeedback();
   const compare = compareLinks(locale);
   const faq = [
@@ -453,7 +457,7 @@ export async function Landing({ locale, signedIn = false }: { locale: Locale; si
                         </div>
                       ))}
                     </dl>
-                    {go(cta(p), p === "pro" ? primary : ghost, "mt-5 h-10 w-full")}
+                    {go(cta(p), p === "pro" ? primary : ghost, "mt-5 h-10 w-full", p)}
                   </div>
                 ))}
               </div>
@@ -482,7 +486,7 @@ export async function Landing({ locale, signedIn = false }: { locale: Locale; si
                       <td />
                       {PLANS.map((p) => (
                         <td key={p} className={cn("px-5 py-6", p === "pro" && "bg-primary/[0.05]")}>
-                          {go(cta(p), p === "pro" ? primary : ghost, "h-10 w-full")}
+                          {go(cta(p), p === "pro" ? primary : ghost, "h-10 w-full", p)}
                         </td>
                       ))}
                     </tr>

@@ -4,10 +4,11 @@ import { NewProjectForm } from "@/components/NewProjectForm";
 import { Page, PageHead } from "@/components/ozvi/page";
 import { getTranslations } from "next-intl/server";
 import { getAccount, workspacesOf } from "@/lib/account";
+import { wantedPlan } from "@/lib/account-rules";
 
 /** /app/new?w=<id> adds a project to that workspace; /app/new?workspace=new founds a new workspace with it. */
-export default async function NewProject({ searchParams }: { searchParams: Promise<{ w?: string; workspace?: string }> }) {
-  const { w, workspace } = await searchParams;
+export default async function NewProject({ searchParams }: { searchParams: Promise<{ w?: string; workspace?: string; plan?: string }> }) {
+  const { w, workspace, plan } = await searchParams;
   const account = await getAccount();
   if (!account) redirect("/app/login");
   const workspaces = await workspacesOf(account.id);
@@ -22,7 +23,7 @@ export default async function NewProject({ searchParams }: { searchParams: Promi
         back={workspaces.length ? { href: w ? `/app/w/${w}` : "/app", label: a("layout.backToConsole") } : undefined}
         lede={newWorkspace ? t("newWorkspaceLede") : t("lede")}
       />
-      <NewProjectForm initial={w} newWorkspace={newWorkspace} workspaces={workspaces.map((w) => ({ id: w.id, name: w.name }))} swatches={swatches} base={(process.env.PUBLIC_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "")} />
+      <NewProjectForm plan={wantedPlan(plan)} initial={w} newWorkspace={newWorkspace} workspaces={workspaces.map((w) => ({ id: w.id, name: w.name }))} swatches={swatches} base={(process.env.PUBLIC_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "")} />
     </Page>
   );
 }

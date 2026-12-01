@@ -17,3 +17,4 @@ breaking: false
 - Nový board bez nápadov už nehlási „Žiadne aktívne nápady“, ale vyzve na prvý nápad.
 - Na telefóne sa filtre a triedenie v zoznamoch zalomia na ďalší riadok namiesto toho, aby sa skrývali za okrajom obrazovky, a vyhľadávanie v chybách už nemá odrezaný text.
 - Pri zakladaní projektu sa chyba v adrese boardu ukáže priamo pri adrese, nie až pod výberom vzhľadu. Ak je adresa vyhradená, hláška povie, ktoré slovo používa Ozvi.
+- Plán vybraný v cenníku sa už nestratí: po registrácii a založení prvého projektu vás konzola zavedie na platbu tohto plánu. Registrácia z cenníka je nadpísaná „Začnite s Ozvi“, nie „Prihláste sa do Ozvi“.

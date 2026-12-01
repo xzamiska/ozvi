@@ -735,3 +735,26 @@ test.describe("public site", () => {
     }
   });
 });
+
+test("a paid plan picked on the pricing table survives sign-up and the first project: the plan page offers it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#pricing").getByRole("link", { name: "Vybrať Pro" }).first().click();
+  await expect(page).toHaveURL(/\/app\/login\?plan=pro/);
+  await expect(page.getByRole("heading", { name: "Začnite s Ozvi" })).toBeVisible();
+  await expect(page.getByText("Po overení e-mailu založíte prvý projekt a potom zaplatíte plán Pro.")).toBeVisible();
+  await consoleLogin(page, email("wants-pro"), { here: true });
+  await expect(page).toHaveURL(/\/app\/new\?plan=pro/);
+  await page.getByLabel("Názov aplikácie").fill("Chcem Pro");
+  await page.getByLabel("Adresa boardu").fill(uniq("pro").toLowerCase());
+  await page.getByRole("button", { name: "Založiť projekt" }).click();
+  await page.waitForURL(/\/app\/w\/[0-9a-f-]{36}\/plan\?want=pro/);
+  await expect(page.getByText("Vybrali ste si plán Pro")).toBeVisible();
+});
+
+test("“Začať zadarmo” from the pricing table opens sign-up as a start, not as “Prihláste sa”", async ({ page }) => {
+  await page.goto("/");
+  const free = page.locator("#pricing").getByRole("link", { name: /^Začať/ }).first();
+  await free.click();
+  await expect(page).toHaveURL(/\/app\/login\?start=1/);
+  await expect(page.getByRole("heading", { name: "Začnite s Ozvi" })).toBeVisible();
+});
