@@ -13,7 +13,9 @@ import { createProject, type NewProjectState } from "@/lib/app-actions";
 const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 41);
 const labelCls = "text-[14px] font-semibold";
 
-export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspace = false, plan = null }: {
+export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspace = false, plan = null, full = {} }: {
+  /** Workspaces at their plan's project limit: what to say and where to raise it. */
+  full?: Record<string, { text: string; href: string; label: string }>;
   /** A paid plan picked on the pricing table: after creating, the console goes on to its checkout. */
   plan?: string | null;
   workspaces: { id: string; name: string }[];
@@ -27,6 +29,8 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
   const t = useTranslations("account.newProject");
   const v = useTranslations("forms.validation");
   const [name, setName] = useState("");
+  const [ws, setWs] = useState(workspaces.some((w) => w.id === initial) ? initial! : workspaces[0]?.id ?? "");
+  const limit = !newWorkspace ? full[ws] : undefined;
   // The name field is focused from the start: on a slow phone people type before this script runs. That text is
   // in the field but not in the state; take it over, or the next render erases it (and the address stays empty).
   const nameRef = useRef<HTMLInputElement>(null);
@@ -68,13 +72,19 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
       {!newWorkspace && workspaces.length > 1 && (
         <div className="grid gap-2">
           <Label htmlFor="np-ws" className={labelCls}>{t("workspace")}</Label>
-          <Select name="workspace" defaultValue={workspaces.some((w) => w.id === initial) ? initial : workspaces[0]!.id}>
+          <Select name="workspace" value={ws} onValueChange={setWs}>
             <SelectTrigger id="np-ws" className="h-11! w-full sm:max-w-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{workspaces.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
           </Select>
         </div>
       )}
       {!newWorkspace && workspaces.length === 1 && <input type="hidden" name="workspace" value={workspaces[0]!.id} />}
+      {limit && (
+        <div className="grid gap-1.5 rounded-lg border border-warn/40 bg-warn/10 px-3.5 py-3" role="status">
+          <p className="text-[14px] font-medium">{limit.text}</p>
+          <Link href={limit.href} className="text-[14px] font-medium text-brand-text hover:underline">{limit.label}</Link>
+        </div>
+      )}
 
       <fieldset className="grid gap-3">
         <legend className={`${labelCls} mb-2`}>{t("look")}</legend>

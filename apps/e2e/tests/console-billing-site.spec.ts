@@ -135,8 +135,15 @@ test.describe("console overview and plan limits", () => {
   test("Free has one project: a second one is refused with the plan message", async ({ page }) => {
     const { ws } = await freeWorkspace(page);
     const slug = uniq("second").toLowerCase();
+    // Said before anything is filled in, with the way to a higher plan.
+    await page.goto(`/app/new?w=${ws}`);
+    const before = page.locator("form").getByRole("status");
+    await expect(before).toContainText("Plán Free má 1 projekt. Prejdite na vyšší plán v Pláne a využití.");
+    await expect(before.getByRole("link", { name: "Otvoriť Plán a využitie" })).toHaveAttribute("href", `/app/w/${ws}/plan`);
     await tryProject(page, ws, "Druhý projekt", slug);
-    await expect(page.getByText("Plán Free má 1 projekt. Prejdite na vyšší plán v Pláne a využití.")).toBeVisible();
+    const refused = page.locator("form").getByRole("alert");
+    await expect(refused).toContainText("Plán Free má 1 projekt. Prejdite na vyšší plán v Pláne a využití.");
+    await expect(refused.getByRole("link", { name: "Otvoriť Plán a využitie" })).toBeVisible();
     expect(await db.query.projects.findFirst({ where: eq(schema.projects.slug, slug) })).toBeUndefined();
   });
 
@@ -190,7 +197,7 @@ test.describe("console overview and plan limits", () => {
     await createProject(page, "Pro tri", uniq("pro3").toLowerCase());
     const fourth = uniq("pro4").toLowerCase();
     await tryProject(page, ws, "Pro štyri", fourth);
-    await expect(page.getByText("Plán Pro má 3 projekty. Prejdite na vyšší plán v Pláne a využití.")).toBeVisible();
+    await expect(page.locator("form").getByRole("alert")).toContainText("Plán Pro má 3 projekty. Prejdite na vyšší plán v Pláne a využití.");
 
     // Custom domain is now allowed: saving it shows the DNS records to set.
     await page.goto(`/app/open/${slug}?to=admin`);

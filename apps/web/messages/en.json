@@ -154,6 +154,7 @@
       "slugReserved": "The address “{slug}” is reserved by Ozvi. Choose another one, for example with your company name.",
       "freeExists": "You already have a free workspace. Add the project there or upgrade to Pro.",
       "planLimit": "The {plan} plan includes {projects}. Upgrade under Plan & usage.",
+      "toPlan": "Open Plan & usage",
       "ownerOnlyBilling": "Only the workspace owner can change billing.",
       "invalidPlan": "Invalid plan.",
       "billingOff": "Payments aren’t configured.",
@@ -1385,7 +1386,7 @@
       "of": "of",
       "noLimit": "no limit",
       "near": "Close to the plan limit.",
-      "over": "Limit reached."
+      "over": "Limit reached. A higher plan raises it."
     },
     "overview": {
       "projects": "{count, plural, one {# project} other {# projects}}",

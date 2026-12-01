@@ -154,6 +154,7 @@
       "slugReserved": "Adres „{slug}” jest zarezerwowany przez Ozvi. Wybierz inny, na przykład z nazwą swojej firmy.",
       "freeExists": "Masz już bezpłatną przestrzeń roboczą. Dodaj projekt tam albo przejdź na plan Pro.",
       "planLimit": "Plan {plan} obejmuje {projects}. Zmień plan w sekcji Plan i wykorzystanie.",
+      "toPlan": "Otwórz Plan i wykorzystanie",
       "ownerOnlyBilling": "Płatności może zmieniać tylko właściciel przestrzeni roboczej.",
       "invalidPlan": "Nieprawidłowy plan.",
       "billingOff": "Płatności nie są skonfigurowane.",
@@ -1385,7 +1386,7 @@
       "of": "z",
       "noLimit": "bez limitu",
       "near": "Blisko limitu planu.",
-      "over": "Limit osiągnięty."
+      "over": "Limit osiągnięty. Wyższy plan go zwiększy."
     },
     "overview": {
       "projects": "{count, plural, one {# projekt} few {# projekty} many {# projektów} other {# projektu}}",

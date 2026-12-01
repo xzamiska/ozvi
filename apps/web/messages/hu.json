@@ -154,6 +154,7 @@
       "slugReserved": "A(z) „{slug}” címet az Ozvi használja. Válassz másikat, például a céged nevével.",
       "freeExists": "Már van ingyenes munkaterületed. Ott add hozzá a projektet, vagy válts Pro csomagra.",
       "planLimit": "A(z) {plan} csomag ennyit tartalmaz: {projects}. Válts magasabb csomagra a Csomag és használat oldalon.",
+      "toPlan": "A Csomag és használat megnyitása",
       "ownerOnlyBilling": "A számlázást csak a munkaterület tulajdonosa módosíthatja.",
       "invalidPlan": "Érvénytelen csomag.",
       "billingOff": "A fizetés nincs beállítva.",
@@ -1385,7 +1386,7 @@
       "of": "/",
       "noLimit": "nincs korlát",
       "near": "Közel a csomag korlátjához.",
-      "over": "Elérted a korlátot."
+      "over": "Elérted a korlátot. Magasabb csomaggal nő."
     },
     "overview": {
       "projects": "{count, plural, one {# projekt} other {# projekt}}",

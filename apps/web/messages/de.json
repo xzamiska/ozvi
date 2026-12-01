@@ -154,6 +154,7 @@
       "slugReserved": "Die Adresse „{slug}“ ist für Ozvi reserviert. Wählen Sie eine andere, zum Beispiel mit Ihrem Firmennamen.",
       "freeExists": "Sie haben bereits einen kostenlosen Workspace. Fügen Sie das Projekt dort hinzu oder wechseln Sie zu Pro.",
       "planLimit": "Der Tarif {plan} umfasst {projects}. Wechseln Sie unter „Tarif & Nutzung“ zu einem höheren Tarif.",
+      "toPlan": "„Tarif & Nutzung“ öffnen",
       "ownerOnlyBilling": "Nur der Inhaber des Workspace kann die Abrechnung ändern.",
       "invalidPlan": "Ungültiger Tarif.",
       "billingOff": "Zahlungen sind nicht konfiguriert.",
@@ -1385,7 +1386,7 @@
       "of": "von",
       "noLimit": "kein Limit",
       "near": "Nahe am Limit des Tarifs.",
-      "over": "Limit erreicht."
+      "over": "Limit erreicht. Ein höherer Tarif erhöht es."
     },
     "overview": {
       "projects": "{count, plural, one {# Projekt} other {# Projekte}}",

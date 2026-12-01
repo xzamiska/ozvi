@@ -1,3 +1,4 @@
+import { PLAN_LIMITS, type PlanName } from "@ozvi/db";
 import { presets } from "@ozvi/theme";
 import { redirect } from "next/navigation";
 import { NewProjectForm } from "@/components/NewProjectForm";
@@ -15,6 +16,16 @@ export default async function NewProject({ searchParams }: { searchParams: Promi
   const newWorkspace = workspace === "new" && workspaces.length > 0;
   const a = await getTranslations("account");
   const t = await getTranslations("account.newProject");
+  // Full workspaces say so before the form is filled in, with the way to a higher plan (the action checks again).
+  const s = await getTranslations("account.server");
+  const c = await getTranslations("console");
+  const full = Object.fromEntries(workspaces.flatMap((x) => {
+    const plan = (x.plan ?? "self") as PlanName;
+    const limit = PLAN_LIMITS[plan].projects;
+    return x.projects.length >= limit
+      ? [[x.id, { text: s("planLimit", { plan: c(`planName.${plan}`), projects: c("plan.fProjects", { count: limit }) }), href: `/app/w/${x.id}/plan`, label: s("toPlan") }]]
+      : [];
+  }));
   const swatches = Object.entries(presets).map(([id, p]) => ({ id, name: p.name, accent: p.colors.accent, canvas: p.colors.canvas, ink: p.colors.ink }));
   return (
     <Page measure="max-w-[760px]">
@@ -23,7 +34,7 @@ export default async function NewProject({ searchParams }: { searchParams: Promi
         back={workspaces.length ? { href: w ? `/app/w/${w}` : "/app", label: a("layout.backToConsole") } : undefined}
         lede={newWorkspace ? t("newWorkspaceLede") : t("lede")}
       />
-      <NewProjectForm plan={wantedPlan(plan)} initial={w} newWorkspace={newWorkspace} workspaces={workspaces.map((w) => ({ id: w.id, name: w.name }))} swatches={swatches} base={(process.env.PUBLIC_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "")} />
+      <NewProjectForm full={newWorkspace ? {} : full} plan={wantedPlan(plan)} initial={w} newWorkspace={newWorkspace} workspaces={workspaces.map((w) => ({ id: w.id, name: w.name }))} swatches={swatches} base={(process.env.PUBLIC_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "")} />
     </Page>
   );
 }

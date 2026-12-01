@@ -182,7 +182,7 @@ async function createProjectFor(account: NonNullable<Awaited<ReturnType<typeof g
     const [w] = await tx.select().from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId)).for("update");
     const [count] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.projects).where(eq(schema.projects.workspaceId, workspaceId));
     const limit = PLAN_LIMITS[(w!.plan ?? "self") as PlanName].projects;
-    if ((count?.n ?? 0) >= limit) return { error: t("planLimit", { plan: c(`planName.${(w!.plan ?? "self") as PlanName}`), projects: c("plan.fProjects", { count: limit }) }) };
+    if ((count?.n ?? 0) >= limit) return { error: t("planLimit", { plan: c(`planName.${(w!.plan ?? "self") as PlanName}`), projects: c("plan.fProjects", { count: limit }) }), link: { href: `/app/w/${workspaceId}/plan`, label: t("toPlan") } };
     const theme = themeSchema.parse({ ...presets[preset], name });
     const [p] = await tx.insert(schema.projects).values({
       // No SSO secret yet: it is created (and shown once) when the owner turns SSO on in settings.

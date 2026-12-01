@@ -154,6 +154,7 @@
       "slugReserved": "Adresu „{slug}“ používa Ozvi. Zvoľte inú, napríklad s názvom vašej firmy.",
       "freeExists": "Bezplatný priestor už máte. Nový projekt pridajte doň alebo prejdite na Pro.",
       "planLimit": "Plán {plan} má {projects}. Prejdite na vyšší plán v Pláne a využití.",
+      "toPlan": "Otvoriť Plán a využitie",
       "ownerOnlyBilling": "Platby môže meniť len vlastník priestoru.",
       "invalidPlan": "Neplatný plán.",
       "billingOff": "Platby nie sú nastavené.",
@@ -1385,7 +1386,7 @@
       "of": "z",
       "noLimit": "bez limitu",
       "near": "Blížite sa k limitu plánu.",
-      "over": "Limit je minutý."
+      "over": "Limit je minutý. Vyšší plán ho zvýši."
     },
     "overview": {
       "projects": "{count, plural, one {# projekt} few {# projekty} other {# projektov}}",
