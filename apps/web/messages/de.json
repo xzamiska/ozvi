@@ -105,6 +105,7 @@
       "selfLede": "Der Zugang ist auf E-Mail-Adressen in OZVI_ADMIN_EMAILS beschränkt.",
       "foot": "Indem Sie fortfahren, stimmen Sie den <terms>Nutzungsbedingungen</terms> zu und nehmen die <privacy>Datenschutzerklärung</privacy> zur Kenntnis.",
       "denied": "Diese E-Mail-Adresse hat keinen Zugang. Melden Sie sich mit einer Adresse aus der Admin-Liste an.",
+      "signedOut": "Sie sind auf allen Geräten und von allen Boards abgemeldet.",
       "linkExpiredTitle": "Dieser Link ist abgelaufen",
       "linkExpired": "Anmeldelinks sind 15 Minuten gültig und funktionieren nur einmal. Senden Sie sich einen neuen Code.",
       "sendNew": "Neuen Code senden",
@@ -1633,7 +1634,11 @@
       "revoke": "Einladung widerrufen",
       "revokeTitle": "Einladung für {email} widerrufen?",
       "revokeText": "Der Link in der E-Mail funktioniert dann nicht mehr. Wenn Sie es sich anders überlegen, senden Sie eine neue Einladung.",
-      "invite": "Ins Team einladen"
+      "invite": "Ins Team einladen",
+      "done": {
+        "removed": "Mitglied entfernt. Es kann den Bereich nicht mehr öffnen.",
+        "role": "Rolle geändert."
+      }
     },
     "plan": {
       "title": "Tarif & Nutzung",
@@ -1766,7 +1771,9 @@
       "deleteButton": "Arbeitsbereich endgültig löschen",
       "deleting": "Wird gelöscht…",
       "deleteTypeName": "Geben Sie den genauen Namen des Arbeitsbereichs ein.",
-      "deleted": "Der Arbeitsbereich ist gelöscht."
+      "deleted": "Der Arbeitsbereich ist gelöscht.",
+      "left": "Sie haben den Bereich verlassen. Seine Projekte erscheinen nicht mehr in Ihrer Konsole.",
+      "noAccess": "Sie haben keinen Zugriff mehr auf diesen Bereich. Wenn Sie ihn brauchen, bitten Sie den Inhaber um eine neue Einladung."
     }
   },
   "release": {

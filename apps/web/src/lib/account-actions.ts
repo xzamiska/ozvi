@@ -102,7 +102,9 @@ export async function removeMemberAction(workspaceId: string, accountId: string)
     if (e instanceof WorkspaceError) redirect(`/app/w/${workspaceId}/people?e=${code(e)}`);
     throw e;
   }
-  redirect(accountId === account.id ? "/app" : `/app/w/${workspaceId}/people`);
+  // The person who left lands in another workspace, told so; the owner stays on People (the form shows a toast).
+  if (accountId === account.id) redirect("/app?left=1");
+  revalidatePath(`/app/w/${workspaceId}`, "layout");
 }
 
 export async function setRoleAction(workspaceId: string, accountId: string, form: FormData) {
@@ -112,7 +114,7 @@ export async function setRoleAction(workspaceId: string, accountId: string, form
     if (e instanceof WorkspaceError) redirect(`/app/w/${workspaceId}/people?e=${code(e)}`);
     throw e;
   }
-  redirect(`/app/w/${workspaceId}/people`);
+  revalidatePath(`/app/w/${workspaceId}`, "layout");
 }
 
 export async function acceptInviteAction(token: string) {
@@ -200,7 +202,7 @@ export async function signOutEverywhereAction() {
   const account = await me();
   await signOutEverywhere(account.id);
   (await cookies()).set({ name: APP_COOKIE, value: "", path: "/app", maxAge: 0 });
-  redirect("/app/login");
+  redirect("/app/login?signedOut=1");
 }
 
 export async function deleteAccountAction(_: FormState, form: FormData): Promise<FormState> {

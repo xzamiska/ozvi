@@ -105,6 +105,7 @@
       "selfLede": "A hozzáférés az OZVI_ADMIN_EMAILS listában szereplő e-mail-címekre korlátozódik.",
       "foot": "A folytatással elfogadod a <terms>felhasználási feltételeket</terms>, és tudomásul veszed az <privacy>adatvédelmi tájékoztatót</privacy>.",
       "denied": "Ennek az e-mail-címnek nincs hozzáférése. Az adminisztrátori listán szereplő címmel jelentkezz be.",
+      "signedOut": "Minden eszközön és minden boardról kijelentkeztettünk.",
       "linkExpiredTitle": "Ez a link lejárt",
       "linkExpired": "A bejelentkezési linkek 15 percig érvényesek, és egyszer használhatók. Küldj magadnak új kódot.",
       "sendNew": "Új kód küldése",
@@ -1633,7 +1634,11 @@
       "revoke": "Meghívás visszavonása",
       "revokeTitle": "Visszavonod a meghívást ({email})?",
       "revokeText": "Az e-mailben lévő link nem fog működni. Ha meggondolod magad, küldj új meghívást.",
-      "invite": "Meghívás a csapatba"
+      "invite": "Meghívás a csapatba",
+      "done": {
+        "removed": "A tagot eltávolítottad. Már nem nyithatja meg a munkaterületet.",
+        "role": "A szerepkör megváltozott."
+      }
     },
     "plan": {
       "title": "Csomag és használat",
@@ -1766,7 +1771,9 @@
       "deleteButton": "Munkaterület végleges törlése",
       "deleting": "Törlés…",
       "deleteTypeName": "Írd be a munkaterület pontos nevét.",
-      "deleted": "A munkaterület törölve."
+      "deleted": "A munkaterület törölve.",
+      "left": "Kiléptél a munkaterületről. A projektjei már nem jelennek meg a konzolodban.",
+      "noAccess": "Ehhez a munkaterülethez már nincs hozzáférésed. Ha szükséged van rá, kérj új meghívót a tulajdonosától."
     }
   },
   "release": {

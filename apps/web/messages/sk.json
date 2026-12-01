@@ -105,6 +105,7 @@
       "selfLede": "Prístup majú e-maily z OZVI_ADMIN_EMAILS.",
       "foot": "Pokračovaním súhlasíte s <terms>obchodnými podmienkami</terms> a beriete na vedomie <privacy>zásady ochrany súkromia</privacy>.",
       "denied": "Tento e-mail nemá prístup. Prihláste sa adresou, ktorá je medzi správcami.",
+      "signedOut": "Odhlásili sme vás na všetkých zariadeniach aj zo všetkých boardov.",
       "linkExpiredTitle": "Odkaz už neplatí",
       "linkExpired": "Odkaz na prihlásenie platí 15 minút a dá sa použiť len raz. Pošlite si nový kód.",
       "sendNew": "Poslať nový kód",
@@ -1633,7 +1634,11 @@
       "revoke": "Zrušiť pozvánku",
       "revokeTitle": "Zrušiť pozvánku pre {email}?",
       "revokeText": "Odkaz v e-maile prestane fungovať. Ak si to rozmyslíte, pošlite novú pozvánku.",
-      "invite": "Pozvať do tímu"
+      "invite": "Pozvať do tímu",
+      "done": {
+        "removed": "Člena ste odobrali. Do priestoru sa už nedostane.",
+        "role": "Rolu sme zmenili."
+      }
     },
     "plan": {
       "title": "Plán a využitie",
@@ -1766,7 +1771,9 @@
       "deleteButton": "Zmazať priestor natrvalo",
       "deleting": "Mažem…",
       "deleteTypeName": "Napíšte presný názov priestoru.",
-      "deleted": "Priestor je zmazaný."
+      "deleted": "Priestor je zmazaný.",
+      "left": "Z priestoru ste odišli. Jeho projekty v konzole už neuvidíte.",
+      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku."
     }
   },
   "release": {

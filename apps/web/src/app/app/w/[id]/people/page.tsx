@@ -80,7 +80,7 @@ export default async function People({ params, searchParams }: { params: Promise
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pl-12 sm:justify-end sm:pl-0">
                     {owner && !lastOwner
-                      ? <RoleForm action={setRoleAction.bind(null, ws.id, m.id)} role={m.role} email={m.email} />
+                      ? <RoleForm action={setRoleAction.bind(null, ws.id, m.id)} role={m.role} email={m.email} done={t("done.role")} />
                       : <Badge variant="outline" className="rounded-sm">{roleLabel(m.role)}</Badge>}
                     {(owner || self) && !lastOwner && (
                       <ConfirmAction
@@ -89,6 +89,7 @@ export default async function People({ params, searchParams }: { params: Promise
                         title={self ? t("leaveTitle", { ws: ws.name }) : t("removeTitle", { who })}
                         description={self ? t("leaveText") : t("removeText", { who, ws: ws.name })}
                         confirm={self ? t("leave") : t("removeConfirm")}
+                        done={self ? undefined : t("done.removed")}
                       />
                     )}
                   </div>

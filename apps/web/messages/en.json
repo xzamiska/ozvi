@@ -105,6 +105,7 @@
       "selfLede": "Access is limited to e-mails in OZVI_ADMIN_EMAILS.",
       "foot": "By continuing, you agree to the <terms>terms of service</terms> and acknowledge the <privacy>privacy policy</privacy>.",
       "denied": "This e-mail doesn’t have access. Sign in with an address on the admin list.",
+      "signedOut": "You are signed out on every device and from every board.",
       "linkExpiredTitle": "This link has expired",
       "linkExpired": "Sign-in links are valid for 15 minutes and work once. Send yourself a new code.",
       "sendNew": "Send a new code",
@@ -1633,7 +1634,11 @@
       "revoke": "Revoke invitation",
       "revokeTitle": "Revoke the invitation for {email}?",
       "revokeText": "The link in the e-mail will stop working. If you change your mind, send a new invitation.",
-      "invite": "Invite to the team"
+      "invite": "Invite to the team",
+      "done": {
+        "removed": "Member removed. They can no longer open the workspace.",
+        "role": "Role changed."
+      }
     },
     "plan": {
       "title": "Plan & usage",
@@ -1766,7 +1771,9 @@
       "deleteButton": "Delete workspace permanently",
       "deleting": "Deleting…",
       "deleteTypeName": "Type the exact workspace name.",
-      "deleted": "The workspace is deleted."
+      "deleted": "The workspace is deleted.",
+      "left": "You left the workspace. Its projects no longer show in your console.",
+      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation."
     }
   },
   "release": {

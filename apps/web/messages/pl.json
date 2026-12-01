@@ -105,6 +105,7 @@
       "selfLede": "Dostęp mają tylko adresy z OZVI_ADMIN_EMAILS.",
       "foot": "Kontynuując, akceptujesz <terms>regulamin</terms> i potwierdzasz zapoznanie się z <privacy>polityką prywatności</privacy>.",
       "denied": "Ten adres e-mail nie ma dostępu. Zaloguj się adresem z listy administratorów.",
+      "signedOut": "Wylogowano cię na wszystkich urządzeniach i ze wszystkich tablic.",
       "linkExpiredTitle": "Ten link wygasł",
       "linkExpired": "Linki do logowania są ważne 15 minut i działają tylko raz. Wyślij sobie nowy kod.",
       "sendNew": "Wyślij nowy kod",
@@ -1633,7 +1634,11 @@
       "revoke": "Wycofaj zaproszenie",
       "revokeTitle": "Wycofać zaproszenie dla {email}?",
       "revokeText": "Link w e-mailu przestanie działać. Jeśli zmienisz zdanie, wyślij nowe zaproszenie.",
-      "invite": "Zaproś do zespołu"
+      "invite": "Zaproś do zespołu",
+      "done": {
+        "removed": "Członek usunięty. Nie otworzy już przestrzeni.",
+        "role": "Rola zmieniona."
+      }
     },
     "plan": {
       "title": "Plan i wykorzystanie",
@@ -1766,7 +1771,9 @@
       "deleteButton": "Usuń przestrzeń na stałe",
       "deleting": "Usuwam…",
       "deleteTypeName": "Wpisz dokładną nazwę przestrzeni.",
-      "deleted": "Przestrzeń została usunięta."
+      "deleted": "Przestrzeń została usunięta.",
+      "left": "Opuszczono przestrzeń. Jej projekty nie są już widoczne w konsoli.",
+      "noAccess": "Nie masz już dostępu do tej przestrzeni. Jeśli jej potrzebujesz, poproś właściciela o nowe zaproszenie."
     }
   },
   "release": {

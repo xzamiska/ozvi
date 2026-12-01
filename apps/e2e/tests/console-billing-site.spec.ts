@@ -463,6 +463,7 @@ test.describe("account", () => {
     await page.goto("/app/account");
     await page.getByRole("button", { name: "Odhlásiť sa všade" }).click();
     await page.waitForURL(/\/app\/login/);
+    await expect(page.getByText("Odhlásili sme vás na všetkých zariadeniach aj zo všetkých boardov.")).toBeVisible();
     await other.goto(`/app/w/${ws}`);
     await expect(other).toHaveURL(/\/app\/login/);
     await ctx.close();

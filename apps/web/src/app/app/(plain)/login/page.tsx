@@ -8,7 +8,7 @@ import { safeAppNext, signupClosed, wantedPlan } from "@/lib/account-rules";
 import { LEGAL } from "@/lib/legal";
 import { requestAccountLogin, verifyAccountLogin } from "@/lib/app-actions";
 
-export default async function AppLogin({ searchParams }: { searchParams: Promise<{ expired?: string; denied?: string; next?: string; plan?: string; start?: string }> }) {
+export default async function AppLogin({ searchParams }: { searchParams: Promise<{ expired?: string; denied?: string; next?: string; plan?: string; start?: string; signedOut?: string }> }) {
   const sp = await searchParams;
   // A link that needs a signed-in console (e.g. the e-mail change) sends here with ?next= and gets it back.
   // From the pricing table: a new account, so the page says "start", and a paid plan leads on to its checkout.
@@ -30,6 +30,7 @@ export default async function AppLogin({ searchParams }: { searchParams: Promise
         </p>
       )}
       {cloud && plan && !signupClosed() && <p className="mb-4 rounded-lg border border-border px-3.5 py-2.5 text-[14px]">{t("planNext", { plan: plan === "pro" ? "Pro" : "Studio" })}</p>}
+      {sp.signedOut && <p className="mb-4 rounded-lg border border-border px-3.5 py-2.5 text-[14px] font-medium" role="status">{t("signedOut")}</p>}
       {sp.denied && <p className="mb-4 rounded-lg border border-destructive/30 px-3.5 py-2.5 text-[14px] font-medium text-destructive" role="alert">{t("denied")}</p>}
       <EmailLogin request={requestAccountLogin.bind(null, next)} verify={verifyAccountLogin.bind(null, next)} expired={sp.expired === "1"} />
       <LanguageLine label={(await getTranslations("console.nav"))("language")} />

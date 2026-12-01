@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
@@ -60,12 +61,14 @@ function Submit({ children, busy, ...props }: React.ComponentProps<typeof Button
 }
 
 /** A button that asks before running a destructive server action (bound on the server). */
-export function ConfirmAction({ action, label, title, description, confirm }: {
-  action: () => Promise<void>; label: string; title: string; description: React.ReactNode; confirm: string;
+/** `done`: a toast once the action went through (when it stays on the page instead of redirecting). */
+export function ConfirmAction({ action, label, title, description, confirm, done }: {
+  action: () => Promise<void>; label: string; title: string; description: React.ReactNode; confirm: string; done?: string;
 }) {
   const t = useTranslations("account.forms");
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive">{label}</Button>
       </DialogTrigger>
@@ -74,7 +77,7 @@ export function ConfirmAction({ action, label, title, description, confirm }: {
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <form action={action}>
+        <form action={async () => { await action(); setOpen(false); if (done) toast.success(done); }}>
           <DialogFooter>
             <DialogClose asChild><Button type="button" variant="outline">{t("keep")}</Button></DialogClose>
             <Submit variant="destructive" busy={t("working")}>{confirm}</Submit>
@@ -86,11 +89,11 @@ export function ConfirmAction({ action, label, title, description, confirm }: {
 }
 
 /** Role select + save for one member (owners only). */
-export function RoleForm({ action, role, email }: { action: (form: FormData) => Promise<void>; role: string; email: string }) {
+export function RoleForm({ action, role, email, done }: { action: (form: FormData) => Promise<void>; role: string; email: string; done?: string }) {
   const [value, setValue] = useState(role);
   const t = useTranslations("account.forms");
   return (
-    <form action={action} className="flex items-center gap-2">
+    <form action={async (f) => { await action(f); if (done) toast.success(done); }} className="flex items-center gap-2">
       <Select name="role" value={value} onValueChange={setValue}>
         <SelectTrigger size="sm" className="w-[112px] bg-surface" aria-label={t("roleOf", { email })}><SelectValue /></SelectTrigger>
         <SelectContent>
