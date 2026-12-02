@@ -41,7 +41,7 @@ export function BoardNav({ slug, className, unanswered = null, inbox = null, sec
         <span className="inline-flex items-center gap-1.5" title={t("inboxHint")}>
           {t("inbox")}
           {inbox > 0 && (
-            <span data-badge className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 font-heading text-[11px] font-bold text-primary-foreground tabular-nums" data-num
+            <span data-badge role="img" className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 font-heading text-[11px] font-bold text-primary-foreground tabular-nums" data-num
               aria-label={t("inboxCount", { n: inbox })}>{inbox > 99 ? "99+" : inbox}</span>
           )}
         </span>
@@ -53,7 +53,7 @@ export function BoardNav({ slug, className, unanswered = null, inbox = null, sec
         <span className="inline-flex items-center gap-1.5" title={t("unansweredHint")}>
           {t("unanswered")}
           {unanswered > 0 && (
-            <span data-badge className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-st-ack/18 px-1 font-heading text-[11px] font-bold text-foreground tabular-nums ring-1 ring-st-ack/45 ring-inset" data-num
+            <span data-badge role="img" className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-st-ack/18 px-1 font-heading text-[11px] font-bold text-foreground tabular-nums ring-1 ring-st-ack/45 ring-inset" data-num
               aria-label={t("unansweredCount", { n: unanswered })}>{unanswered > 99 ? "99+" : unanswered}</span>
           )}
         </span>

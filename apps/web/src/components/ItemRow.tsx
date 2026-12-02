@@ -115,14 +115,14 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
           <span className="min-w-0 truncate max-sm:hidden">{row.system ? t("fromCustomers") : publicName(row.authorName) ?? row.authorEmail ?? t("user")}</span>
           <time className="shrink-0" dateTime={row.createdAt.toISOString()}>{ago(row.createdAt, locale)}</time>
           {row.comments > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1" aria-label={t("comments", { n: row.comments })}>
+            <span role="img" className="inline-flex shrink-0 items-center gap-1" aria-label={t("comments", { n: row.comments })}>
               <MessageSquare className="size-3.5" />{row.comments}
             </span>
           )}
           {/* Team-only columns: present on the row only when the server added them for a team viewer. */}
           {/* Bugs only: on ideas the vote box already says how many want it ("affects N people" reads as a bug). */}
           {!idea && !!row.affected && row.affected > 1 && (
-            <span className="inline-flex shrink-0 items-center gap-1" title={t("affected", { n: row.affected })} aria-label={t("affected", { n: row.affected })}>
+            <span role="img" className="inline-flex shrink-0 items-center gap-1" title={t("affected", { n: row.affected })} aria-label={t("affected", { n: row.affected })}>
               <Users className="size-3.5" />{row.affected}
             </span>
           )}
