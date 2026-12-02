@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { IdeasCtx } from "./index";
 import { getJson, shared } from "./shared";
 import { packFor } from "./lang-pack";
+import { Mark } from "./marks";
 
 /**
  * widget-ideas.js, loaded the first time someone opens ideas in the widget: top ideas with search, voting
@@ -70,8 +71,7 @@ const CSS = `
 .oi-t button:hover{text-decoration:underline}
 .oi-t button:focus-visible{outline:2px solid var(--oz-accent,#5A3FE6);outline-offset:2px}
 .oi-st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;opacity:.8}
-.oi-st::before{content:"";width:7px;height:7px;border-radius:9px;border:1.5px solid currentColor}
-.oi-st[data-s=planned]::before{border-style:dashed}.oi-st[data-s=in_progress]::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.oi-st[data-s=shipped]::before{background:currentColor}
+.oi-st svg{width:13px;height:13px;flex:none}
 .oi-meta{font-size:12px;opacity:.75;margin:0 0 8px}
 .oi-more{display:flex;justify-content:center;margin-top:10px}
 .oi-link{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--oz-accent,#5A3FE6);padding:4px 6px;border-radius:6px}
@@ -99,7 +99,7 @@ function Row({ idea, mode, t, busy, orig, onVote, onOpen }: { idea: Idea; mode: 
       </button>
       <div class="oi-t">
         <button type="button" onClick={() => onOpen(idea)} {...(tr ? { "data-ai-generated": "true", "data-ai-model": tr.model, title: idea.title } : {})}>{title}</button>
-        <span class="oi-st" data-s={idea.status}><span class="sr">{t.status}: </span>{idea.pending ? t.queued : idea.label} · {idea.votesLabel ?? t.votes(idea.votes)}</span>
+        <span class="oi-st"><Mark kind="idea" status={idea.status} /><span class="sr">{t.status}: </span>{idea.pending ? t.queued : idea.label} · {idea.votesLabel ?? t.votes(idea.votes)}</span>
       </div>
     </li>
   );
