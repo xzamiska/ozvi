@@ -4,7 +4,7 @@ import { assignItem } from "./assign";
 import { logActivity, who } from "./activity";
 import { stopLabel } from "./route-text";
 import { translator } from "@/i18n/messages";
-import { notifyAssigned } from "./email/notify";
+import { audienceSize, notifyAssigned, statusAudience } from "./email/notify";
 import { ITEM_STATUSES, schema, withProject } from "@ozvi/db";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -223,6 +223,26 @@ export async function bulkUpdate(slug: string, form: FormData): Promise<{ change
   if (bulkDetail) await logActivity({ workspaceId: project.workspaceId, projectId: project.id, actor: who(user), action: "triage.bulk", detail: bulkDetail.slice(0, 500) });
   revalidatePath(`/${slug}`, "layout");
   return { changed, tagged };
+}
+
+/**
+ * Team: how many status e-mails bulkUpdate would send for these items moved to `status` (one per person
+ * per item that actually moves; the bulk bar shows it before the team applies the change).
+ */
+export async function bulkMailCount(slug: string, ids: string[], status: string): Promise<number> {
+  const { project, user, isTeam } = await requireUser(slug);
+  if (!isTeam || !status) return 0;
+  const list = [...new Set(ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 100);
+  if (list.length === 0) return 0;
+  return withProject(db, project.id, async (tx) => {
+    let n = 0;
+    for (const id of list) {
+      const item = await tx.query.items.findFirst({ where: eq(items.id, id) });
+      if (!item || item.deletedAt || item.mergedIntoId || !(ITEM_STATUSES[item.kind] as readonly string[]).includes(status)) continue;
+      n += audienceSize(await statusAudience(tx, item, user.id, status));
+    }
+    return n;
+  });
 }
 
 /** Team: mark this item as a duplicate of #target. */

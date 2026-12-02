@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { bulkUpdate } from "@/lib/actions";
+import { bulkMailCount, bulkUpdate } from "@/lib/actions";
 import { routeText, type Kind } from "@/lib/route";
 import { stagesOf } from "@/lib/statuses";
 import { TAGS_PER_ITEM, type Tag } from "@/lib/tag-rules";
@@ -103,6 +103,7 @@ export function BulkBar({ slug, kind, team, me, tags = [] }: {
               <input type="checkbox" name="notify" className="size-4 accent-[var(--oz-accent)]" />{t("notify")}
             </label>
           )}
+          <MailCount slug={slug} status={status} />
           <div className="flex items-center gap-1 sm:ml-auto sm:gap-2">
             <Button type="button" variant="ghost" onClick={clear} aria-label={t("clear")} className="max-sm:size-9 max-sm:px-0">
               <X className="sm:hidden" aria-hidden /><span className="max-sm:hidden">{t("clear")}</span>
@@ -115,4 +116,35 @@ export function BulkBar({ slug, kind, team, me, tags = [] }: {
       <div aria-hidden hidden={count === 0} className="h-28 sm:h-20" />
     </>
   );
+}
+
+/**
+ * How many status e-mails the bulk change sends, said before "apply" (only while e-mails are on and a status
+ * is picked). Reads the bulk form itself, so it follows the ticks and the e-mail box; the status is a hidden
+ * input set from React state (no change event), so it is a dependency too.
+ */
+function MailCount({ slug, status }: { slug: string; status: string }) {
+  const t = useTranslations("board.bulk");
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    let seq = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      const form = document.getElementById("bulk") as HTMLFormElement | null;
+      const data = form ? new FormData(form) : null;
+      const ids = data ? data.getAll("sel").map(String) : [];
+      const status = String(data?.get("status") ?? "");
+      const run = ++seq;
+      clearTimeout(timer);
+      if (!data || data.get("notify") !== "on" || !status || ids.length === 0) { setN(null); return; }
+      timer = setTimeout(() => {
+        bulkMailCount(slug, ids, status).then((c) => { if (run === seq) setN(c); }, () => { if (run === seq) setN(null); });
+      }, 200);
+    };
+    document.addEventListener("change", sync);
+    sync();
+    return () => { document.removeEventListener("change", sync); clearTimeout(timer); };
+  }, [slug, status]);
+  if (n === null) return null;
+  return <p className="order-3 w-full text-[12.5px] sm:order-none sm:w-auto text-muted-foreground" data-testid="bulk-mail-count" aria-live="polite">{t("mailCount", { n })}</p>;
 }

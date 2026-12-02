@@ -225,6 +225,11 @@ test.describe("public board", () => {
     await carl.page.goto(`/${b.slug}/i/${n1}`);
     await addComment(carl.page, "Sledujem.");
 
+    // Before the move the team sees how many people get the e-mail and in what role (never names or addresses).
+    await page.goto(`/${b.slug}/i/${n1}`);
+    await page.getByRole("radiogroup", { name: "Stav" }).getByRole("radio", { name: /^Plánované/ }).click();
+    await expect(page.getByTestId("mail-reach")).toHaveText("Dostanú ho 2 ľudia: autor a 1 komentujúci. Hlasujúci sa to dozvedia zo zverejnenej novinky.");
+    await expect(page.getByTestId("mail-reach")).not.toContainText(ann.email);
     await moveTo(page, b.slug, n1, "Plánované");
     await expect(page.getByText("Autor a ľudia z diskusie dostanú e-mail. Hlasujúci sa to dozvedia zo zverejnenej novinky.")).toBeVisible();
     const mail = await lastMail(ann.email, { subject: /^Plánované:/ });
@@ -422,8 +427,16 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/ideas`);
     const nav = page.getByRole("navigation", { name: "Board" });
     await expect(nav).toHaveAttribute("data-more", "true");
+    // The unread badge of "Nové" sits past the edge: the "more" button carries a dot and scrolls to it.
+    const more = page.getByRole("button", { name: "Ďalšie sekcie, niečo nové čaká" });
+    await expect(more).toBeVisible();
+    await more.click();
+    await expect(nav.getByLabel(/s novinkami$/)).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/unanswered`);
     await expect(nav.getByRole("link", { name: /Bez odpovede/ })).toBeInViewport({ ratio: 1 });
+    // A filter row that scrolls keeps the current segment in view.
+    await page.goto(`/${b.slug}/bugs?s=all`);
+    await expect(page.getByRole("group", { name: "Stav" }).locator('[aria-current="true"]')).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/bugs?s=all`);
     // Every filter and the sort are on screen (the row used to scroll sideways with no cue); the search hint is not cut.
     const main = page.getByRole("main");
@@ -468,6 +481,35 @@ test.describe("public board", () => {
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeHidden();
     await page.getByRole("button", { name: "Husté riadky" }).click();
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeVisible();
+  });
+
+  test("@mobile the team's panel sits near the top: under the header on a phone, top of the side column on a wide screen; customers see no change", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const n = await createItem(ann.page, b.slug, "bug", uniq("Panel hore"), "Popis chyby, ktorý je dlhší ako jeden riadok.");
+    const team = page.getByRole("region", { name: "Pre tím" });
+    const comments = page.getByRole("heading", { name: /^Komentáre/ });
+
+    await page.setViewportSize({ width: 390, height: 844 }); // also on the desktop projects
+    await page.goto(`/${b.slug}/i/${n}`);
+    const head = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    const panel = (await team.boundingBox())!;
+    expect(panel.y).toBeGreaterThan(head.y); // after the header…
+    expect(panel.y).toBeLessThan((await comments.boundingBox())!.y); // …before the report and the thread
+    expect(panel.y).toBeLessThan(844); // starts on the first screen
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/${b.slug}/i/${n}`);
+    await expect(team.getByRole("heading", { name: "Pre tím" })).toBeInViewport();
+    const wide = (await team.boundingBox())!;
+    expect(wide.x).toBeGreaterThan(640); // the side column
+    expect(wide.y).toBeLessThan((await page.getByRole("region", { name: "Trasa" }).first().boundingBox())!.y);
+
+    // The reporter's page on a phone: no team panel, the thread still after the report.
+    await ann.page.setViewportSize({ width: 390, height: 844 });
+    await ann.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ann.page.getByRole("region", { name: "Pre tím" })).toHaveCount(0);
+    await ann.ctx.close();
   });
 
   test("bulk: the team ticks several bugs and moves them and assigns them at once; e-mails only when asked", async ({ page, browser }) => {
@@ -515,6 +557,8 @@ test.describe("public board", () => {
     await bar.getByRole("combobox", { name: "Stav" }).click();
     await page.getByRole("option", { name: "Rozpracované" }).click();
     await bar.getByLabel("Poslať e-maily o zmene stavu").check();
+    // The bar says how many e-mails the change sends (the reporter of #n3).
+    await expect(bar.getByTestId("bulk-mail-count")).toHaveText("Odošle sa 1 e-mail.");
     await bar.getByRole("button", { name: "Zmeniť vybrané" }).click();
     await lastMail(ann.email, { subject: new RegExp(`^Rozpracované: ${t3}`) });
     // Customers get no checkboxes.

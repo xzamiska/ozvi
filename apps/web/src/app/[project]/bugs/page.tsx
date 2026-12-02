@@ -23,7 +23,7 @@ import { getTranslations } from "next-intl/server";
 import { Gate, signInText } from "../_gate";
 import { hasTag, listTags } from "@/lib/tags";
 import { tagFromParam } from "@/lib/tag-rules";
-import { decorateRows } from "@/lib/row-extras";
+import { addMrrLabels, decorateRows } from "@/lib/row-extras";
 import { listTranslationView } from "@/lib/translate-view";
 import { TitlesBar, TranslationScope } from "@/components/ozvi/Translate";
 import { boardTitle } from "@/lib/board-meta";
@@ -72,6 +72,8 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
     const page_ = takePage(await listItems(tx, [eq(items.kind, "bug"), inArray(items.status, st ? [st] : [...STAGES[stage!].statuses]), ...mine, ...search], sort, isTeam,
       { limit: fetchLimit(page), team: isTeam }), page);
     await decorateRows(tx, project, locale, page_.rows, isTeam);
+    // Team: the customers' MRR behind each report (reporter + merged reporters), as on ideas.
+    if (isTeam) await addMrrLabels(tx, locale, page_.rows);
     // Automatic translation: titles of reports in another language (only rows this viewer may read).
     const translation = await listTranslationView(tx, { project, plan, locale }, page_.rows);
     return { ...page_, allTags, tag, members, who, translation, known: await listKnown(tx),

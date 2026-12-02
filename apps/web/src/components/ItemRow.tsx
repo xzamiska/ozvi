@@ -132,7 +132,7 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
             </span>
           )}
           {!!row.mrrLabel && (
-            <span className="min-w-0 truncate font-medium text-foreground tabular-nums" title={`${t("mrrHint")}: ${row.mrrLabel}`}>
+            <span className="min-w-0 truncate font-medium text-foreground tabular-nums" title={`${idea ? t("mrrHint") : t("mrrHintBug")}: ${row.mrrLabel}`}>
               {t("mrrShort", { mrr: row.mrrLabel })}
             </span>
           )}

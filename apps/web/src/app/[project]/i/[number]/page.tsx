@@ -25,7 +25,7 @@ import { listProofs, readProof, visibleProof } from "@/lib/proof";
 import { Button } from "@/components/ui/button";
 import { VoteButton } from "@/components/VoteButton";
 import { CommentContent, ItemEditForm, ItemEditScope, ItemMenu, QueueActions, RestoreButton, WhenViewing } from "@/components/Moderation";
-import { canDeleteComment, canEditComment, canEditPost, isBlocked } from "@/lib/moderation-rules";
+import { canDeleteComment, canEditComment, canEditPost, isBlocked, moderationName } from "@/lib/moderation-rules";
 import { aiAvailable } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { ago, browserLabel } from "@/lib/format";
@@ -53,6 +53,7 @@ import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/Markdown";
 import { projectOrigin } from "@/lib/email/url";
 import { renderMarkdown } from "@/lib/markdown";
+import { statusAudience } from "@/lib/email/notify";
 import { Gate, signInText } from "../../_gate";
 import { TranslateBar, TranslatedBody, TranslatedTitle, TranslationScope } from "@/components/ozvi/Translate";
 import { translationView } from "@/lib/translate-view";
@@ -144,6 +145,11 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
       customers: await itemDemand(tx, item, 50),
       similar: item.mergedIntoId ? [] : await findSimilar(tx, { text: item.title, excludeId: item.id, limit: 4, minScore: 0.45, where: [eq(items.kind, item.kind)],
         pivot: await titlePivot(tx, item.id, item.title) }).catch(() => []),
+      // Who a status move would e-mail (RouteControl says it before the move). Only a bug's "fixed" reaches more people.
+      audience: {
+        other: await statusAudience(tx, item, user!.id, ITEM_STATUSES[item.kind].find((s) => s !== item.status && s !== "fixed")!),
+        fixed: item.kind === "bug" && item.status !== "fixed" ? await statusAudience(tx, item, user!.id, "fixed") : null,
+      },
     } : null;
     // Post translation: only what this viewer can read here (the thread above is already filtered).
     const translation = item.deletedAt ? null : await translationView(tx, { project, plan, locale, slug, origin }, [
@@ -206,8 +212,9 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   const teamReplied = live.some((c) => !c.internal && (c.role === "team" || c.role === "admin"));
   const canEdit = canEditPost(item, user, teamReplied);
   const blocked = isBlocked(user);
-  const person = (id: string | null, name: string | null, role: string | null, isBlockedNow: boolean) =>
-    isTeam && id && id !== user?.id && role === "member" ? { id, name: name ?? b("user"), blocked: isBlockedNow } : null;
+  // Block dialog and toast name the person: display name, else the e-mail (never just "User", QA 2026-11-20).
+  const person = (id: string | null, name: string | null, email: string | null, role: string | null, isBlockedNow: boolean) =>
+    isTeam && id && id !== user?.id && role === "member" ? { id, name: moderationName(name, email, b("user")), blocked: isBlockedNow } : null;
 
   const events: JourneyEvent[] = [
     { type: "status", at: item.createdAt, status: ROUTE[item.kind][0]!, who: byline },
@@ -227,17 +234,20 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
     ...releases.map((r): JourneyEvent => ({ type: "release", at: r.at!, title: r.title, href: changelogEntryUrl(`/${slug}`, r.id) })),
   ];
 
+  // Team on a phone: the "For the team" panel right after the header (see the aside).
+  const teamFirst = isTeam && !!data.team && !deleted;
+
   return (
     <Page>
       <Link href={bug ? `/${slug}/bugs` : `/${slug}/ideas`} className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
         <span aria-hidden>←</span>{bug ? b("nav.bugs") : b("nav.ideas")}
       </Link>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <article className="min-w-0">
+      <div className={cn("grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]", teamFirst && "max-lg:gap-8")}>
+        <article className={cn("min-w-0", teamFirst && "max-lg:contents")}>
           <TranslationScope slug={slug} view={translation}>
           <ItemEditScope>
-          <header className="flex gap-5">
+          <header className={cn("flex gap-5", teamFirst && "max-lg:-order-2")}>
             {/* A merged idea's votes moved to the original: no vote box here (applyVote refuses it too). */}
             {!bug && !item.pending && !deleted && !item.mergedIntoId && (
               <VoteButton slug={slug} itemId={item.id} count={item.voteCount} voted={voted} size="lg"
@@ -252,7 +262,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                 {!deleted && (
                   <span className="-my-1.5 ml-auto">
                     <ItemMenu slug={slug} itemId={item.id} kind={item.kind} canEdit={canEdit} team={isTeam}
-                      author={person(item.authorId, authorName, authorRole, authorBlocked)} listHref={`/${slug}/${bug ? "bugs" : "ideas"}`} />
+                      author={person(item.authorId, authorName, authorEmail, authorRole, authorBlocked)} listHref={`/${slug}/${bug ? "bugs" : "ideas"}`} />
                   </span>
                 )}
               </div>
@@ -274,7 +284,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
             </div>
           </header>
 
-          <div className="mt-8 grid gap-6">
+          <div className={cn("mt-8 grid gap-6", teamFirst && "max-lg:mt-0")}>
             {/* Back from a new idea's form: the author's vote and draft went here instead (attachToIdea). */}
             {attached && !bug && user && (
               <p role="status" className="flex items-start gap-2 rounded-lg border border-st-done/40 bg-st-done/8 px-4 py-3 text-[14.5px] font-medium">
@@ -360,7 +370,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
           </div>
           </ItemEditScope>
 
-          <section aria-labelledby="thread-h" className="mt-12">
+          <section aria-labelledby="thread-h" className={cn("mt-12", teamFirst && "max-lg:mt-4")}>
             <h2 id="thread-h" className="mb-5 flex items-baseline gap-2 font-heading text-lg font-bold">
               {t("comments")}{live.length > 0 && <span className="text-sm font-semibold text-muted-foreground" data-num>{live.length}</span>}
             </h2>
@@ -386,7 +396,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       <CommentContent slug={slug} id={c.id} body={c.body} html={renderMarkdown(c.body, { slug, origin })} team={isTeam}
                         pending={c.pending ? (isTeam ? "team" : "author") : null}
                         canEdit={!deleted && canEditComment(c, user)} canDelete={!deleted && canDeleteComment(c, user)}
-                        author={person(c.authorId, c.name, c.role, !!c.blockedAt)}
+                        author={person(c.authorId, c.name, c.email, c.role, !!c.blockedAt)}
                         header={
                       <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
                         <strong className="font-semibold">{shown(c.authorId, c.name, c.email) ?? (teamMember ? b("teamMember") : b("user"))}</strong>
@@ -417,19 +427,11 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
           </TranslationScope>
         </article>
 
-        <aside className="grid content-start gap-6">
-          <section aria-labelledby="route-h" className="hidden rounded-xl border bg-surface p-5 lg:block">
-            <h2 id="route-h" className="mb-4 font-heading text-[15px] font-bold">{b("route")}</h2>
-            <Journey kind={item.kind} status={item.status} events={events} locale={locale} />
-          </section>
-
-          {isTeam && team && (team.customers.demand.people > 0) && (
-            <Customers kind={item.kind} people={team.customers.people} demand={team.customers.demand} locale={locale}
-              votes={item.kind === "idea" ? { points: item.voteCount, voters: vote.voters, importance: voteModeOf(project) === "importance" } : null} />
-          )}
-
+        <aside className={cn("grid content-start gap-6", teamFirst && "max-lg:contents")}>
+          {/* The team's controls first: top of the side column on wide screens, right under the header on phones
+              (article and aside flatten into one column there; it sat ~2000 px down before, QA 2026-11-20). */}
           {isTeam && team && !deleted && (
-            <section aria-labelledby="team-h" className="grid gap-5 rounded-xl border border-dashed bg-surface p-5">
+            <section aria-labelledby="team-h" className="grid gap-5 rounded-xl border border-dashed bg-surface p-5 max-lg:-order-1">
               <h2 id="team-h" className="font-heading text-[15px] font-bold">{t("forTeam")}</h2>
               {/* A merged item is no work for anyone: its original is (assignItem refuses it too). */}
               {!item.mergedIntoId && (
@@ -445,7 +447,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       {mergedInto && <Link className="oz-link" href={`/${slug}/i/${mergedInto.number}`}>{b("journey.merged", { n: mergedInto.number })}</Link>}
                     </p>
                   : <RouteControl key={`${item.status}-${item.subStatusId ?? ""}-${item.fixedInVersion ?? ""}`} slug={slug} itemId={item.id} kind={item.kind}
-                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} />}
+                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience} />}
               </TeamBlock>
               {item.mergedIntoId && mergedInto && (
                 <TeamBlock title={t("duplicates")}>
@@ -517,6 +519,16 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               )}
             </section>
           )}
+          <section aria-labelledby="route-h" className="hidden rounded-xl border bg-surface p-5 lg:block">
+            <h2 id="route-h" className="mb-4 font-heading text-[15px] font-bold">{b("route")}</h2>
+            <Journey kind={item.kind} status={item.status} events={events} locale={locale} />
+          </section>
+
+          {isTeam && team && (team.customers.demand.people > 0) && (
+            <Customers kind={item.kind} people={team.customers.people} demand={team.customers.demand} locale={locale}
+              votes={item.kind === "idea" ? { points: item.voteCount, voters: vote.voters, importance: voteModeOf(project) === "importance" } : null} />
+          )}
+
         </aside>
       </div>
     </Page>

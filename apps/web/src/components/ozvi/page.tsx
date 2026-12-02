@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { SegmentRow } from "./ScrollCue";
 
 /** Shared page anatomy for board and /app screens. */
 
@@ -43,29 +44,12 @@ export function PageHead({ title, count, lede, actions, back }: {
 
 /**
  * Link-based segmented control (filters that live in the URL). Never wider than its container:
- * on narrow screens it scrolls sideways instead of pushing the page wider.
+ * on narrow screens it scrolls sideways, keeps the current segment in view and fades the cut edge (ScrollCue).
  */
-export function Segments({ label, items, className }: {
+export function Segments(props: {
   label: string; items: { href: string; label: React.ReactNode; active: boolean }[]; className?: string;
 }) {
-  return (
-    <div role="group" aria-label={label}
-      className={cn("inline-flex h-9 max-w-full shrink-0 items-center overflow-x-auto rounded-lg border bg-surface p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
-      {items.map((it) => (
-        <Link
-          key={it.href}
-          href={it.href}
-          aria-current={it.active ? "true" : undefined}
-          className={cn(
-            "inline-flex h-full shrink-0 items-center rounded-md px-2.5 text-[13.5px] sm:px-3 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
-            it.active && "bg-foreground text-surface hover:text-surface",
-          )}
-        >
-          {it.label}
-        </Link>
-      ))}
-    </div>
-  );
+  return <SegmentRow {...props} />;
 }
 
 /** A row of filter controls: wraps on wide screens, one sideways-scrolling line on phones. */
