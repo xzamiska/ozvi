@@ -5,6 +5,7 @@ import { E2E, email, uniq } from "../lib/env";
 import { codeIn, lastMail, linkIn, mailCount } from "../lib/mail";
 import { db, schema, ssoUrl } from "../lib/db";
 import { and, eq } from "drizzle-orm";
+import { withProject } from "@ozvi/db";
 
 test.describe("public board", () => {
   test("ideas: create, list, search, sort and filter, vote and unvote, comment, detail page", async ({ page, browser }) => {
@@ -581,9 +582,12 @@ test.describe("public board", () => {
     const chip = row(t1).getByRole("button", { name: "Štítok", exact: true });
     // Not on every row: hidden until the row is hovered or focused (always shown on touch screens).
     if (!test.info().project.use.hasTouch) {
-      await expect(chip).toHaveCSS("opacity", "0");
+      // The wrapper carries the opacity, not the button itself.
+      const wrap = chip.locator("xpath=..");
+      await page.mouse.move(0, 0);
+      await expect(wrap).toHaveCSS("opacity", "0");
       await row(t1).hover();
-      await expect(chip).toHaveCSS("opacity", "1");
+      await expect(wrap).toHaveCSS("opacity", "1");
     }
     await chip.click();
     const picker = page.getByRole("dialog");
@@ -608,7 +612,8 @@ test.describe("public board", () => {
     await expect(row(t1)).toContainText(export_);
     // Created by the team: team-only until an admin makes it public.
     const p = await projectRow(b.slug);
-    const made = await db.select().from(schema.tags).where(and(eq(schema.tags.projectId, p.id), eq(schema.tags.name, platby)));
+    // Tenant table with RLS: read in the project's context.
+    const made = await withProject(db, p.id, (tx) => tx.select().from(schema.tags).where(eq(schema.tags.name, platby)));
     expect(made[0]?.public).toBe(false);
 
     // Bulk: add the tag to both (one already has it), then remove it from both.
@@ -1179,14 +1184,14 @@ test.describe("public board", () => {
     // She sets a name; untrusted text is refused with a reason, the old name kept.
     const p = ann.page;
     await p.goto(`/${b.slug}/me`);
-    await expect(p.getByText(ann.email)).toBeVisible(); // her own address, for herself
+    await expect(p.getByLabel("Prihlásený účet").getByText(ann.email)).toBeVisible(); // her own address, for herself
     const field = p.getByLabel("Meno", { exact: true });
     await field.fill("<b>Anna</b>");
     await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
-    await expect(p.getByRole("alert")).toContainText("znaky < a >");
+    await expect(p.getByRole("alert").filter({ hasText: "znaky < a >" })).toBeVisible();
     await field.fill(ann.email);
     await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
-    await expect(p.getByRole("alert")).toContainText("e-mailová adresa");
+    await expect(p.getByRole("alert").filter({ hasText: "e-mailová adresa" })).toBeVisible();
     await field.fill("  Anna   Nováková ");
     await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
     await expect(p.getByRole("status").filter({ hasText: "Meno je uložené" })).toBeVisible();
