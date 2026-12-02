@@ -1448,6 +1448,7 @@
       "newProject": "Új projekt",
       "created": "A projekt elkészült: {name}.",
       "createdNext": "Következő lépés: a projekt beállításaiban kösd be a bejelentkezést és a widgetet az alkalmazásodba. A tábláról a fejléc „Projektjeim” linkjével jutsz vissza ide.",
+      "createdWorkspace": "A munkaterületed is erről kapta a nevét: „{ws}”. Ha más nevet szeretnél (például a cégedét), módosítsd a <link>munkaterület beállításaiban</link>.",
       "setUp": "Projekt beállítása",
       "openBoard": "Tábla megnyitása",
       "addName": "Add meg a nevedet. A csapatod és a felhasználók ezt látják a válaszaidnál az e-mail-címed helyett.",

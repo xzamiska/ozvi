@@ -11,6 +11,10 @@ test.describe("console sign-in and first project", () => {
     await expect(page).toHaveURL(/\/app\/new/);
     const slug = uniq("proj").toLowerCase();
     await createProject(page, "E2E projekt", slug);
+    // The first project also founded the workspace, named after it: the banner says so and links to rename it.
+    const banner = page.getByRole("status").filter({ hasText: "Projekt E2E projekt je založený." });
+    await expect(banner).toContainText("Podľa neho sme pomenovali aj váš priestor „E2E projekt“.");
+    await expect(banner.getByRole("link", { name: "nastaveniach priestoru" })).toHaveAttribute("href", /\/app\/w\/[0-9a-f-]{36}\/settings$/);
     await page.getByRole("link", { name: "Otvoriť board" }).first().click();
     await expect(page).toHaveURL(new RegExp(`/${slug}(/ideas)?$`));
     await expect(page.getByRole("heading", { level: 1, name: "Nápady" })).toBeVisible();

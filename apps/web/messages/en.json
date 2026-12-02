@@ -1448,6 +1448,7 @@
       "newProject": "New project",
       "created": "{name} is set up.",
       "createdNext": "Next step: connect sign-in and the widget in your app from the project settings. From the board, “My projects” in the header brings you back here.",
+      "createdWorkspace": "We named your workspace “{ws}” after it, too. For a different name (your company’s, for example), change it in <link>workspace settings</link>.",
       "setUp": "Set up project",
       "openBoard": "Open board",
       "addName": "Add your name. Your team and users will see it on your replies instead of your e-mail.",

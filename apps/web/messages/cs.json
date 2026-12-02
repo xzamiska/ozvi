@@ -1448,6 +1448,7 @@
       "newProject": "Nový projekt",
       "created": "Projekt {name} je založen.",
       "createdNext": "Další krok: v nastavení propojte přihlášení a widget ve vaší aplikaci. Z boardu se sem vrátíte přes „Moje projekty“ v záhlaví.",
+      "createdWorkspace": "Podle něj jsme pojmenovali i váš prostor „{ws}“. Pokud chcete jiný název (třeba jméno firmy), změňte ho v <link>nastavení prostoru</link>.",
       "setUp": "Nastavit projekt",
       "openBoard": "Otevřít board",
       "addName": "Doplňte své jméno. Tým a uživatelé ho uvidí u vašich odpovědí místo e-mailu.",

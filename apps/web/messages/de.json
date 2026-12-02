@@ -1448,6 +1448,7 @@
       "newProject": "Neues Projekt",
       "created": "{name} ist eingerichtet.",
       "createdNext": "Nächster Schritt: Verbinden Sie in den Projekteinstellungen die Anmeldung und das Widget mit Ihrer App. Vom Board aus gelangen Sie über „Meine Projekte“ in der Kopfzeile hierher zurück.",
+      "createdWorkspace": "Ihr Workspace heißt vorerst ebenfalls „{ws}“. Für einen anderen Namen (etwa den Ihrer Firma) ändern Sie ihn in den <link>Workspace-Einstellungen</link>.",
       "setUp": "Projekt einrichten",
       "openBoard": "Board öffnen",
       "addName": "Fügen Sie Ihren Namen hinzu. Ihr Team und Ihre Nutzer sehen ihn bei Ihren Antworten statt Ihrer E-Mail-Adresse.",

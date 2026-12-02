@@ -45,3 +45,4 @@ breaking: false
 - Preklad komentára, ktorý niekto zmazal práve počas prekladania, sa už neuloží.
 - Pri zakladaní projektu konzola upozorní, ak už v priestore je projekt s rovnakým menom (založiť ho môžete, líšia sa adresou).
 - Po zmene e-mailu účtu ukazuje menu v hlavičke konzoly hneď novú adresu, nie starú.
+- Keď prvý projekt založí aj nový priestor, konzola povie, že priestor dostal meno podľa projektu, a odkáže na nastavenia priestoru, kde ho premenujete.

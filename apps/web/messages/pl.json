@@ -1448,6 +1448,7 @@
       "newProject": "Nowy projekt",
       "created": "Projekt {name} jest gotowy.",
       "createdNext": "Następny krok: w ustawieniach projektu podłącz logowanie i widżet w swojej aplikacji. Z tablicy wrócisz tutaj przez „Moje projekty” w nagłówku.",
+      "createdWorkspace": "Tak samo nazwaliśmy Twoją przestrzeń roboczą: „{ws}”. Jeśli wolisz inną nazwę (np. nazwę firmy), zmień ją w <link>ustawieniach przestrzeni</link>.",
       "setUp": "Skonfiguruj projekt",
       "openBoard": "Otwórz tablicę",
       "addName": "Dodaj swoje imię. Zespół i użytkownicy zobaczą je przy twoich odpowiedziach zamiast adresu e-mail.",
