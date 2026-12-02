@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Fehlermeldungen sind nur für die meldende Person und das Team sichtbar",
-      "gateText": "Melden Sie sich an, um Ihre Meldungen und die Antworten des Teams zu sehen.",
+      "gateText": "Melden Sie sich an, um einen Fehler zu melden. Hier sehen Sie dann auch Ihre Meldungen und die Antworten des Teams.",
       "stages": {
         "open": "Offen",
         "fixed": "Behoben",
@@ -988,7 +988,8 @@
       "knownLede": "Wenn Sie eines davon haben, schließen Sie sich an. Sie erfahren, wann es behoben ist.",
       "knownSame": "Ich habe dasselbe Problem",
       "knownAffected": "{n, plural, one {Von # Person gemeldet} other {Von # Personen gemeldet}}",
-      "knownTeam": "Bekannte Probleme ({n})"
+      "knownTeam": "Bekannte Probleme ({n})",
+      "gateViaApp": "Einen Fehler melden Sie direkt in {app}: Öffnen Sie dort das Feedback, dann werden Sie automatisch angemeldet. Danach sehen Sie hier Ihre Meldungen und die Antworten des Teams."
     },
     "roadmap": {
       "gateTitle": "Die Roadmap ist nur für angemeldete Personen sichtbar",

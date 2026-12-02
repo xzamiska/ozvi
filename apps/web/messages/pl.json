@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Zgłoszenia błędów widzi tylko zgłaszający i zespół",
-      "gateText": "Zaloguj się, żeby zobaczyć swoje zgłoszenia i odpowiedzi zespołu.",
+      "gateText": "Zaloguj się, żeby zgłosić błąd. Zobaczysz tu też swoje zgłoszenia i odpowiedzi zespołu.",
       "stages": {
         "open": "Otwarte",
         "fixed": "Naprawione",
@@ -988,7 +988,8 @@
       "knownLede": "Jeśli masz któryś z nich, dołącz. Dowiesz się, gdy zostanie naprawiony.",
       "knownSame": "Mam ten sam problem",
       "knownAffected": "{n, plural, one {Zgłosiła # osoba} few {Zgłosiły # osoby} many {Zgłosiło # osób} other {Zgłosiło # osoby}}",
-      "knownTeam": "Znane problemy ({n})"
+      "knownTeam": "Znane problemy ({n})",
+      "gateViaApp": "Błąd zgłosisz w {app}: otwórz tam opinie, a zalogujesz się automatycznie. Potem zobaczysz tu swoje zgłoszenia i odpowiedzi zespołu."
     },
     "roadmap": {
       "gateTitle": "Roadmapę widzą tylko zalogowani użytkownicy",

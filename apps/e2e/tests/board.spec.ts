@@ -105,6 +105,10 @@ test.describe("public board", () => {
     await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ })).toBeVisible();
     // The page fits the phone: no sideways scrolling.
     await expect.poll(() => g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1).catch(() => null)).toBe(true);
+    // Bugs are private, but a guest is told how to report one (QA 2026-11-20).
+    await g.goto(`/${b.slug}/bugs`);
+    await expect(g.getByText("Prihláste sa a nahláste chybu.", { exact: false })).toBeVisible();
+    await expect(g.getByRole("link", { name: "Prihlásiť sa" }).first()).toBeVisible();
     await guest.close(); await ann.ctx.close();
   });
 

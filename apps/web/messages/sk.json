@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Hlásenia chýb vidí len autor a tím",
-      "gateText": "Prihláste sa a uvidíte svoje hlásenia aj odpovede tímu.",
+      "gateText": "Prihláste sa a nahláste chybu. Uvidíte tu aj svoje hlásenia a odpovede tímu.",
       "stages": {
         "open": "Otvorené",
         "fixed": "Opravené",
@@ -988,7 +988,8 @@
       "knownLede": "Ak máte niektorú z nich, pripojte sa. Dozviete sa, keď bude opravená.",
       "knownSame": "Mám ten istý problém",
       "knownAffected": "{n, plural, one {Hlásil # človek} few {Hlásili # ľudia} other {Hlásilo # ľudí}}",
-      "knownTeam": "Známe chyby ({n})"
+      "knownTeam": "Známe chyby ({n})",
+      "gateViaApp": "Chybu nahlásite v aplikácii {app}: otvorte v nej spätnú väzbu, prihlási vás automaticky. Potom tu uvidíte svoje hlásenia aj odpovede tímu."
     },
     "roadmap": {
       "gateTitle": "Roadmapu vidia len prihlásení",

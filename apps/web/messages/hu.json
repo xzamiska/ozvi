@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "A hibajelentéseket csak a bejelentő és a csapat látja",
-      "gateText": "Jelentkezz be, hogy lásd a bejelentéseidet és a csapat válaszait.",
+      "gateText": "Jelentkezz be, és jelentsd be a hibát. Itt látod majd a bejelentéseidet és a csapat válaszait is.",
       "stages": {
         "open": "Nyitott",
         "fixed": "Javítva",
@@ -988,7 +988,8 @@
       "knownLede": "Ha önnél is előfordul valamelyik, csatlakozzon. Értesítjük, amikor kijavítottuk.",
       "knownSame": "Nekem is ez a problémám",
       "knownAffected": "{n, plural, one {# személy jelentette} other {# személy jelentette}}",
-      "knownTeam": "Ismert hibák ({n})"
+      "knownTeam": "Ismert hibák ({n})",
+      "gateViaApp": "Hibát ebben az alkalmazásban jelenthetsz be: {app}. Nyisd meg benne a visszajelzést, és automatikusan bejelentkezel. Utána itt látod a bejelentéseidet és a csapat válaszait."
     },
     "roadmap": {
       "gateTitle": "Az ütemterv csak bejelentkezett felhasználók számára látható",

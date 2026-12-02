@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Bug reports are visible to the reporter and the team only",
-      "gateText": "Sign in to see your reports and the team’s replies.",
+      "gateText": "Sign in to report a bug. You’ll also see your reports and the team’s replies here.",
       "stages": {
         "open": "Open",
         "fixed": "Fixed",
@@ -988,7 +988,8 @@
       "knownLede": "If you have one of them, join it. You’ll hear when it is fixed.",
       "knownSame": "I have the same problem",
       "knownAffected": "{n, plural, one {Reported by # person} other {Reported by # people}}",
-      "knownTeam": "Known issues ({n})"
+      "knownTeam": "Known issues ({n})",
+      "gateViaApp": "Report a bug from within {app}: open feedback there and you’ll be signed in automatically. Then you’ll see your reports and the team’s replies here."
     },
     "roadmap": {
       "gateTitle": "The roadmap is visible to signed-in users only",
