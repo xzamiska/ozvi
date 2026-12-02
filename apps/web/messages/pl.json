@@ -1768,12 +1768,15 @@
       "deleteText": "Trwale usuwa przestrzeń ze wszystkimi projektami: pomysłami, zgłoszeniami błędów, komentarzami, załącznikami, osobami i zaproszeniami. Członkowie stracą dostęp. Nie da się tego cofnąć.",
       "deleteBlocked": "Przestrzeń ma płatną subskrypcję. Najpierw ją anuluj w sekcji Plan i wykorzystanie; po zakończeniu okresu usuniesz przestrzeń.",
       "deleteConfirm": "Aby potwierdzić, wpisz nazwę przestrzeni:",
-      "deleteButton": "Usuń przestrzeń na stałe",
+      "deleteButton": "Trwale usuń przestrzeń",
       "deleting": "Usuwam…",
       "deleteTypeName": "Wpisz dokładną nazwę przestrzeni.",
       "deleted": "Przestrzeń została usunięta.",
       "left": "Opuszczono przestrzeń. Jej projekty nie są już widoczne w konsoli.",
-      "noAccess": "Nie masz już dostępu do tej przestrzeni. Jeśli jej potrzebujesz, poproś właściciela o nowe zaproszenie."
+      "noAccess": "Nie masz już dostępu do tej przestrzeni. Jeśli jej potrzebujesz, poproś właściciela o nowe zaproszenie.",
+      "deleteOpen": "Usuń przestrzeń…",
+      "deleteTitle": "Trwale usunąć przestrzeń {name}?",
+      "deleteKeep": "Zostaw"
     }
   },
   "release": {
@@ -2011,7 +2014,7 @@
     "eraseConfirm": "Potwierdź, że naprawdę chcesz usunąć swoje dane.",
     "eraseAdmin": "Administrator projektu nie może usunąć samego siebie. Najpierw przekaż rolę administratora komuś innemu.",
     "deleteAdminOnly": "Projekt może usunąć tylko administrator.",
-    "deleteConfirm": "Aby potwierdzić, wpisz dokładnie „{slug}”.",
+    "deleteConfirm": "Aby potwierdzić, wpisz dokładną nazwę projektu „{name}”.",
     "blocked": "Obecnie nie możesz publikować ani głosować na tej tablicy.",
     "voteBudget": "Nie masz na to wystarczająco dużo głosów (zostało: {n}). Cofnij głos z innego pomysłu albo wybierz niższą ważność.",
     "adminOnly": "Może to zrobić tylko administrator tablicy.",
@@ -2230,9 +2233,9 @@
       "deleting": "Usuwanie…",
       "erase": "Usuń moje dane",
       "deleteOpen": "Usuń projekt…",
-      "deleteTitle": "Trwale usunąć projekt {slug}?",
+      "deleteTitle": "Trwale usunąć projekt {name}?",
       "deleteText": "Usuwa tablicę, wszystkie pomysły, zgłoszenia, komentarze, głosy, załączniki i ustawienia. Widżet w twojej aplikacji przestanie działać. Tej operacji nie można cofnąć, więc najpierw pobierz eksport.",
-      "typeToConfirm": "Aby potwierdzić, wpisz",
+      "typeToConfirm": "Aby potwierdzić, wpisz nazwę projektu:",
       "delete": "Trwale usuń projekt"
     },
     "update": {

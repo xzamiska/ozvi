@@ -1768,12 +1768,15 @@
       "deleteText": "Löscht den Arbeitsbereich dauerhaft mit allen Projekten: Ideen, Fehlermeldungen, Kommentare, Anhänge, Personen und Einladungen. Mitglieder verlieren den Zugriff. Das lässt sich nicht rückgängig machen.",
       "deleteBlocked": "Der Arbeitsbereich hat ein bezahltes Abonnement. Kündigen Sie es zuerst unter Plan und Nutzung; nach Ablauf des Zeitraums können Sie den Arbeitsbereich löschen.",
       "deleteConfirm": "Geben Sie zur Bestätigung den Namen des Arbeitsbereichs ein:",
-      "deleteButton": "Arbeitsbereich endgültig löschen",
+      "deleteButton": "Arbeitsbereich dauerhaft löschen",
       "deleting": "Wird gelöscht…",
       "deleteTypeName": "Geben Sie den genauen Namen des Arbeitsbereichs ein.",
       "deleted": "Der Arbeitsbereich ist gelöscht.",
       "left": "Sie haben den Bereich verlassen. Seine Projekte erscheinen nicht mehr in Ihrer Konsole.",
-      "noAccess": "Sie haben keinen Zugriff mehr auf diesen Bereich. Wenn Sie ihn brauchen, bitten Sie den Inhaber um eine neue Einladung."
+      "noAccess": "Sie haben keinen Zugriff mehr auf diesen Bereich. Wenn Sie ihn brauchen, bitten Sie den Inhaber um eine neue Einladung.",
+      "deleteOpen": "Arbeitsbereich löschen …",
+      "deleteTitle": "Arbeitsbereich {name} dauerhaft löschen?",
+      "deleteKeep": "Behalten"
     }
   },
   "release": {
@@ -2011,7 +2014,7 @@
     "eraseConfirm": "Bestätigen Sie, dass Sie Ihre Daten wirklich löschen möchten.",
     "eraseAdmin": "Ein Projekt-Admin kann sich nicht selbst löschen. Übertragen Sie die Admin-Rolle zuerst an eine andere Person.",
     "deleteAdminOnly": "Nur ein Admin kann das Projekt löschen.",
-    "deleteConfirm": "Geben Sie zur Bestätigung genau „{slug}“ ein.",
+    "deleteConfirm": "Geben Sie zur Bestätigung genau den Projektnamen „{name}“ ein.",
     "blocked": "Sie können auf diesem Board derzeit keine Beiträge verfassen und nicht abstimmen.",
     "voteBudget": "Dafür haben Sie nicht mehr genug Stimmen ({n} übrig). Entfernen Sie eine Stimme von einer anderen Idee oder wählen Sie eine geringere Wichtigkeit.",
     "adminOnly": "Das kann nur ein Board-Admin.",
@@ -2230,9 +2233,9 @@
       "deleting": "Wird gelöscht …",
       "erase": "Meine Daten löschen",
       "deleteOpen": "Projekt löschen …",
-      "deleteTitle": "Projekt {slug} dauerhaft löschen?",
+      "deleteTitle": "Projekt {name} dauerhaft löschen?",
       "deleteText": "Löscht das Board, alle Ideen, Meldungen, Kommentare, Stimmen, Anhänge und Einstellungen. Das Widget in Ihrer App funktioniert dann nicht mehr. Das lässt sich nicht rückgängig machen – laden Sie daher zuerst einen Export herunter.",
-      "typeToConfirm": "Geben Sie zur Bestätigung ein:",
+      "typeToConfirm": "Geben Sie zur Bestätigung den Projektnamen ein:",
       "delete": "Projekt dauerhaft löschen"
     },
     "update": {

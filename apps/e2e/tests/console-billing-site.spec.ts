@@ -339,15 +339,23 @@ test.describe("workspace settings", () => {
     await setPaidPlan(ws, "pro");
     await page.goto(`/app/w/${ws}/settings`);
     await expect(page.getByText("Priestor má platené predplatné. Najprv ho zrušte v časti Plán a využitie; po skončení obdobia priestor zmažete.")).toBeVisible();
-    await expect(page.locator("#ws-confirm")).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Zmazať priestor natrvalo" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Zmazať priestor…" })).toBeDisabled();
 
     await db.update(schema.workspaces).set({ plan: "free", planStatus: "expired" }).where(eq(schema.workspaces.id, ws));
     await page.reload();
-    const btn = page.getByRole("button", { name: "Zmazať priestor natrvalo" });
-    await page.locator("#ws-confirm").fill("Konzola");
+    // The same dialog as deleting a project: title with the name, the name in bold, "Nechať tak" closes it.
+    await page.getByRole("button", { name: "Zmazať priestor…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Natrvalo zmazať priestor Konzola E2E?" });
+    await expect(dialog.locator("strong")).toHaveText("Konzola E2E");
+    const btn = dialog.getByRole("button", { name: "Natrvalo zmazať priestor" });
+    const field = dialog.getByLabel("Na potvrdenie napíšte názov priestoru");
     await expect(btn).toBeDisabled();
-    await page.locator("#ws-confirm").fill("Konzola E2E");
+    await field.fill("Konzola");
+    await expect(btn).toBeDisabled();
+    await dialog.getByRole("button", { name: "Nechať tak" }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole("button", { name: "Zmazať priestor…" }).click();
+    await field.fill("Konzola E2E");
     await expect(btn).toBeEnabled();
     await btn.click();
     // No workspace left → the console asks for a new first project.

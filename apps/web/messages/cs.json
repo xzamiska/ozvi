@@ -1768,12 +1768,15 @@
       "deleteText": "Natrvalo smaže prostor se všemi projekty: nápady, hlášení chyb, komentáře, přílohy, lidi a pozvánky. Členové ztratí přístup. Vrátit to nejde.",
       "deleteBlocked": "Prostor má placené předplatné. Nejprve ho zrušte v části Plán a využití; po skončení období prostor smažete.",
       "deleteConfirm": "Pro potvrzení napište název prostoru:",
-      "deleteButton": "Smazat prostor natrvalo",
+      "deleteButton": "Natrvalo smazat prostor",
       "deleting": "Mažu…",
       "deleteTypeName": "Napište přesný název prostoru.",
       "deleted": "Prostor je smazán.",
       "left": "Z prostoru jste odešli. Jeho projekty v konzoli už neuvidíte.",
-      "noAccess": "K tomuto prostoru už nemáte přístup. Pokud ho potřebujete, požádejte jeho vlastníka o novou pozvánku."
+      "noAccess": "K tomuto prostoru už nemáte přístup. Pokud ho potřebujete, požádejte jeho vlastníka o novou pozvánku.",
+      "deleteOpen": "Smazat prostor…",
+      "deleteTitle": "Natrvalo smazat prostor {name}?",
+      "deleteKeep": "Ponechat"
     }
   },
   "release": {
@@ -2011,7 +2014,7 @@
     "eraseConfirm": "Potvrďte, že chcete údaje opravdu smazat.",
     "eraseAdmin": "Admin projektu nemůže smazat sám sebe. Nejdřív předejte roli jinému adminovi.",
     "deleteAdminOnly": "Projekt může smazat jen admin.",
-    "deleteConfirm": "Pro potvrzení napište přesně „{slug}“.",
+    "deleteConfirm": "Pro potvrzení napište přesný název projektu „{name}“.",
     "blocked": "Na tomto boardu teď nemůžete přidávat příspěvky ani hlasovat.",
     "voteBudget": "Na tento hlas vám nezbývá dost hlasů (zbývá {n}). Odeberte hlas z jiného nápadu nebo zvolte nižší důležitost.",
     "adminOnly": "Tohle může udělat jen admin boardu.",
@@ -2230,9 +2233,9 @@
       "deleting": "Mažu…",
       "erase": "Smazat moje údaje",
       "deleteOpen": "Smazat projekt…",
-      "deleteTitle": "Natrvalo smazat projekt {slug}?",
+      "deleteTitle": "Natrvalo smazat projekt {name}?",
       "deleteText": "Smaže board, všechny nápady, hlášení, komentáře, hlasy, přílohy a nastavení. Widget v aplikaci přestane fungovat. Vrátit to nejde, proto si nejdřív stáhněte export.",
-      "typeToConfirm": "Pro potvrzení napište",
+      "typeToConfirm": "Pro potvrzení napište název projektu:",
       "delete": "Natrvalo smazat projekt"
     },
     "update": {

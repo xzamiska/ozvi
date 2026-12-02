@@ -15,6 +15,7 @@ import { logActivity, who } from "./activity";
 import { consumeEmailChange, EMAIL, issueEmailChange, LoginError, normalizeEmail } from "./email-login";
 import { publicUrl } from "./email/url";
 import { LANDING_PATH } from "./seo";
+import { typedMatches } from "./confirm-text";
 import { allow } from "./ratelimit";
 import {
   acceptInvite, applyEmailChange, deleteAccount, deleteWorkspace, invite, removeMember, requireOwner, revokeInvite, setRole, signOutEverywhere,
@@ -189,7 +190,7 @@ export async function deleteWorkspaceAction(workspaceId: string, _: FormState, f
   if (!UUID.test(workspaceId)) return { error: new WorkspaceError("no_workspace").text(locale) };
   const [ws] = await db.select({ name: schema.workspaces.name }).from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId));
   if (!ws) return { error: new WorkspaceError("no_workspace").text(locale) };
-  if (String(form.get("confirm") ?? "").replace(/\s+/g, " ").trim() !== ws.name) return { error: t("deleteTypeName") };
+  if (!typedMatches(String(form.get("confirm") ?? ""), ws.name)) return { error: t("deleteTypeName") };
   try { await deleteWorkspace(account, workspaceId); } catch (e) {
     if (e instanceof WorkspaceError) return { error: e.text(locale) };
     throw e;

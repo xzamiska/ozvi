@@ -1768,12 +1768,15 @@
       "deleteText": "Permanently deletes the workspace with every project: ideas, bug reports, comments, attachments, people and invites. Members lose access. This cannot be undone.",
       "deleteBlocked": "The workspace has a paid subscription. Cancel it under Plan and usage first; once the period ends you can delete the workspace.",
       "deleteConfirm": "To confirm, type the workspace name:",
-      "deleteButton": "Delete workspace permanently",
+      "deleteButton": "Permanently delete workspace",
       "deleting": "Deleting…",
       "deleteTypeName": "Type the exact workspace name.",
       "deleted": "The workspace is deleted.",
       "left": "You left the workspace. Its projects no longer show in your console.",
-      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation."
+      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation.",
+      "deleteOpen": "Delete workspace…",
+      "deleteTitle": "Permanently delete workspace {name}?",
+      "deleteKeep": "Keep it"
     }
   },
   "release": {
@@ -2011,7 +2014,7 @@
     "eraseConfirm": "Confirm that you really want to delete your data.",
     "eraseAdmin": "A project admin can’t delete themselves. Hand the admin role to someone else first.",
     "deleteAdminOnly": "Only an admin can delete the project.",
-    "deleteConfirm": "To confirm, type exactly “{slug}”.",
+    "deleteConfirm": "To confirm, type the exact project name “{name}”.",
     "blocked": "You can't post or vote on this board at the moment.",
     "voteBudget": "You don't have enough votes left for this ({n} left). Remove a vote from another idea or pick a lower importance.",
     "adminOnly": "Only a board admin can do this.",
@@ -2230,9 +2233,9 @@
       "deleting": "Deleting…",
       "erase": "Delete my data",
       "deleteOpen": "Delete project…",
-      "deleteTitle": "Permanently delete project {slug}?",
+      "deleteTitle": "Permanently delete project {name}?",
       "deleteText": "Deletes the board, all ideas, reports, comments, votes, attachments and settings. The widget in your app stops working. This can’t be undone, so download an export first.",
-      "typeToConfirm": "To confirm, type",
+      "typeToConfirm": "To confirm, type the project name:",
       "delete": "Permanently delete project"
     },
     "update": {

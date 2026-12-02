@@ -1768,12 +1768,15 @@
       "deleteText": "Natrvalo zmaže priestor so všetkými projektmi: nápady, hlásenia chýb, komentáre, prílohy, ľudí a pozvánky. Členovia stratia prístup. Vrátiť sa to nedá.",
       "deleteBlocked": "Priestor má platené predplatné. Najprv ho zrušte v časti Plán a využitie; po skončení obdobia priestor zmažete.",
       "deleteConfirm": "Na potvrdenie napíšte názov priestoru:",
-      "deleteButton": "Zmazať priestor natrvalo",
+      "deleteButton": "Natrvalo zmazať priestor",
       "deleting": "Mažem…",
       "deleteTypeName": "Napíšte presný názov priestoru.",
       "deleted": "Priestor je zmazaný.",
       "left": "Z priestoru ste odišli. Jeho projekty v konzole už neuvidíte.",
-      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku."
+      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku.",
+      "deleteOpen": "Zmazať priestor…",
+      "deleteTitle": "Natrvalo zmazať priestor {name}?",
+      "deleteKeep": "Nechať tak"
     }
   },
   "release": {
@@ -2011,7 +2014,7 @@
     "eraseConfirm": "Potvrďte, že chcete údaje naozaj zmazať.",
     "eraseAdmin": "Admin projektu sa nemôže zmazať sám. Najprv odovzdajte rolu inému adminovi.",
     "deleteAdminOnly": "Projekt môže zmazať len admin.",
-    "deleteConfirm": "Na potvrdenie napíšte presne „{slug}“.",
+    "deleteConfirm": "Na potvrdenie napíšte presný názov projektu „{name}“.",
     "blocked": "Na tomto boarde teraz nemôžete pridávať príspevky ani hlasovať.",
     "voteBudget": "Na tento hlas vám nezostáva dosť hlasov (zostáva {n}). Odoberte hlas z iného nápadu alebo zvoľte nižšiu dôležitosť.",
     "adminOnly": "Toto môže urobiť len admin boardu.",
@@ -2230,9 +2233,9 @@
       "deleting": "Mažem…",
       "erase": "Zmazať moje údaje",
       "deleteOpen": "Zmazať projekt…",
-      "deleteTitle": "Natrvalo zmazať projekt {slug}?",
+      "deleteTitle": "Natrvalo zmazať projekt {name}?",
       "deleteText": "Zmaže board, všetky nápady, hlásenia, komentáre, hlasy, prílohy a nastavenia. Widget v aplikácii prestane fungovať. Vrátiť sa to nedá, preto si najprv stiahnite export.",
-      "typeToConfirm": "Na potvrdenie napíšte",
+      "typeToConfirm": "Na potvrdenie napíšte názov projektu:",
       "delete": "Natrvalo zmazať projekt"
     },
     "update": {

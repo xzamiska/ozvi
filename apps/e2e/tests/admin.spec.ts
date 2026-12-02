@@ -820,8 +820,9 @@ test.describe("board settings: import, data, deletion", () => {
     await expect(page.locator("#retention").getByRole("combobox", { name: "Neaktívne kontakty" })).toHaveText("Nemazať");
   });
 
-  test("delete project: the typed slug is required, a board admin who is not the owner cannot, then the board is gone", async ({ page, browser, request }) => {
-    const { slug } = await ownerAdmin(page);
+  test("delete project: the typed project name (shown in bold) is required, a board admin who is not the owner cannot, then the board is gone", async ({ page, browser, request }) => {
+    const name = "Mazanie E2E";
+    const { slug } = await ownerAdmin(page, name);
     // A board admin from the host app (not the workspace owner) is refused.
     const boss = await ssoPerson(request, slug, { name: "Admin z appky", role: "admin" });
     const ctx = await browser.newContext({ locale: "sk-SK" });
@@ -829,23 +830,27 @@ test.describe("board settings: import, data, deletion", () => {
     await other.goto(ssoUrl(slug, SSO_SECRET, { id: boss.id, email: boss.mail, name: "Admin z appky", role: "admin" }));
     await other.goto(`/${slug}/admin`);
     await other.getByRole("button", { name: "Zmazať projekt…" }).click();
-    await other.getByLabel("Na potvrdenie napíšte").fill(slug);
+    await other.getByLabel("Na potvrdenie napíšte názov projektu").fill(name);
     await other.getByRole("button", { name: "Natrvalo zmazať projekt" }).click();
     await expect(other.getByRole("dialog").getByRole("alert")).toContainText("Celý projekt môže zmazať len vlastník pracovného priestoru");
     await ctx.close();
 
     await page.reload();
     await page.getByRole("button", { name: "Zmazať projekt…" }).click();
-    const dialog = page.getByRole("dialog", { name: `Natrvalo zmazať projekt ${slug}?` });
+    const dialog = page.getByRole("dialog", { name: `Natrvalo zmazať projekt ${name}?` });
+    // The same dialog as deleting a workspace: the name in bold next to the field.
+    await expect(dialog.locator("strong")).toHaveText(name);
     const confirm = dialog.getByRole("button", { name: "Natrvalo zmazať projekt" });
     await expect(confirm).toBeDisabled();
-    await dialog.getByLabel("Na potvrdenie napíšte").fill(`${slug}x`);
+    await dialog.getByLabel("Na potvrdenie napíšte názov projektu").fill(slug);
+    await expect(confirm).toBeDisabled();
+    await dialog.getByLabel("Na potvrdenie napíšte názov projektu").fill("Mazanie");
     await expect(confirm).toBeDisabled();
     await dialog.getByRole("button", { name: "Nechať tak" }).click();
     expect((await request.get(`/${slug}/ideas`)).status()).toBe(200);
 
     await page.getByRole("button", { name: "Zmazať projekt…" }).click();
-    await dialog.getByLabel("Na potvrdenie napíšte").fill(slug);
+    await dialog.getByLabel("Na potvrdenie napíšte názov projektu").fill(`  ${name} `);
     await confirm.click();
     await page.waitForURL(/\/app(\/|$)/);
     expect((await request.get(`/${slug}/ideas`)).status()).toBe(404);
