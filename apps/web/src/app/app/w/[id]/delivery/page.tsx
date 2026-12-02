@@ -19,8 +19,10 @@ type MailStatus = "sent" | "digested" | "queued" | "deferred" | "failed" | "skip
 type HookStatus = "sent" | "queued" | "failed";
 const MAIL_TONE: Record<MailStatus, Tone> = { sent: "ok", digested: "ok", queued: "wait", deferred: "wait", failed: "bad", skipped: "off" };
 const HOOK_TONE: Record<HookStatus, Tone> = { sent: "ok", queued: "wait", failed: "bad" };
-type Kind = "new_bug" | "new_idea" | "comment" | "comment_internal" | "comment_queued" | "idea_approved" | "idea_rejected" | "bug_status" | "idea_status" | "changelog" | "team_digest" | "digest" | "login" | "invite";
-const KINDS = new Set<string>(["new_bug", "new_idea", "comment", "comment_internal", "comment_queued", "idea_approved", "idea_rejected", "bug_status", "idea_status", "changelog", "team_digest", "digest", "login", "invite"]);
+type Kind = "new_bug" | "new_idea" | "comment" | "comment_internal" | "comment_queued" | "idea_approved" | "idea_rejected" | "bug_status" | "idea_status" | "changelog" | "team_digest" | "digest" | "login" | "invite"
+  | "billing_payment_failed" | "billing_cancelled" | "billing_ended";
+const KINDS = new Set<string>(["new_bug", "new_idea", "comment", "comment_internal", "comment_queued", "idea_approved", "idea_rejected", "bug_status", "idea_status", "changelog", "team_digest", "digest", "login", "invite",
+  "billing_payment_failed", "billing_cancelled", "billing_ended"]);
 
 /** Status chip: shape + word, never colour alone. */
 function Chip({ label, tone }: { label: string; tone: Tone }) {
@@ -56,6 +58,8 @@ export default async function Delivery({ params, searchParams }: { params: Promi
   const hook = (s: string) => Object.hasOwn(HOOK_TONE, s) ? { label: t(`hook.${s as HookStatus}`), tone: HOOK_TONE[s as HookStatus] } : { label: s, tone: "off" as const };
   const kind = (k: string) => KINDS.has(k) ? t(`kinds.${k as Kind}`) : k;
   const at = (d: Date) => ago(d, locale);
+  // Invitations, sign-in codes and payment notices are about the whole workspace, not one project.
+  const where = (p: string | null) => p ?? t("wholeWorkspace");
   const full = (d: Date) => d.toLocaleString(LOCALE_TAG[locale]);
 
   return (
@@ -85,7 +89,7 @@ export default async function Delivery({ params, searchParams }: { params: Promi
               <li key={m.id} className="grid gap-1 px-4 py-3 text-[13.5px]">
                 <div className="flex items-center justify-between gap-3"><Chip {...mail(m.status)} /><span className="text-[12.5px] text-muted-foreground">{at(m.at)}</span></div>
                 <Link href={`/app/w/${ws.id}/delivery/${m.id}`} className="font-medium break-words hover:underline">{m.subject}</Link>
-                <div className="text-[12.5px] break-all text-muted-foreground">{m.to}{multi ? `, ${m.project}` : ""}</div>
+                <div className="text-[12.5px] break-all text-muted-foreground">{m.to}{multi ? `, ${where(m.project)}` : ""}</div>
                 {m.error && m.status !== "sent" && <div className="mt-1 rounded-md bg-destructive/[0.06] px-2.5 py-1.5 font-mono text-[11.5px] break-words text-destructive">{m.error}</div>}
               </li>
             ))}
@@ -105,7 +109,7 @@ export default async function Delivery({ params, searchParams }: { params: Promi
                       <Link href={`/app/w/${ws.id}/delivery/${m.id}`} className="block truncate font-medium hover:underline" title={m.subject}>{m.subject}</Link>
                       <div className="text-[12.5px] text-muted-foreground">{kind(m.kind)}</div>
                     </td>
-                    {multi && <td className="truncate px-4 py-3 text-muted-foreground">{m.project}</td>}
+                    {multi && <td className="truncate px-4 py-3 text-muted-foreground">{where(m.project)}</td>}
                     <td className="px-4 py-3"><Chip {...mail(m.status)} /></td>
                   </tr>
                   {m.error && m.status !== "sent" && (

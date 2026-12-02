@@ -239,6 +239,25 @@
       "translationsWhat": "Bestehende Übersetzungen werden weiter angezeigt. Neue Beiträge erscheinen im Original, bis das Kontingent am 1. des Monats neu beginnt.",
       "upgrade": "Wenn das öfter passiert, enthält ein höherer Plan mehr. Ein Planwechsel gilt sofort.",
       "cta": "Plan und Nutzung ansehen"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: Zahlung für {plan} fehlgeschlagen",
+      "failedHeading": "Die Zahlung für {plan} ist fehlgeschlagen",
+      "failedBody": "Der Zahlungsanbieter konnte den Tarif {plan} des Arbeitsbereichs {ws} nicht abbuchen. Der Tarif läuft vorerst weiter, und der Anbieter versucht es erneut.",
+      "failedWhat": "Prüfen oder ersetzen Sie Ihre Karte unter „Tarif & Nutzung“ über die Schaltfläche „Rechnungen und Karte“. Gelingt die Abbuchung nicht, wechselt der Arbeitsbereich zum Tarif Free.",
+      "failedCta": "Karte aktualisieren",
+      "cancelledSubject": "{ws}: Abo für {plan} gekündigt",
+      "cancelledHeading": "Abo gekündigt",
+      "cancelledBody": "Das Abo für {plan} im Arbeitsbereich {ws} ist gekündigt. Der Tarif gilt bis {date}, danach wechselt der Arbeitsbereich zu Free und es wird nichts mehr abgebucht.",
+      "cancelledBodyNoDate": "Das Abo für {plan} im Arbeitsbereich {ws} ist gekündigt. Der Tarif gilt bis zum Ende des bezahlten Zeitraums, danach wechselt der Arbeitsbereich zu Free und es wird nichts mehr abgebucht.",
+      "cancelledWhat": "Doch anders entschieden? Bis der Zeitraum endet, können Sie das Abo unter „Tarif & Nutzung“ fortsetzen, und es ändert sich nichts.",
+      "cancelledCta": "Tarif ansehen",
+      "endedSubject": "{ws}: Arbeitsbereich ist jetzt im Tarif Free",
+      "endedHeading": "Der Arbeitsbereich ist im Tarif Free",
+      "endedBody": "Das Abo für {plan} im Arbeitsbereich {ws} ist beendet, der Arbeitsbereich läuft ab jetzt im Tarif Free. Projekte, Ideen, Meldungen und Personen werden nicht gelöscht.",
+      "endedWhat": "Es gelten die Grenzen von Free: weniger E-Mails, weniger Platz für Anhänge und eine Ozvi-Adresse statt Ihrer eigenen Domain. {plan} können Sie jederzeit unter „Tarif & Nutzung“ wieder bezahlen.",
+      "endedCta": "Tarif wählen",
+      "owners": "Diese E-Mail erhalten alle Inhaber des Arbeitsbereichs {ws}."
     }
   },
   "admin": {
@@ -1554,7 +1573,7 @@
     },
     "delivery": {
       "title": "Zustellung",
-      "lede": "Was Ozvi für Ihre Projekte gesendet hat: E-Mails an Nutzer und an das Team sowie Webhook-Aufrufe. Wenn jemand sagt, dass nichts angekommen ist, sehen Sie hier nach.",
+      "lede": "Was Ozvi für Ihre Projekte und Ihren Arbeitsbereich gesendet hat: E-Mails an Nutzer und an das Team, Einladungen, Anmeldecodes, Zahlungshinweise sowie Webhook-Aufrufe. Wenn jemand sagt, dass nichts angekommen ist, sehen Sie hier nach.",
       "kind": "Art",
       "emails": "E-Mails",
       "webhooks": "Webhooks",
@@ -1590,8 +1609,11 @@
         "changelog": "Neuigkeiten-Eintrag",
         "team_digest": "Wöchentliche Zusammenfassung",
         "digest": "Zusammenfassung",
-        "login": "Anmeldung",
-        "invite": "Einladung"
+        "login": "Anmeldecode",
+        "invite": "Einladung",
+        "billing_payment_failed": "Fehlgeschlagene Zahlung",
+        "billing_cancelled": "Abo gekündigt",
+        "billing_ended": "Wechsel zu Free"
       },
       "mail": {
         "sent": "Gesendet",
@@ -1610,7 +1632,9 @@
       "mailLede": "Genau das, was die empfangende Person bekam.",
       "error": "Fehler",
       "asHtml": "Als E-Mail",
-      "asText": "Textversion"
+      "asText": "Textversion",
+      "wholeWorkspace": "Arbeitsbereich",
+      "noBody": "Den Inhalt dieser E-Mail speichern wir nicht, weil sie einen Anmeldecode oder Link enthält. Sie sehen nur, an wen und wann sie ging."
     },
     "people": {
       "title": "Team",

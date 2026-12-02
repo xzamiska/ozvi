@@ -239,6 +239,25 @@
       "translationsWhat": "Překlady, které už vznikly, se zobrazují dál. Nové příspěvky se po vyčerpání ukážou v originále, dokud se počet 1. dne v měsíci neobnoví.",
       "upgrade": "Pokud to tak bude pravidelně, vyšší plán má víc. Změna plánu se projeví hned.",
       "cta": "Zobrazit plán a využití"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: platba za plán {plan} neprošla",
+      "failedHeading": "Platba za plán {plan} neprošla",
+      "failedBody": "Platební brána nedokázala strhnout platbu za plán {plan} v prostoru {ws}. Plán zatím běží dál a brána platbu zkusí znovu.",
+      "failedWhat": "Zkontrolujte nebo vyměňte kartu v Plánu a využití přes tlačítko Faktury a karta. Pokud se platbu nepodaří strhnout, prostor přejde na plán Free.",
+      "failedCta": "Aktualizovat kartu",
+      "cancelledSubject": "{ws}: předplatné plánu {plan} je zrušené",
+      "cancelledHeading": "Předplatné je zrušené",
+      "cancelledBody": "Předplatné plánu {plan} v prostoru {ws} je zrušené. Plán platí do {date}, pak prostor přejde na Free a další platba se už nestrhne.",
+      "cancelledBodyNoDate": "Předplatné plánu {plan} v prostoru {ws} je zrušené. Plán platí do konce zaplaceného období, pak prostor přejde na Free a další platba se už nestrhne.",
+      "cancelledWhat": "Rozmysleli jste si to? Dokud období neskončí, předplatné obnovíte v Plánu a využití a nic se nezmění.",
+      "cancelledCta": "Zobrazit plán",
+      "endedSubject": "{ws}: prostor přešel na plán Free",
+      "endedHeading": "Prostor je na plánu Free",
+      "endedBody": "Předplatné plánu {plan} v prostoru {ws} skončilo a prostor od teď běží na plánu Free. Projekty, nápady, hlášení ani lidé se nemažou.",
+      "endedWhat": "Platí limity plánu Free: méně e-mailů a místa na přílohy a adresa na Ozvi místo vlastní domény. Plán {plan} si můžete kdykoli znovu zaplatit v Plánu a využití.",
+      "endedCta": "Vybrat plán",
+      "owners": "Tento e-mail dostávají všichni vlastníci prostoru {ws}."
     }
   },
   "admin": {
@@ -1554,7 +1573,7 @@
     },
     "delivery": {
       "title": "Doručování",
-      "lede": "Co Ozvi odeslalo za vaše projekty: e-maily uživatelům a týmu a volání webhooků. Když někdo tvrdí, že mu nic nepřišlo, podívejte se sem.",
+      "lede": "Co Ozvi odeslalo za vaše projekty a prostor: e-maily uživatelům a týmu, pozvánky, přihlašovací kódy, zprávy o platbách a volání webhooků. Když někdo tvrdí, že mu nic nepřišlo, podívejte se sem.",
       "kind": "Druh",
       "emails": "E-maily",
       "webhooks": "Webhooky",
@@ -1590,8 +1609,11 @@
         "changelog": "Novinka",
         "team_digest": "Týdenní souhrn",
         "digest": "Souhrn",
-        "login": "Přihlášení",
-        "invite": "Pozvánka"
+        "login": "Přihlašovací kód",
+        "invite": "Pozvánka",
+        "billing_payment_failed": "Neúspěšná platba",
+        "billing_cancelled": "Zrušené předplatné",
+        "billing_ended": "Přechod na Free"
       },
       "mail": {
         "sent": "Odeslán",
@@ -1610,7 +1632,9 @@
       "mailLede": "Přesně to, co dostal příjemce.",
       "error": "Chyba",
       "asHtml": "Jako e-mail",
-      "asText": "Textová verze"
+      "asText": "Textová verze",
+      "wholeWorkspace": "Prostor",
+      "noBody": "Obsah tohoto e-mailu neukládáme, protože obsahuje přihlašovací kód nebo odkaz. Vidíte jen, komu a kdy odešel."
     },
     "people": {
       "title": "Tým",

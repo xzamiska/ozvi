@@ -239,6 +239,25 @@
       "translationsWhat": "A már elkészült fordítások továbbra is látszanak. Az új bejegyzések eredeti nyelven jelennek meg, amíg a keret a hónap 1. napján újra nem indul.",
       "upgrade": "Ha ez rendszeres, egy magasabb csomag többet tartalmaz. A csomagváltás azonnal érvényes.",
       "cta": "Csomag és használat megtekintése"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: a(z) {plan} csomag díját nem sikerült levonni",
+      "failedHeading": "A(z) {plan} csomag díját nem sikerült levonni",
+      "failedBody": "A fizetési szolgáltató nem tudta levonni a(z) {ws} munkaterület {plan} csomagjának díját. A csomag egyelőre tovább működik, és a szolgáltató újra megpróbálja.",
+      "failedWhat": "Ellenőrizd vagy cseréld le a kártyádat a Csomag és használat oldalon a Számlák és kártya gombbal. Ha a díjat nem sikerül levonni, a munkaterület a Free csomagra vált.",
+      "failedCta": "Kártya frissítése",
+      "cancelledSubject": "{ws}: a(z) {plan} előfizetés lemondva",
+      "cancelledHeading": "Az előfizetés lemondva",
+      "cancelledBody": "A(z) {ws} munkaterület {plan} előfizetését lemondtátok. A csomag eddig érvényes: {date}. Utána a munkaterület a Free csomagra vált, és több díjat nem vonunk le.",
+      "cancelledBodyNoDate": "A(z) {ws} munkaterület {plan} előfizetését lemondtátok. A csomag a kifizetett időszak végéig érvényes, utána a munkaterület a Free csomagra vált, és több díjat nem vonunk le.",
+      "cancelledWhat": "Meggondoltad magad? Amíg az időszak le nem jár, a Csomag és használat oldalon visszaállíthatod az előfizetést, és semmi sem változik.",
+      "cancelledCta": "Csomag megtekintése",
+      "endedSubject": "{ws}: a munkaterület a Free csomagra váltott",
+      "endedHeading": "A munkaterület a Free csomagon van",
+      "endedBody": "A(z) {ws} munkaterület {plan} előfizetése lejárt, a munkaterület mostantól a Free csomagon fut. Projektek, ötletek, bejelentések és emberek nem törlődnek.",
+      "endedWhat": "A Free csomag korlátai érvényesek: kevesebb e-mail és tárhely a mellékleteknek, saját domain helyett Ozvi-cím. A(z) {plan} csomagot bármikor újra kifizetheted a Csomag és használat oldalon.",
+      "endedCta": "Csomag választása",
+      "owners": "Ezt az e-mailt a(z) {ws} munkaterület minden tulajdonosa megkapja."
     }
   },
   "admin": {
@@ -1554,7 +1573,7 @@
     },
     "delivery": {
       "title": "Kézbesítés",
-      "lede": "Amit az Ozvi a projektjeidhez kiküldött: e-mailek a felhasználóknak és a csapatnak, valamint webhookhívások. Ha valaki azt mondja, hogy nem kapott semmit, itt nézd meg.",
+      "lede": "Amit az Ozvi a projektjeidhez és a munkaterülethez kiküldött: e-mailek a felhasználóknak és a csapatnak, meghívók, bejelentkezési kódok, fizetési értesítések, valamint webhookhívások. Ha valaki azt mondja, hogy nem kapott semmit, itt nézd meg.",
       "kind": "Típus",
       "emails": "E-mailek",
       "webhooks": "Webhookok",
@@ -1590,8 +1609,11 @@
         "changelog": "Újdonság-bejegyzés",
         "team_digest": "Heti összesítő",
         "digest": "Összesítő",
-        "login": "Bejelentkezés",
-        "invite": "Meghívás"
+        "login": "Bejelentkezési kód",
+        "invite": "Meghívás",
+        "billing_payment_failed": "Sikertelen fizetés",
+        "billing_cancelled": "Lemondott előfizetés",
+        "billing_ended": "Váltás Free csomagra"
       },
       "mail": {
         "sent": "Elküldve",
@@ -1610,7 +1632,9 @@
       "mailLede": "Pontosan az, amit a címzett kapott.",
       "error": "Hiba",
       "asHtml": "E-mailként",
-      "asText": "Szöveges változat"
+      "asText": "Szöveges változat",
+      "wholeWorkspace": "Munkaterület",
+      "noBody": "Ennek az e-mailnek a tartalmát nem tároljuk, mert bejelentkezési kódot vagy linket tartalmaz. Csak azt látod, kinek és mikor ment ki."
     },
     "people": {
       "title": "Csapat",

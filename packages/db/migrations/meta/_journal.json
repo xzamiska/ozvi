@@ -295,6 +295,13 @@
       "when": 1796145115919,
       "tag": "0041_import_records_target",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796232284744,
+      "tag": "0042_account_emails",
+      "breakpoints": true
     }
   ]
 }
