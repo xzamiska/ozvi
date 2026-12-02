@@ -3892,7 +3892,7 @@
     "progress": {
       "queued": "Indításra vár…",
       "fetch": "{n, plural, one {Letöltés a Cannyből: # rekord} other {Letöltés a Cannyből: # rekord}}",
-      "write": "Mentés: {done} / {total}",
+      "write": "Rekordok mentése (személyek, bejegyzések, hozzászólások, szavazatok, csatolmányok): {done} / {total}",
       "fetchFider": "{n, plural, one {Letöltés a Fiderből: # rekord} other {Letöltés a Fiderből: # rekord}}",
       "slow": "A szokásosnál tovább vár. Megszakíthatja az importot, és újraindíthatja; semmi sem duplikálódik."
     },

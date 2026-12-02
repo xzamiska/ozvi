@@ -3892,7 +3892,7 @@
     "progress": {
       "queued": "Waiting to start…",
       "fetch": "{n, plural, one {Downloading from Canny: # record} other {Downloading from Canny: # records}}",
-      "write": "Saving {done} of {total}",
+      "write": "Saving records (people, posts, comments, votes, files): {done} of {total}",
       "fetchFider": "{n, plural, one {Downloading from Fider: # record} other {Downloading from Fider: # records}}",
       "slow": "This is taking longer than usual. You can cancel the import and start it again; nothing is duplicated."
     },

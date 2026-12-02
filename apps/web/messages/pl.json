@@ -3892,7 +3892,7 @@
     "progress": {
       "queued": "Czeka na uruchomienie…",
       "fetch": "{n, plural, one {Pobieranie z Canny: # rekord} few {Pobieranie z Canny: # rekordy} many {Pobieranie z Canny: # rekordów} other {Pobieranie z Canny: # rekordu}}",
-      "write": "Zapisywanie {done} z {total}",
+      "write": "Zapisywanie rekordów (osoby, wpisy, komentarze, głosy, załączniki): {done} z {total}",
       "fetchFider": "{n, plural, one {Pobieranie z Fidera: # rekord} few {Pobieranie z Fidera: # rekordy} many {Pobieranie z Fidera: # rekordów} other {Pobieranie z Fidera: # rekordu}}",
       "slow": "Czeka dłużej niż zwykle. Możesz anulować import i uruchomić go ponownie; nic się nie zdubluje."
     },

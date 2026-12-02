@@ -3892,7 +3892,7 @@
     "progress": {
       "queued": "Čeká na spuštění…",
       "fetch": "{n, plural, one {Stahuji z Canny: # záznam} few {Stahuji z Canny: # záznamy} other {Stahuji z Canny: # záznamů}}",
-      "write": "Ukládám {done} z {total}",
+      "write": "Ukládám záznamy (lidi, příspěvky, komentáře, hlasy, přílohy): {done} z {total}",
       "fetchFider": "{n, plural, one {Stahuji z Fideru: # záznam} few {Stahuji z Fideru: # záznamy} other {Stahuji z Fideru: # záznamů}}",
       "slow": "Čeká déle než obvykle. Import můžete zrušit a spustit znovu, nic se nezdvojí."
     },

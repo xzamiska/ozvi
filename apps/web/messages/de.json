@@ -3892,7 +3892,7 @@
     "progress": {
       "queued": "Wartet auf den Start …",
       "fetch": "{n, plural, one {Download aus Canny: # Datensatz} other {Download aus Canny: # Datensätze}}",
-      "write": "{done} von {total} gespeichert",
+      "write": "Datensätze werden gespeichert (Personen, Beiträge, Kommentare, Stimmen, Anhänge): {done} von {total}",
       "fetchFider": "{n, plural, one {Download aus Fider: # Datensatz} other {Download aus Fider: # Datensätze}}",
       "slow": "Das dauert länger als üblich. Sie können den Import abbrechen und neu starten; nichts wird doppelt angelegt."
     },
