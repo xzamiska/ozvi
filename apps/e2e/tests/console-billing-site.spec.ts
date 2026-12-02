@@ -704,6 +704,13 @@ test.describe("public site", () => {
     }
   });
 
+  test("the English-only blog is labelled as such in the other landings' footers", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog (v angličtine)");
+    await page.goto("/en");
+    await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog");
+  });
+
   const PAGES = ["/docs", "/docs/widget", "/docs/api", "/docs/webhooks", "/docs/automation", "/blog", "/releases", "/terms", "/privacy", "/dpa", "/subprocessors",
     "/accessibility", "/vs/canny", "/vs/featurebase", "/vs/sentry", "/en/vs/canny", "/en/vs/sentry", "/alternativa-k-fideru", "/en/fider-alternative"];
   test("public pages load with a heading and no console errors", async ({ page }) => {

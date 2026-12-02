@@ -562,7 +562,8 @@ export async function Landing({ locale, signedIn = false }: { locale: Locale; si
               <nav key={h} aria-label={h}>
                 <h2 className="text-[13px] font-semibold">{h}</h2>
                 <ul className="mt-3 grid gap-2 text-[14px] text-muted-foreground">
-                  {items.map((i) => <li key={i.title}><a href={i.href} className="hover:text-foreground">{i.title}</a></li>)}
+                  {/* The blog is English only; its title says so on the other landings ("Blog (v angličtine)"). */}
+                {items.map((i) => <li key={i.title}><a href={i.href} hrefLang={i.href === "/blog" ? "en" : undefined} className="hover:text-foreground">{i.title}</a></li>)}
                 </ul>
               </nav>
             ))}

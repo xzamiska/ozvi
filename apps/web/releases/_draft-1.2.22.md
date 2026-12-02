@@ -24,3 +24,4 @@ breaking: false
 - Položky prenesené importom (napríklad z Fideru) už nezaplavia „Bez odpovede“ svojou starou históriou. Čakanie sa počíta až od toho, čo sa na nich stane po importe.
 - V ukážke na ozvi.io/demo je panel „Toto by dostal tím“ vľavo (na telefóne pod aplikáciou), takže ho po odoslaní hlásenia už neprekryje poďakovanie widgetu.
 - Obchodné podmienky, zásady ochrany súkromia a zmluva o spracúvaní existujú len po slovensky. Kto na ne príde z inej jazykovej verzie webu, uvidí hore vo svojom jazyku, že dokument je len v slovenčine a záväzné je slovenské znenie.
+- Blog je len po anglicky; odkaz v pätičke to na ostatných jazykových verziách webu hovorí („Blog (v angličtine)“).
