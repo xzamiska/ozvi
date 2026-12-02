@@ -4191,7 +4191,7 @@
     "steps": [
       "Click “Save booking”. It fails on purpose, so there's something to report.",
       "Open the widget at the bottom right and report the bug with a screenshot, or suggest an idea.",
-      "On the right you'll see what the team would get. Nothing is sent; it all happens in your browser."
+      "The “What the team would get” panel shows what your team would receive. Nothing is sent; it all happens in your browser."
     ],
     "app": {
       "title": "Booking 14 Nov · 10:30",

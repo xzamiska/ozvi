@@ -4191,7 +4191,7 @@
     "steps": [
       "Klicken Sie auf „Buchung speichern“. Das schlägt absichtlich fehl, damit es etwas zu melden gibt.",
       "Öffnen Sie das Widget unten rechts und melden Sie den Fehler mit Screenshot oder schlagen Sie eine Idee vor.",
-      "Rechts sehen Sie, was das Team bekäme. Nichts wird gesendet, alles passiert in Ihrem Browser."
+      "Im Bereich „Das bekäme das Team“ sehen Sie, was Ihr Team bekäme. Nichts wird gesendet, alles passiert in Ihrem Browser."
     ],
     "app": {
       "title": "Buchung 14.11. · 10:30",
