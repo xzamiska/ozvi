@@ -2,7 +2,7 @@
 
 > This is not legal advice. Check both the texts and this guide with a lawyer before using them.
 
-Companies that embed Ozvi in their app (for example Billiwo) have to tell their users what happens to their data and enter the processing in their records of processing activities (Art. 30 GDPR). The privacy kit gives them ready-made paragraphs for this.
+Companies that embed Ozvi in their app (for example an invoicing app) have to tell their users what happens to their data and enter the processing in their records of processing activities (Art. 30 GDPR). The privacy kit gives them ready-made paragraphs for this.
 
 ## Where to find it
 
@@ -38,7 +38,7 @@ The text is built from the **actual settings of the project and the instance**:
 
 ### Self-hosted
 
-- The **operator of the installation** (for example Billiwo running Ozvi itself) is the controller. It **does not conclude any DPA** with the authors of Ozvi, because they have no access to the data and the instance sends them nothing. The update check is only a GET with no data about the instance and can be turned off with `OZVI_UPDATE_CHECK=0`.
+- The **operator of the installation** (for example a company running Ozvi itself) is the controller. It **does not conclude any DPA** with the authors of Ozvi, because they have no access to the data and the instance sends them nothing. The update check is only a GET with no data about the instance and can be turned off with `OZVI_UPDATE_CHECK=0`.
 - Its processors are the providers it chooses itself. The kit lists them according to the configuration (hosting as `[hosting provider, country]`, e-mail according to `SMTP_URL`, AI according to the configured provider, S3, embeddings, integrations).
 
 ## Checklist for self-hosting

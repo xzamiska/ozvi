@@ -477,7 +477,7 @@
         "loginUrl": "Where to send people to sign in",
         "loginUrlHint": "The page of your app we send someone to when they click “Sign in” on the board. We add an ozvi_return parameter with the address to send them back to after signing in. Empty: e-mail sign-in is used, if it's on.",
         "origins": "Your app's addresses",
-        "originsHint": "Where the app you put the widget or roadmap into runs, e.g. https://app.billiwo.com. One address per line, no path. The widget won't work on other sites.",
+        "originsHint": "Where the app you put the widget or roadmap into runs, e.g. https://app.example.com. One address per line, no path. The widget won't work on other sites.",
         "save": "Save settings"
       },
       "saving": "Saving…",

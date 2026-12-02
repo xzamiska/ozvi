@@ -17,7 +17,7 @@ import { knownByNumber, knownOpen } from "@/lib/known-issues";
 export const generateMetadata = async ({ params, searchParams }: { params: Promise<{ project: string }>; searchParams: Promise<{ kind?: string }> }) =>
   boardTitle("board.newItem", (await searchParams).kind === "bug" ? "titleBug" : "titleIdea")({ params });
 
-/** Host apps can deep-link: /billiwo/new?kind=bug&url=/invoices/12&v=2.14.0 */
+/** Host apps can deep-link: /acme/new?kind=bug&url=/invoices/12&v=2.14.0 */
 export default async function NewItem({ params, searchParams }: {
   params: Promise<{ project: string }>;
   searchParams: Promise<{ kind?: string; url?: string; v?: string; known?: string }>;

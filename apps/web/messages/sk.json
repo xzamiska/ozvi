@@ -477,7 +477,7 @@
         "loginUrl": "Kam poslať ľudí na prihlásenie",
         "loginUrlHint": "Stránka vašej aplikácie, kam pošleme človeka, ktorý na boarde klikne na „Prihlásiť sa“. Pripojíme parameter ozvi_return s adresou, na ktorú ho po prihlásení vráťte. Prázdne: použije sa prihlásenie e-mailom, ak je zapnuté.",
         "origins": "Adresy vašej aplikácie",
-        "originsHint": "Kde beží aplikácia, do ktorej vkladáte widget alebo roadmapu, napríklad https://app.billiwo.com. Jedna adresa na riadok, bez cesty. Na iných stránkach widget nebude fungovať.",
+        "originsHint": "Kde beží aplikácia, do ktorej vkladáte widget alebo roadmapu, napríklad https://app.example.com. Jedna adresa na riadok, bez cesty. Na iných stránkach widget nebude fungovať.",
         "save": "Uložiť nastavenia"
       },
       "saving": "Ukladám…",

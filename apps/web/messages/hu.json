@@ -477,7 +477,7 @@
         "loginUrl": "Hová küldjük az embereket bejelentkezni",
         "loginUrlHint": "Az alkalmazásod oldala, ahová azt küldjük, aki a táblán a „Bejelentkezés” gombra kattint. Hozzáadjuk az ozvi_return paramétert azzal a címmel, ahová bejelentkezés után vissza kell küldeni. Üresen: az e-mailes bejelentkezés lesz használva, ha be van kapcsolva.",
         "origins": "Az alkalmazásod címei",
-        "originsHint": "Ahol az az alkalmazás fut, amelybe a widgetet vagy az ütemtervet beteszed, pl. https://app.billiwo.com. Soronként egy cím, útvonal nélkül. Más oldalakon a widget nem fog működni.",
+        "originsHint": "Ahol az az alkalmazás fut, amelybe a widgetet vagy az ütemtervet beteszed, pl. https://app.example.com. Soronként egy cím, útvonal nélkül. Más oldalakon a widget nem fog működni.",
         "save": "Beállítások mentése"
       },
       "saving": "Mentés…",

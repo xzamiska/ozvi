@@ -10,7 +10,7 @@ import type { Project } from "./project";
 /**
  * OpenID Connect login (authorization code + PKCE), an alternative to host-app SSO tokens for
  * apps that already run an identity provider (Keycloak, Authentik, Zitadel, Auth0, Google
- * Workspace, Billiwo's own provider that Fider used). The user's `sub` becomes externalId, so
+ * Workspace, a host app's own provider that Fider used). The user's `sub` becomes externalId, so
  * people imported from Fider with the same provider keep their history (and SSO tokens must use
  * the same ids). Roles are never taken from the provider: users can edit their own claims at some
  * providers. They are managed in Ozvi (admin → Ľudia). Every URL goes through safeFetch (no

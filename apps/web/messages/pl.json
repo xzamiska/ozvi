@@ -477,7 +477,7 @@
         "loginUrl": "Dokąd kierować do logowania",
         "loginUrlHint": "Strona twojej aplikacji, na którą wyślemy osobę klikającą „Zaloguj się” na tablicy. Dodamy parametr ozvi_return z adresem, na który ją po zalogowaniu odeślesz. Puste: użyte zostanie logowanie e-mailem, jeśli jest włączone.",
         "origins": "Adresy twojej aplikacji",
-        "originsHint": "Gdzie działa aplikacja, w której osadzasz widget lub roadmapę, np. https://app.billiwo.com. Jeden adres w wierszu, bez ścieżki. Na innych stronach widget nie zadziała.",
+        "originsHint": "Gdzie działa aplikacja, w której osadzasz widget lub roadmapę, np. https://app.example.com. Jeden adres w wierszu, bez ścieżki. Na innych stronach widget nie zadziała.",
         "save": "Zapisz ustawienia"
       },
       "saving": "Zapisywanie…",

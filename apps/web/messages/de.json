@@ -477,7 +477,7 @@
         "loginUrl": "Wohin Menschen zur Anmeldung geschickt werden",
         "loginUrlHint": "Die Seite Ihrer App, zu der wir jemanden schicken, der am Board auf „Anmelden“ klickt. Wir hängen den Parameter ozvi_return an, mit der Adresse, zu der Sie die Person nach der Anmeldung zurückschicken. Leer: Es wird die Anmeldung per E-Mail genutzt, falls eingeschaltet.",
         "origins": "Adressen Ihrer App",
-        "originsHint": "Wo die App läuft, in die Sie Widget oder Roadmap einbinden, z. B. https://app.billiwo.com. Eine Adresse pro Zeile, ohne Pfad. Auf anderen Seiten funktioniert das Widget nicht.",
+        "originsHint": "Wo die App läuft, in die Sie Widget oder Roadmap einbinden, z. B. https://app.example.com. Eine Adresse pro Zeile, ohne Pfad. Auf anderen Seiten funktioniert das Widget nicht.",
         "save": "Einstellungen speichern"
       },
       "saving": "Wird gespeichert …",

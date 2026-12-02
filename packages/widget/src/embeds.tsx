@@ -8,9 +8,9 @@ import { packFor } from "./lang-pack";
  * widget-embeds.js: inline <ozvi-roadmap> and <ozvi-changelog>, loaded only when one of them is on the page
  * (widget.js defines the element shells). Shadow DOM, themed by the project theme, fonts only from Ozvi.
  *
- *   <ozvi-roadmap project="billiwo" limit="5" heading="none"></ozvi-roadmap>
- *   <ozvi-changelog project="billiwo" limit="3"></ozvi-changelog>
- *   <ozvi-changelog project="billiwo" mode="badge" align="end"></ozvi-changelog>
+ *   <ozvi-roadmap project="acme" limit="5" heading="none"></ozvi-roadmap>
+ *   <ozvi-changelog project="acme" limit="3"></ozvi-changelog>
+ *   <ozvi-changelog project="acme" mode="badge" align="end"></ozvi-changelog>
  *
  * Shared attributes: project (required), host, lang, heading (own heading text, or "none"), token-url / token
  * (private boards). Changelog: limit (1–20, default 5), mode="list" | "badge", align="start" | "end".
