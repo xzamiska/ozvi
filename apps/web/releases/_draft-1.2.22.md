@@ -11,6 +11,7 @@ breaking: false
 - Dialóg na zablokovanie a potvrdenie po ňom menujú konkrétneho človeka: jeho meno, a ak ho nemá, e-mail. Doteraz písali len „Používateľ“.
 - Na telefóne tím vidí, že sa záložky a prepínače filtrov dajú posunúť: okraj sa stráca a vybraná voľba je vždy na obrazovke. Keď je počet nových položiek mimo obrazovky, šípka pri okraji ukáže bodku a jedným ťuknutím ho posunie do zorného poľa.
 - Panel „Pre tím“ pri nápade či hlásení je hneď navrchu: na telefóne priamo pod nadpisom, na počítači na vrchu bočného stĺpca. Zákazníci vidia stránku ako doteraz.
+- Zoznam chýb ukazuje tímu MRR zákazníkov, ktorých sa chyba týka (autor hlásenia a autori pripojených hlásení), rovnako ako pri nápadoch. Export chýb do CSV má stĺpce „Dotknuté firmy“ a „MRR dotknutých“.
 - Text napísaný do formulára nového nápadu ešte pred úplným načítaním stránky sa už nestratí.
 - Rovnako názov aplikácie pri zakladaní nového projektu: ak ho stihnete napísať pred načítaním stránky, ostane a adresa boardu sa z neho doplní.
 - Pri hlasovaní podľa dôležitosti blok „Novinka“ ukazuje počet ľudí, ktorí dostanú e-mail, nie súčet ich bodov.

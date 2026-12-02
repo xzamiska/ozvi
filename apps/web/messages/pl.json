@@ -1213,6 +1213,7 @@
     },
     "affected": "Dotyczy {n, plural, one {# osoby} few {# osób} many {# osób} other {# osoby}}",
     "mrrHint": "MRR klientów, którzy tego chcą (tylko dla zespołu)",
+    "mrrHintBug": "MRR klientów, których dotyczy błąd (tylko dla zespołu)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Kto tego chce",
@@ -3663,6 +3664,8 @@
       "currency": "Waluta",
       "companies": "Zainteresowane firmy",
       "demandMrr": "MRR zainteresowanych",
+      "affectedCompanies": "Firmy, których to dotyczy",
+      "affectedMrr": "MRR dotkniętych",
       "pending": "Czeka na zatwierdzenie",
       "created": "Utworzono (UTC)",
       "updated": "Zaktualizowano (UTC)",

@@ -1213,6 +1213,7 @@
     },
     "affected": "Érintett: {n, plural, one {# személy} other {# személy}}",
     "mrrHint": "Az igénylő ügyfelek MRR-je (csak a csapat látja)",
+    "mrrHintBug": "Az érintett ügyfelek MRR-je (csak a csapatnak)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Kik szeretnék",
@@ -3663,6 +3664,8 @@
       "currency": "Pénznem",
       "companies": "Igénylő cégek",
       "demandMrr": "Igénylők MRR-je",
+      "affectedCompanies": "Érintett cégek",
+      "affectedMrr": "Érintettek MRR-je",
       "pending": "Jóváhagyásra vár",
       "created": "Létrehozva (UTC)",
       "updated": "Frissítve (UTC)",

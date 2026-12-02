@@ -1213,6 +1213,7 @@
     },
     "affected": "Affects {n, plural, one {# person} other {# people}}",
     "mrrHint": "MRR of the customers who want it (team only)",
+    "mrrHintBug": "MRR of the customers this bug affects (team only)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Who wants it",
@@ -3663,6 +3664,8 @@
       "currency": "Currency",
       "companies": "Companies asking",
       "demandMrr": "MRR asking",
+      "affectedCompanies": "Affected companies",
+      "affectedMrr": "MRR affected",
       "pending": "Awaiting approval",
       "created": "Created (UTC)",
       "updated": "Updated (UTC)",

@@ -1213,6 +1213,7 @@
     },
     "affected": "Týka sa {n, plural, one {# človeka} few {# ľudí} many {# človeka} other {# ľudí}}",
     "mrrHint": "MRR zákazníkov, ktorí to chcú (len pre tím)",
+    "mrrHintBug": "MRR zákazníkov, ktorých sa chyba týka (len pre tím)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Kto to chce",
@@ -3663,6 +3664,8 @@
       "currency": "Mena",
       "companies": "Firmy, ktoré to chcú",
       "demandMrr": "MRR záujemcov",
+      "affectedCompanies": "Dotknuté firmy",
+      "affectedMrr": "MRR dotknutých",
       "pending": "Čaká na schválenie",
       "created": "Vytvorené (UTC)",
       "updated": "Zmenené (UTC)",

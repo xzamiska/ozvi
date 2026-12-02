@@ -1213,6 +1213,7 @@
     },
     "affected": "Betrifft {n, plural, one {# Person} other {# Personen}}",
     "mrrHint": "MRR der Kunden, die sich das wünschen (nur für das Team)",
+    "mrrHintBug": "MRR der betroffenen Kunden (nur fürs Team)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Wer sich das wünscht",
@@ -3663,6 +3664,8 @@
       "currency": "Währung",
       "companies": "Anfragende Unternehmen",
       "demandMrr": "MRR der Anfragenden",
+      "affectedCompanies": "Betroffene Unternehmen",
+      "affectedMrr": "MRR der Betroffenen",
       "pending": "Wartet auf Freigabe",
       "created": "Erstellt (UTC)",
       "updated": "Aktualisiert (UTC)",

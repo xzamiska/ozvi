@@ -21,15 +21,14 @@ import { LoadMore } from "@/components/ozvi/LoadMore";
 import { UrlSelect } from "@/components/ozvi/UrlSelect";
 import { VoteBudget } from "@/components/VoteBudget";
 import { fetchLimit, nextPageHref, pageParam, takePage } from "@/lib/paging";
-import { customerPlans, demandFor } from "@/lib/customers";
-import { LOCALE_TAG } from "@/i18n/locales";
-import { formatMoney, wantedByPlan } from "@/lib/traits";
+import { customerPlans } from "@/lib/customers";
+import { wantedByPlan } from "@/lib/traits";
 import { budgetLeft, myVoteWeights, voteModeOf } from "@/lib/votes";
 import { getTranslations } from "next-intl/server";
 import { Gate, signInText } from "../_gate";
 import { hasTag, listTags } from "@/lib/tags";
 import { tagFromParam } from "@/lib/tag-rules";
-import { decorateRows } from "@/lib/row-extras";
+import { addMrrLabels, decorateRows } from "@/lib/row-extras";
 import { listTranslationView } from "@/lib/translate-view";
 import { TitlesBar, TranslationScope } from "@/components/ozvi/Translate";
 import { boardTitle } from "@/lib/board-meta";
@@ -90,8 +89,7 @@ export default async function Ideas({ params, searchParams }: {
     const plans = isTeam ? await customerPlans(tx) : [];
     if (isTeam) {
       // Exact per-currency MRR for the rows on screen (the SQL sort sums cents without converting currencies).
-      const demand = await demandFor(tx, rows.map((r) => ({ id: r.id, authorId: r.authorId ?? null })));
-      for (const r of rows) r.mrrLabel = demand.get(r.id)?.mrr.map((m) => formatMoney(m.cents, m.currency, LOCALE_TAG[locale])).join(" + ") || undefined;
+      await addMrrLabels(tx, locale, rows);
     }
     const shipped = await tx.select({ number: items.number, title: items.title, updatedAt: items.updatedAt }).from(items)
       .where(and(eq(items.kind, "idea"), eq(items.status, "shipped"), isNull(items.mergedIntoId), isNull(items.deletedAt), eq(items.pending, false))).orderBy(desc(items.updatedAt)).limit(4);
