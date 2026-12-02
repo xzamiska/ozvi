@@ -339,6 +339,7 @@
       "ssoTitle": "Sign-in from your app (SSO)",
       "step1": "1. Sign the user in your app’s backend",
       "step1Pkg": "with @ozvi/sdk (MIT); Python, PHP and other languages without a library are in the docs:",
+      "traits": "Also send company, plan and mrr (in cents) in traits. The team then sees on every idea and bug report which customers want it and what they pay.",
       "step2": "2. Add the widget to your app",
       "maskA": "We cover form fields, e-mail addresses, phone numbers, card numbers and tokens in screenshots ourselves. Mark other sensitive elements, such as names or notes, with",
       "maskB": " and they’re covered completely. Your own button:",
@@ -1268,7 +1269,6 @@
       "plan": "{plan} plan",
       "author": "author",
       "noTraits": "no customer data",
-      "noTraitsHint": "Send company, plan and mrr (in cents) as traits in the SSO token to see which customers want this and what they pay.",
       "showAll": "Show all ({n})",
       "more": "and {n} more"
     },

@@ -339,6 +339,7 @@
       "ssoTitle": "Prihlásenie z aplikácie (SSO)",
       "step1": "1. V backende aplikácie podpíšte používateľa",
       "step1Pkg": "cez @ozvi/sdk (MIT); Python, PHP a ďalšie jazyky bez knižnice sú v dokumentácii:",
+      "traits": "Do traits pošlite aj company, plan a mrr (v centoch). Tím potom pri každom nápade a hlásení uvidí, ktorí zákazníci to chcú a koľko platia.",
       "step2": "2. Do aplikácie vložte widget",
       "maskA": "Formuláre, e-maily, telefóny, čísla kariet a tokeny zakryjeme na screenshote sami. Ďalšie citlivé prvky, napríklad mená alebo poznámky, označte",
       "maskB": " a budú zakryté celé. Vlastné tlačidlo:",
@@ -1268,7 +1269,6 @@
       "plan": "plán {plan}",
       "author": "autor",
       "noTraits": "bez údajov o zákazníkovi",
-      "noTraitsHint": "Pošlite v SSO tokene vlastnosti company, plan a mrr (v centoch) a uvidíte tu, ktorí zákazníci to chcú a koľko platia.",
       "showAll": "Zobraziť všetkých ({n})",
       "more": "a ďalší ({n})"
     },

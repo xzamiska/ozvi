@@ -41,6 +41,11 @@ test.describe("public board", () => {
     await ben.page.reload();
     await expect(ben.page.getByRole("listitem").filter({ hasText: "Aj mne by to pomohlo." })).toContainText(ben.name);
 
+    // Team: "Kto to chce" without customer data does not tell on every item how to send it (said once, under SSO in the admin).
+    await page.goto(`/${b.slug}/i/${n1}`);
+    await expect(page.getByRole("region", { name: "Kto to chce" })).toBeVisible();
+    await expect(page.getByText(/company, plan a mrr/)).toHaveCount(0);
+
     // List: most wanted first; newest first on request.
     const rows = (p: typeof page) => p.getByRole("main").locator("ul").first().getByRole("link").filter({ hasText: /Export do CSV|Tmavý režim/ });
     await page.goto(`/${b.slug}/ideas`);

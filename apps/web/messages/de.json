@@ -339,6 +339,7 @@
       "ssoTitle": "Anmeldung aus Ihrer App (SSO)",
       "step1": "1. Person im Backend Ihrer App signieren",
       "step1Pkg": "mit @ozvi/sdk (MIT); Python, PHP und weitere Sprachen ohne Bibliothek in der Dokumentation:",
+      "traits": "Senden Sie in traits auch company, plan und mrr (in Cent). Das Team sieht dann bei jeder Idee und jeder Fehlermeldung, welche Kunden sie wollen und wie viel sie zahlen.",
       "step2": "2. Widget in Ihre App einbinden",
       "maskA": "Formularfelder, E-Mail-Adressen, Telefonnummern, Kartennummern und Tokens decken wir in Screenshots selbst ab. Weitere sensible Elemente, etwa Namen oder Notizen, markieren Sie mit",
       "maskB": ", dann werden sie vollständig abgedeckt. Eigene Schaltfläche:",
@@ -1268,7 +1269,6 @@
       "plan": "Tarif {plan}",
       "author": "Verfasser",
       "noTraits": "keine Kundendaten",
-      "noTraitsHint": "Senden Sie company, plan und mrr (in Cent) als Traits im SSO-Token, um zu sehen, welche Kunden sich das wünschen und wie viel sie zahlen.",
       "showAll": "Alle anzeigen ({n})",
       "more": "und {n} weitere"
     },

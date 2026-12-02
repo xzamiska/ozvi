@@ -435,6 +435,8 @@ test.describe("board settings: sign-in, domain, people", () => {
     const { slug } = await ownerAdmin(page);
     const sso = page.locator("#sso");
     await expect(sso).toContainText("SSO zatiaľ nie je zapnuté.");
+    // How to send customer data for "Kto to chce" is explained here, once, not on every item.
+    await expect(sso.getByText(/Do traits pošlite aj company, plan a mrr/)).toBeVisible();
     expect((await request.get(`/${slug}/sso?token=x`, { maxRedirects: 0 })).status()).toBe(400);
 
     await sso.getByRole("button", { name: "Zapnúť SSO" }).click();

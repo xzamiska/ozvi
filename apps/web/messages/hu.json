@@ -339,6 +339,7 @@
       "ssoTitle": "Bejelentkezés az alkalmazásodból (SSO)",
       "step1": "1. Írd alá a felhasználót az alkalmazásod backendjén",
       "step1Pkg": "az @ozvi/sdk csomaggal (MIT); Python, PHP és más nyelvek könyvtár nélkül a dokumentációban:",
+      "traits": "A traits mezőben küldd el a company, plan és mrr (centben) értékeket is. A csapat így minden ötletnél és hibajelentésnél látja, mely ügyfelek kérik, és mennyit fizetnek.",
       "step2": "2. Add hozzá a widgetet az alkalmazásodhoz",
       "maskA": "Az űrlapmezőket, e-mail-címeket, telefonszámokat, kártyaszámokat és tokeneket magunk takarjuk ki a képernyőképen. Más érzékeny elemeket, például neveket vagy megjegyzéseket, jelölj meg ezzel:",
       "maskB": ", és teljesen kitakarjuk őket. Saját gomb:",
@@ -1268,7 +1269,6 @@
       "plan": "{plan} csomag",
       "author": "szerző",
       "noTraits": "nincsenek ügyféladatok",
-      "noTraitsHint": "Küldd el a company, plan és mrr (centben) értékeket traitként az SSO-tokenben, hogy lásd, mely ügyfelek kérik ezt, és mennyit fizetnek.",
       "showAll": "Összes megjelenítése ({n})",
       "more": "és még {n}"
     },
