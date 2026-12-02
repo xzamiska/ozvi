@@ -2216,7 +2216,6 @@
       "notifyBug": "Zgłaszający dostanie e-mail.",
       "notifyIdea": "Autor i uczestnicy dyskusji dostaną e-mail. Głosujący dowiedzą się o tym z opublikowanej nowości.",
       "status": "Status",
-      "now": "teraz",
       "fixedIn": "Naprawione w wersji",
       "moveTo": "Przenieś do: {s}",
       "unlink": "Odłącz {ref}",

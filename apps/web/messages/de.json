@@ -2216,7 +2216,6 @@
       "notifyBug": "Die meldende Person erhält eine E-Mail.",
       "notifyIdea": "Die verfassende Person und alle aus der Diskussion erhalten eine E-Mail. Abstimmende erfahren es aus einer veröffentlichten Neuigkeit.",
       "status": "Status",
-      "now": "jetzt",
       "fixedIn": "Behoben in Version",
       "moveTo": "Verschieben nach {s}",
       "unlink": "Verknüpfung mit {ref} lösen",

@@ -2216,7 +2216,6 @@
       "notifyBug": "Autor hlásenia dostane e-mail.",
       "notifyIdea": "Autor a ľudia z diskusie dostanú e-mail. Hlasujúci sa to dozvedia zo zverejnenej novinky.",
       "status": "Stav",
-      "now": "teraz",
       "fixedIn": "Opravené vo verzii",
       "moveTo": "Posunúť na {s}",
       "unlink": "Odpojiť {ref}",

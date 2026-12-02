@@ -2216,7 +2216,6 @@
       "notifyBug": "The reporter will get an e-mail.",
       "notifyIdea": "The author and everyone in the discussion get an e-mail. Voters hear about it from a published update.",
       "status": "Status",
-      "now": "now",
       "fixedIn": "Fixed in version",
       "moveTo": "Move to {s}",
       "unlink": "Unlink {ref}",

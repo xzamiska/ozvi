@@ -45,7 +45,7 @@ import { boardLocales } from "@/i18n/board";
 import { Customers } from "@/components/ozvi/Customers";
 import { itemDemand } from "@/lib/customers";
 import { budgetLeft, myVoteWeights, voteModeOf } from "@/lib/votes";
-import { ROUTE } from "@/lib/route";
+import { ROUTE, statusSince } from "@/lib/route";
 import { isSystemItem } from "@/lib/provenance";
 import { stopLabel } from "@/lib/route-text";
 import { findSimilar } from "@/lib/similar";
@@ -233,6 +233,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
     ...(isTeam ? links.map((l): JourneyEvent => ({ type: "link", at: l.createdAt, provider: l.provider, ref: l.ref, url: l.url, state: l.state })) : []),
     ...releases.map((r): JourneyEvent => ({ type: "release", at: r.at!, title: r.title, href: changelogEntryUrl(`/${slug}`, r.id) })),
   ];
+
+  const statusAt = statusSince(events, item.status);
 
   // Team on a phone: the "For the team" panel right after the header (see the aside).
   const teamFirst = isTeam && !!data.team && !deleted;
@@ -447,7 +449,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       {mergedInto && <Link className="oz-link" href={`/${slug}/i/${mergedInto.number}`}>{b("journey.merged", { n: mergedInto.number })}</Link>}
                     </p>
                   : <RouteControl key={`${item.status}-${item.subStatusId ?? ""}-${item.fixedInVersion ?? ""}`} slug={slug} itemId={item.id} kind={item.kind}
-                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience} />}
+                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience}
+                      since={statusAt && { text: ago(statusAt, locale), iso: statusAt.toISOString() }} />}
               </TeamBlock>
               {item.mergedIntoId && mergedInto && (
                 <TeamBlock title={t("duplicates")}>

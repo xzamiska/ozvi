@@ -2216,7 +2216,6 @@
       "notifyBug": "A bejelentő e-mailt kap.",
       "notifyIdea": "A szerző és a beszélgetés résztvevői e-mailt kapnak. A szavazók egy közzétett újdonságból értesülnek.",
       "status": "Állapot",
-      "now": "most",
       "fixedIn": "Javítva ebben a verzióban",
       "moveTo": "Áthelyezés ide: {s}",
       "unlink": "Kapcsolat bontása: {ref}",
