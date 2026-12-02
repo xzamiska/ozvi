@@ -4124,7 +4124,7 @@
     "link": "Subdodavatelé"
   },
   "privacyKit": {
-    "title": "Zpětná vazba k {name} (Ozvi)",
+    "title": "Zpětná vazba k aplikaci {name} (Ozvi)",
     "sections": {
       "purpose": "Účel a právní základ",
       "data": "Jaké údaje zpracováváme",
@@ -4134,9 +4134,9 @@
       "storage": "Cookies a úložiště prohlížeče"
     },
     "purpose": {
-      "intro": "Ke sběru zpětné vazby k {name} používáme službu Ozvi: můžete nahlásit chybu, navrhnout nápad, hlasovat a komentovat a my vám dáme vědět, když se změní něco, na čem jste se podíleli.",
+      "intro": "Ke sběru zpětné vazby k aplikaci {name} používáme službu Ozvi: můžete nahlásit chybu, navrhnout nápad, hlasovat a komentovat a my vám dáme vědět, když se změní něco, na čem jste se podíleli.",
       "bugs": "Hlášení chyb: plnění smlouvy, na jejímž základě naši službu používáte (čl. 6 odst. 1 písm. b) GDPR).",
-      "ideas": "Nápady, hlasy, komentáře a e-mailová upozornění: náš oprávněný zájem zlepšovat {name} podle potřeb uživatelů (čl. 6 odst. 1 písm. f) GDPR).",
+      "ideas": "Nápady, hlasy, komentáře a e-mailová upozornění: náš oprávněný zájem zlepšovat aplikaci {name} podle potřeb uživatelů (čl. 6 odst. 1 písm. f) GDPR).",
       "review": "[Navrhovaný právní základ: před zveřejněním ho porovnejte se svým zpracováním a tuto poznámku odstraňte.]",
       "ai": "Některé funkce využívají umělou inteligenci: {features}. Výsledek je vždy jen návrh, který zkontroluje člověk z našeho týmu; o vás automatizovaně nerozhodujeme.",
       "aiSummaries": "shrnutí diskusí pro náš tým",
@@ -4146,7 +4146,7 @@
     },
     "data": {
       "intro": "Podle toho, co používáte, zpracováváme:",
-      "sso": "vaši identitu z účtu v {name}: identifikátor uživatele, e-mailovou adresu, jméno a profilový obrázek a, pokud je naše aplikace předá, údaje o vašem účtu (například tarif nebo firmu), které vidí jen náš tým;",
+      "sso": "vaši identitu z účtu v aplikaci {name}: identifikátor uživatele, e-mailovou adresu, jméno a profilový obrázek a, pokud je naše aplikace předá, údaje o vašem účtu (například tarif nebo firmu), které vidí jen náš tým;",
       "oidc": "vaši identitu z naší přihlašovací služby ({issuer}): identifikátor uživatele, e-mailovou adresu a jméno;",
       "email": "vaši e-mailovou adresu a jméno, pokud se na board přihlásíte jednorázovým kódem z e-mailu;",
       "content": "co nám pošlete: hlášení chyb, nápady, komentáře, hlasy a přílohy;",
@@ -4211,7 +4211,7 @@
     },
     "storage": {
       "intro": "Widget zpětné vazby v naší aplikaci a board používají jen položky uvedené níže. Jsou potřebné pro funkce, které používáte; nejde o sledovací ani reklamní cookies.",
-      "whereWidget": "Widget v {name}",
+      "whereWidget": "Widget v aplikaci {name}",
       "whereBoard": "Board ({host})",
       "whereBoardTeam": "Board ({host}), jen náš tým",
       "head": {

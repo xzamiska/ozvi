@@ -4124,7 +4124,7 @@
     "link": "Podmioty przetwarzające"
   },
   "privacyKit": {
-    "title": "Opinie o {name} (Ozvi)",
+    "title": "Opinie o aplikacji {name} (Ozvi)",
     "sections": {
       "purpose": "Cel i podstawa prawna",
       "data": "Jakie dane przetwarzamy",
@@ -4134,9 +4134,9 @@
       "storage": "Pliki cookie i pamięć przeglądarki"
     },
     "purpose": {
-      "intro": "Do zbierania opinii o {name} korzystamy z usługi Ozvi: możesz zgłosić błąd, zaproponować pomysł, głosować i komentować, a my informujemy Cię, gdy zmieni się coś, w czym brałeś udział.",
+      "intro": "Do zbierania opinii o aplikacji {name} korzystamy z usługi Ozvi: możesz zgłosić błąd, zaproponować pomysł, głosować i komentować, a my informujemy Cię, gdy zmieni się coś, w czym brałeś udział.",
       "bugs": "Zgłoszenia błędów: wykonanie umowy, na podstawie której korzystasz z naszej usługi (art. 6 ust. 1 lit. b RODO).",
-      "ideas": "Pomysły, głosy, komentarze i powiadomienia e-mail: nasz prawnie uzasadniony interes w ulepszaniu {name} zgodnie z potrzebami użytkowników (art. 6 ust. 1 lit. f RODO).",
+      "ideas": "Pomysły, głosy, komentarze i powiadomienia e-mail: nasz prawnie uzasadniony interes w ulepszaniu aplikacji {name} zgodnie z potrzebami użytkowników (art. 6 ust. 1 lit. f RODO).",
       "review": "[Proponowana podstawa prawna: przed publikacją porównaj ją z własnym przetwarzaniem i usuń tę uwagę.]",
       "ai": "Niektóre funkcje wykorzystują sztuczną inteligencję: {features}. Wynik jest zawsze tylko szkicem, który sprawdza osoba z naszego zespołu; nie podejmujemy wobec Ciebie zautomatyzowanych decyzji.",
       "aiSummaries": "podsumowania dyskusji dla naszego zespołu",
@@ -4146,7 +4146,7 @@
     },
     "data": {
       "intro": "W zależności od tego, z czego korzystasz, przetwarzamy:",
-      "sso": "Twoją tożsamość z konta w {name}: identyfikator użytkownika, adres e-mail, imię i nazwisko oraz zdjęcie profilowe, a jeśli nasza aplikacja je przekaże, także dane o Twoim koncie (np. plan lub firmę), które widzi tylko nasz zespół;",
+      "sso": "Twoją tożsamość z konta w aplikacji {name}: identyfikator użytkownika, adres e-mail, imię i nazwisko oraz zdjęcie profilowe, a jeśli nasza aplikacja je przekaże, także dane o Twoim koncie (np. plan lub firmę), które widzi tylko nasz zespół;",
       "oidc": "Twoją tożsamość z naszej usługi logowania ({issuer}): identyfikator użytkownika, adres e-mail oraz imię i nazwisko;",
       "email": "Twój adres e-mail oraz imię i nazwisko, jeśli logujesz się na tablicę jednorazowym kodem z e-maila;",
       "content": "to, co nam wysyłasz: zgłoszenia błędów, pomysły, komentarze, głosy i załączniki;",
@@ -4211,7 +4211,7 @@
     },
     "storage": {
       "intro": "Widżet opinii w naszej aplikacji i tablica używają tylko poniższych elementów. Są potrzebne do funkcji, z których korzystasz; nie są to śledzące ani reklamowe pliki cookie.",
-      "whereWidget": "Widżet w {name}",
+      "whereWidget": "Widżet w aplikacji {name}",
       "whereBoard": "Tablica ({host})",
       "whereBoardTeam": "Tablica ({host}), tylko nasz zespół",
       "head": {
