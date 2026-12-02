@@ -405,6 +405,8 @@ test.describe("public board", () => {
 
     await page.getByRole("button", { name: "Označiť ako prečítané" }).click();
     await expect(page.getByText("Nič nové")).toBeVisible();
+    // Says what happened (all read), not that nothing happened since the last visit (QA P3).
+    await expect(page.getByText(/^Všetko je prečítané\./)).toBeVisible();
     await expect(tab.getByLabel(/s novinkami/)).toHaveCount(0);
 
     // Anna comments: back in the inbox with what happened; my own comment would not count.

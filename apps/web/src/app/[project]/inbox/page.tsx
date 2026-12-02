@@ -63,7 +63,7 @@ export default async function Inbox({ params }: { params: Promise<{ project: str
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {rows.length === 0 ? (
-            <EmptyState title={t("emptyTitle")} text={t("emptyText")} />
+            <EmptyState title={t("emptyTitle")} text={user.inboxSeenAt ? t("emptyRead") : t("emptyWeek")} />
           ) : (
             <Panel as="ul" className="divide-y">
               {rows.map((r) => (
