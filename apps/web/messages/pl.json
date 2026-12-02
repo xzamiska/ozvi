@@ -877,7 +877,7 @@
     "user": "Użytkownik",
     "teamMember": "Członek zespołu",
     "fromCustomers": "Z opinii klientów",
-    "route": "Ścieżka",
+    "route": "Przebieg",
     "comments": "{n, plural, one {# komentarz} few {# komentarze} many {# komentarzy} other {# komentarza}}",
     "votes": "{n, plural, one {# głos} few {# głosy} many {# głosów} other {# głosu}}",
     "journey": {

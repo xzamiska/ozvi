@@ -877,7 +877,7 @@
     "user": "User",
     "teamMember": "Team member",
     "fromCustomers": "From customer feedback",
-    "route": "Route",
+    "route": "Progress",
     "comments": "{n, plural, one {# comment} other {# comments}}",
     "votes": "{n, plural, one {# vote} other {# votes}}",
     "journey": {

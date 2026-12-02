@@ -877,7 +877,7 @@
     "user": "Felhasználó",
     "teamMember": "Csapattag",
     "fromCustomers": "Ügyfél-visszajelzésekből",
-    "route": "Útvonal",
+    "route": "Folyamat",
     "comments": "{n, plural, one {# hozzászólás} other {# hozzászólás}}",
     "votes": "{n, plural, one {# szavazat} other {# szavazat}}",
     "journey": {

@@ -877,7 +877,7 @@
     "user": "Uživatel",
     "teamMember": "Člen týmu",
     "fromCustomers": "Ze zpětné vazby zákazníků",
-    "route": "Cesta",
+    "route": "Průběh",
     "comments": "{n, plural, one {# komentář} few {# komentáře} many {# komentáře} other {# komentářů}}",
     "votes": "{n, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasů}}",
     "journey": {
