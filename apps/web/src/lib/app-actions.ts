@@ -23,6 +23,7 @@ import { publicUrl } from "./email/url";
 import { allow, release, take } from "./ratelimit";
 import { trackEvent } from "./analytics";
 import { newBoardTranslationMode } from "./translate";
+import { appName } from "./display-name";
 
 const server = async () => getTranslations("account.server");
 
@@ -190,7 +191,7 @@ async function createProjectFor(account: NonNullable<Awaited<ReturnType<typeof g
       // Plans with AI translations start with "Translate" on request; Free (and no AI) stays off.
       translationMode: newBoardTranslationMode((w!.plan ?? "self") as PlanName),
     }).returning();
-    await tx.insert(schema.users).values({ projectId: p!.id, externalId: `email:${account.email}`, email: account.email, emailVerified: true, name: account.name ?? null, role: "admin" });
+    await tx.insert(schema.users).values({ projectId: p!.id, externalId: `email:${account.email}`, email: account.email, emailVerified: true, name: appName(account.name), nameFromApp: !!appName(account.name), role: "admin" });
     return { slug };
   });
   if (!("slug" in result)) return result;

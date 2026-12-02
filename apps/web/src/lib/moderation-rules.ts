@@ -27,6 +27,13 @@ type Role = "member" | "team" | "admin" | string;
 export interface Actor { id: string; role: Role; blockedAt?: Date | null }
 
 export const isTeam = (a: Pick<Actor, "role"> | null | undefined) => a?.role === "team" || a?.role === "admin";
+/**
+ * The person a moderation action names to the team (block dialog and toast): the display name, else the
+ * e-mail (the team has it anyway), else the generic fallback ("User") only when there is neither.
+ */
+export const moderationName = (name: string | null | undefined, email: string | null | undefined, fallback: string) =>
+  name?.trim() || email?.trim() || fallback;
+
 export const isBlocked = (a: Pick<Actor, "role" | "blockedAt"> | null | undefined) => !!a?.blockedAt && !isTeam(a);
 
 const FIRST_STOP = { idea: "open", bug: "new" } as const;

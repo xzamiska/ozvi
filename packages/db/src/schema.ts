@@ -4,7 +4,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * Tenancy: workspace (who pays) → project (one board + widget, e.g. "Billiwo") → everything else.
+ * Tenancy: workspace (who pays) → project (one board + widget, e.g. "Acme") → everything else.
  * Every tenant table carries project_id so row-level security can be added with one policy shape (ADR-0004).
  */
 
@@ -55,7 +55,7 @@ export const workspaces = pgTable("workspaces", {
 export const projects = pgTable("projects", {
   id: id(),
   workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
-  /** Globally unique: URLs (/billiwo) and session cookies (ozvi_billiwo) are keyed by slug alone. */
+  /** Globally unique: URLs (/acme) and session cookies (ozvi_acme) are keyed by slug alone. */
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   /** Validated by @ozvi/theme before write. */
@@ -83,7 +83,7 @@ export const projects = pgTable("projects", {
   loginUrl: text("login_url"),
   /** SSO signing secret, AES-256-GCM encrypted with OZVI_SECRET_KEY (see crypto.ts). */
   ssoSecretEnc: text("sso_secret_enc"),
-  /** Origins allowed to call the widget API (CORS), e.g. https://app.billiwo.com */
+  /** Origins allowed to call the widget API (CORS), e.g. https://app.example.com */
   allowedOrigins: text("allowed_origins").array().notNull().default(sql`'{}'::text[]`),
   /** Last issued item number; bumped atomically with UPDATE … RETURNING. */
   itemSeq: integer("item_seq").notNull().default(0),
@@ -142,6 +142,13 @@ export const users = pgTable("users", {
   /** Ownership of `email` proven: e-mail sign-in and console hand-off always; SSO when the app says so (emailVerified). Only verified e-mails join accounts. */
   emailVerified: boolean("email_verified").notNull().default(false),
   name: text("name"),
+  /**
+   * `name` came from the host app (SSO token / OIDC claims) or, for team accounts, from the Ozvi console account.
+   * Then that source is authoritative: it overwrites the name on every sign-in and "My data" shows it read-only.
+   * False = the person set the name themselves on the board (or has none); sign-ins without a name keep it.
+   * Rules in apps/web/src/lib/display-name.ts.
+   */
+  nameFromApp: boolean("name_from_app").notNull().default(false),
   avatarUrl: text("avatar_url"),
   traits: jsonb("traits").notNull().default({}),
   role: userRole("role").notNull().default("member"),
@@ -415,6 +422,39 @@ export const emails = pgTable("emails", {
 }, (t) => [
   index("emails_queue").on(t.status, t.sendAfter),
   index("emails_quota").on(t.projectId, t.sentAt),
+]);
+
+/**
+ * The outbox (ADR-0007) for mail that belongs to a workspace or an account rather than to one board's notifications:
+ * billing notices to a workspace's owners (queued, sent by the worker with retries), and invitations and sign-in codes
+ * (sent at once, only logged here so the console's Delivery log shows them). Never counted against the plan's e-mail
+ * quota and never digested: a failed payment notice must not wait for tomorrow's summary.
+ * Mails with a secret (sign-in codes and links, invitation links) are stored without their body, and a sign-in code's
+ * subject without the code: everyone in the workspace can read the Delivery log.
+ */
+export const accountEmails = pgTable("account_emails", {
+  id: id(),
+  /** The workspace the mail is about; null for an account's own console sign-in (the log scopes those by recipient). */
+  workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+  /** The board, for a board's sign-in code (labels the row in the log). Not a tenant row: no RLS (packages/db rls.test.ts). */
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  to: text("to").notNull(),
+  kind: text("kind").notNull(),
+  subject: text("subject").notNull(),
+  html: text("html").notNull().default(""),
+  text: text("text").notNull().default(""),
+  status: emailStatus("status").notNull().default("queued"),
+  attempts: smallint("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  sendAfter: timestamp("send_after", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  /** One mail per cause and recipient (e.g. "creem:<event id>:<account id>"): a repeated webhook inserts nothing. */
+  dedupeKey: text("dedupe_key").unique(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("account_emails_queue").on(t.status, t.sendAfter),
+  index("account_emails_workspace").on(t.workspaceId, t.createdAt),
+  index("account_emails_to").on(t.to, t.createdAt),
 ]);
 
 /**

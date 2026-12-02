@@ -12,7 +12,7 @@
       "terms": "Nutzungsbedingungen",
       "privacy": "Datenschutzerklärung"
     },
-    "legalNote": "Rechtsverbindlich ist die slowakische Fassung dieses Dokuments.",
+    "legalNote": "Dieses Dokument gibt es nur auf Slowakisch; verbindlich ist die slowakische Fassung.",
     "account": {
       "title": "Mein Konto",
       "lede": "Mit diesem Konto verwalten Sie Projekte in Ozvi. Personen auf Ihren Boards melden sich über Ihre App an und brauchen keins.",
@@ -88,6 +88,7 @@
       "appPlaceholder": "z. B. Terminbuch",
       "address": "Adresse des Boards",
       "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
+      "sameName": "In diesem Arbeitsbereich gibt es bereits ein Projekt „{name}“ ({address}). Sie können fortfahren, die Adresse unterscheidet beide.",
       "boardAt": "Das Board wird erreichbar sein unter ",
       "workspace": "Workspace",
       "look": "Aussehen",
@@ -239,6 +240,25 @@
       "translationsWhat": "Bestehende Übersetzungen werden weiter angezeigt. Neue Beiträge erscheinen im Original, bis das Kontingent am 1. des Monats neu beginnt.",
       "upgrade": "Wenn das öfter passiert, enthält ein höherer Plan mehr. Ein Planwechsel gilt sofort.",
       "cta": "Plan und Nutzung ansehen"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: Zahlung für {plan} fehlgeschlagen",
+      "failedHeading": "Die Zahlung für {plan} ist fehlgeschlagen",
+      "failedBody": "Der Zahlungsanbieter konnte den Tarif {plan} des Arbeitsbereichs {ws} nicht abbuchen. Der Tarif läuft vorerst weiter, und der Anbieter versucht es erneut.",
+      "failedWhat": "Prüfen oder ersetzen Sie Ihre Karte unter „Tarif & Nutzung“ über die Schaltfläche „Rechnungen und Karte“. Gelingt die Abbuchung nicht, wechselt der Arbeitsbereich zum Tarif Free.",
+      "failedCta": "Karte aktualisieren",
+      "cancelledSubject": "{ws}: Abo für {plan} gekündigt",
+      "cancelledHeading": "Abo gekündigt",
+      "cancelledBody": "Das Abo für {plan} im Arbeitsbereich {ws} ist gekündigt. Der Tarif gilt bis {date}, danach wechselt der Arbeitsbereich zu Free und es wird nichts mehr abgebucht.",
+      "cancelledBodyNoDate": "Das Abo für {plan} im Arbeitsbereich {ws} ist gekündigt. Der Tarif gilt bis zum Ende des bezahlten Zeitraums, danach wechselt der Arbeitsbereich zu Free und es wird nichts mehr abgebucht.",
+      "cancelledWhat": "Doch anders entschieden? Bis der Zeitraum endet, können Sie das Abo unter „Tarif & Nutzung“ fortsetzen, und es ändert sich nichts.",
+      "cancelledCta": "Tarif ansehen",
+      "endedSubject": "{ws}: Arbeitsbereich ist jetzt im Tarif Free",
+      "endedHeading": "Der Arbeitsbereich ist im Tarif Free",
+      "endedBody": "Das Abo für {plan} im Arbeitsbereich {ws} ist beendet, der Arbeitsbereich läuft ab jetzt im Tarif Free. Projekte, Ideen, Meldungen und Personen werden nicht gelöscht.",
+      "endedWhat": "Es gelten die Grenzen von Free: weniger E-Mails, weniger Platz für Anhänge und eine Ozvi-Adresse statt Ihrer eigenen Domain. {plan} können Sie jederzeit unter „Tarif & Nutzung“ wieder bezahlen.",
+      "endedCta": "Tarif wählen",
+      "owners": "Diese E-Mail erhalten alle Inhaber des Arbeitsbereichs {ws}."
     }
   },
   "admin": {
@@ -319,6 +339,7 @@
       "ssoTitle": "Anmeldung aus Ihrer App (SSO)",
       "step1": "1. Person im Backend Ihrer App signieren",
       "step1Pkg": "mit @ozvi/sdk (MIT); Python, PHP und weitere Sprachen ohne Bibliothek in der Dokumentation:",
+      "traits": "Senden Sie in traits auch company, plan und mrr (in Cent). Das Team sieht dann bei jeder Idee und jeder Fehlermeldung, welche Kunden sie wollen und wie viel sie zahlen.",
       "step2": "2. Widget in Ihre App einbinden",
       "maskA": "Formularfelder, E-Mail-Adressen, Telefonnummern, Kartennummern und Tokens decken wir in Screenshots selbst ab. Weitere sensible Elemente, etwa Namen oder Notizen, markieren Sie mit",
       "maskB": ", dann werden sie vollständig abgedeckt. Eigene Schaltfläche:",
@@ -343,7 +364,7 @@
       "hide": "ausblenden",
       "since": "dabei seit {when}",
       "note": "„Überall abmelden“ beendet sofort alle Sitzungen der Person und widerruft ihre API-Tokens. Meldet sie sich erneut über Ihre App an, erhält sie wieder Zugriff; dauerhaft entziehen Sie ihn in Ihrer App.",
-      "mail": "Alle im Team erhalten eine E-Mail zu jeder neuen Meldung, Idee und jedem Kommentar sowie die Montagsübersicht. Was sie bekommen, stellt jede Person selbst ein unter <link>Meine Daten → Team-E-Mails</link>."
+      "mail": "Alle im Team erhalten eine E-Mail zu jeder neuen Meldung, Idee und jedem Kommentar sowie die Montagsübersicht. Was sie bekommen, stellt jede Person selbst ein unter <link>Meine Daten → Team-Benachrichtigungen</link>."
     },
     "integrations": {
       "text": "Verbinden Sie GitHub, senden Sie Benachrichtigungen in den Chat oder an Ihr eigenes Backend und geben Sie KI-Assistenten Zugriff.",
@@ -456,7 +477,7 @@
         "loginUrl": "Wohin Menschen zur Anmeldung geschickt werden",
         "loginUrlHint": "Die Seite Ihrer App, zu der wir jemanden schicken, der am Board auf „Anmelden“ klickt. Wir hängen den Parameter ozvi_return an, mit der Adresse, zu der Sie die Person nach der Anmeldung zurückschicken. Leer: Es wird die Anmeldung per E-Mail genutzt, falls eingeschaltet.",
         "origins": "Adressen Ihrer App",
-        "originsHint": "Wo die App läuft, in die Sie Widget oder Roadmap einbinden, z. B. https://app.billiwo.com. Eine Adresse pro Zeile, ohne Pfad. Auf anderen Seiten funktioniert das Widget nicht.",
+        "originsHint": "Wo die App läuft, in die Sie Widget oder Roadmap einbinden, z. B. https://app.example.com. Eine Adresse pro Zeile, ohne Pfad. Auf anderen Seiten funktioniert das Widget nicht.",
         "save": "Einstellungen speichern"
       },
       "saving": "Wird gespeichert …",
@@ -467,7 +488,6 @@
         "newActive": "Das neue Secret ist aktiv.",
         "setA": "Hinterlegen Sie es in Ihrer App als",
         "oldGone": " Das alte Secret funktioniert nicht mehr.",
-        "onlyNow": " Wir zeigen es nur jetzt an, speichern Sie es also.",
         "rotate": "Neues Secret erzeugen …",
         "rotateTitle": "Neues SSO-Secret erzeugen?",
         "rotateText": "Das alte Secret funktioniert sofort nicht mehr. Bis Sie das neue in Ihrer App als OZVI_SSO_SECRET hinterlegt haben, funktioniert die Anmeldung aus Ihrer App nicht.",
@@ -659,7 +679,7 @@
       "text": "Übernehmen Sie Ideen, Fehler, Stimmen und Kommentare aus Fider, Canny oder einer beliebigen Tabelle. Sie sehen zuerst eine Vorschau; danach läuft der Import im Hintergrund."
     },
     "tags": {
-      "text": "Tags ordnen Ideen und Fehler. Öffentliche Tags sehen alle und können danach filtern; Tags nur für das Team sieht nur das Team. Das Team vergibt sie in der Meldung oder direkt aus der Liste.",
+      "text": "Tags ordnen Ideen und Fehler. Öffentliche Tags sehen alle und können danach filtern; Tags nur für das Team sieht nur das Team. Das Team vergibt sie und legt neue in der Meldung oder direkt aus der Liste an; diese sind nur für das Team, bis Sie sie hier öffentlich machen.",
       "empty": "Noch keine Tags. Beginnen Sie mit denen, nach denen Sie am häufigsten sortieren (zum Beispiel Mobil, Export, Anmeldung).",
       "public": "Öffentlich",
       "teamOnly": "Nur für das Team",
@@ -712,7 +732,7 @@
       "sharedHint": "Der Name des Schritts „In Arbeit“ gilt für Ideen und Fehler gleichermaßen.",
       "rename": "Eigener Name",
       "subName": "Name des Unterstatus",
-      "subPlaceholder": "zum Beispiel Im Test",
+      "subPlaceholder": "{stage, select, open {zum Beispiel Stimmen sammeln} planned {zum Beispiel Nächstes Quartal} in_progress {zum Beispiel Im Test} shipped {zum Beispiel In der Beta} declined {zum Beispiel Passt nicht zum Produkt} new {zum Beispiel Details fehlen} confirmed {zum Beispiel Wartet auf Entwickler} fixed {zum Beispiel Auf Staging} verified {zum Beispiel Vom Kunden bestätigt} wont_fix {zum Beispiel Funktioniert wie vorgesehen} other {zum Beispiel Im Test}}",
       "addSub": "Unterstatus hinzufügen",
       "removeSub": "Unterstatus entfernen",
       "note": "Ein leeres Feld behält den ursprünglichen Namen. Fehlt eine Sprache, wird die Standardsprache des Boards verwendet. Meldungen in einem entfernten Unterstatus bleiben in ihrem Schritt.",
@@ -830,6 +850,8 @@
       "unansweredCount": "{n, plural, one {# Meldung wartet} other {# Meldungen warten}}",
       "inbox": "Neu",
       "inboxHint": "Was seit Ihrem letzten Besuch passiert ist",
+      "more": "Weitere Bereiche",
+      "moreNew": "Weitere Bereiche, etwas Neues wartet",
       "inboxCount": "{n, plural, one {# Eintrag mit Neuigkeiten} other {# Einträge mit Neuigkeiten}}"
     },
     "account": {
@@ -878,6 +900,7 @@
       "gateText": "Melden Sie sich an, um die Ideen anderer zu sehen und wie weit sie gediehen sind.",
       "title": "Ideen",
       "lede": "Schlagen Sie vor, was Ihnen helfen würde, oder stimmen Sie für die Ideen anderer ab. Die gefragtesten kommen auf die Roadmap.",
+      "ledeTeam": "Ideen Ihrer Nutzer und die Stimmen dafür. Mit einer Statusänderung kommen sie auf die Roadmap, ähnliche führen Sie zusammen.",
       "suggest": "Idee vorschlagen",
       "signInToSuggest": "Zum Vorschlagen anmelden",
       "search": "Ideen durchsuchen",
@@ -920,7 +943,7 @@
     },
     "bugs": {
       "gateTitle": "Fehlermeldungen sind nur für die meldende Person und das Team sichtbar",
-      "gateText": "Melden Sie sich an, um Ihre Meldungen und die Antworten des Teams zu sehen.",
+      "gateText": "Melden Sie sich an, um einen Fehler zu melden. Hier sehen Sie dann auch Ihre Meldungen und die Antworten des Teams.",
       "stages": {
         "open": "Offen",
         "fixed": "Behoben",
@@ -966,7 +989,8 @@
       "knownLede": "Wenn Sie eines davon haben, schließen Sie sich an. Sie erfahren, wann es behoben ist.",
       "knownSame": "Ich habe dasselbe Problem",
       "knownAffected": "{n, plural, one {Von # Person gemeldet} other {Von # Personen gemeldet}}",
-      "knownTeam": "Bekannte Probleme ({n})"
+      "knownTeam": "Bekannte Probleme ({n})",
+      "gateViaApp": "Einen Fehler melden Sie direkt in {app}: Öffnen Sie dort das Feedback, dann werden Sie automatisch angemeldet. Danach sehen Sie hier Ihre Meldungen und die Antworten des Teams."
     },
     "roadmap": {
       "gateTitle": "Die Roadmap ist nur für angemeldete Personen sichtbar",
@@ -1130,7 +1154,8 @@
       "seenStrong": "Der Autor hat #{n} gesehen und als etwas anderes markiert",
       "seenShown": "Beim Schreiben hat der Autor gesehen:",
       "knownIssue": "Bekanntes Problem",
-      "mergedKnown": "Gehört zum bekannten Problem „{title}“. Wir melden uns, sobald es behoben ist."
+      "mergedKnown": "Gehört zum bekannten Problem „{title}“. Wir melden uns, sobald es behoben ist.",
+      "noMoreSimilar": "Wir haben sonst nichts Ähnliches gefunden."
     },
     "me": {
       "title": "Meine Daten",
@@ -1139,8 +1164,26 @@
       "accountNamed": "Andere sehen diesen Namen neben Ihren Ideen und Kommentaren.",
       "accountUnnamed": "Wir kennen Ihren Namen nicht, daher wird bei Ihren Beiträgen „{shown}“ angezeigt.",
       "noName": "Kein Name",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Anna Schmidt",
+      "nameHint": "Wird neben Ihren Ideen und Kommentaren angezeigt. Höchstens {max} Zeichen, keine E-Mail-Adresse. Leer lassen entfernt den Namen.",
+      "nameSave": "Namen speichern",
+      "nameSaving": "Wird gespeichert…",
+      "nameSaved": "Name gespeichert. Andere sehen ihn ab jetzt neben Ihren Beiträgen.",
+      "nameCleared": "Name entfernt. Ihre Beiträge zeigen wieder die allgemeine Bezeichnung.",
+      "nameFromApp": "{app} übermittelt Ihren Namen bei jeder Anmeldung, daher lässt er sich hier nicht ändern. Ändern Sie ihn in den Einstellungen von {app}.",
+      "nameFromConsole": "Ihr Name stammt aus Ihrem Ozvi-Konto. Sie ändern ihn in den Kontoeinstellungen der Verwaltung.",
+      "nameError": {
+        "chars": "Ein Name darf die Zeichen < und > nicht enthalten. Entfernen Sie sie und speichern Sie erneut.",
+        "long": "Der Name ist länger als {max} Zeichen. Kürzen Sie ihn und speichern Sie erneut.",
+        "email": "Ihren Namen sehen alle, daher darf er keine E-Mail-Adresse enthalten. Verwenden Sie Ihren Namen oder einen Spitznamen.",
+        "fromApp": "{app} übermittelt Ihren Namen, hier lässt er sich nicht ändern. Ändern Sie ihn in den Einstellungen von {app}.",
+        "blocked": "Das Team hat Ihre Beiträge auf diesem Board gesperrt, daher können Sie Ihren Namen gerade nicht ändern."
+      },
       "emails": "E-Mails",
       "emailsText": "Wir schreiben Ihnen, wenn jemand auf Ihre Idee oder Meldung antwortet, wenn sich ihr Status ändert und wenn eine Idee umgesetzt wird, für die Sie abgestimmt haben.",
+      "emailsTeam": "Alle E-Mails",
+      "emailsTeamText": "Der Hauptschalter für E-Mails aus diesem Feedback-Board. Ausgeschaltet erreicht Sie nichts: keine Antworten auf Ihre Beiträge und keine der Team-Benachrichtigungen unten.",
       "noEmail": "Die App hat uns Ihre E-Mail-Adresse nicht übermittelt, daher senden wir Ihnen keine E-Mails.",
       "emailsOff": "E-Mails sind <b>ausgeschaltet</b>. An <addr>{email}</addr> senden wir nichts.",
       "emailsOn": "E-Mails gehen an <addr>{email}</addr>.",
@@ -1161,11 +1204,12 @@
       ],
       "exportFile": "meine-daten",
       "erased": "Ihre Daten wurden gelöscht und Sie sind abgemeldet. Ihre Ideen bleiben ohne Ihren Namen auf dem Board.",
-      "teamMail": "Team-E-Mails",
-      "teamMailText": "Was Sie als Teammitglied erhalten. Über Meldungen und Diskussionen, an denen Sie beteiligt sind, schreiben wir Ihnen immer.",
+      "teamMail": "Team-Benachrichtigungen",
+      "teamMailText": "Worüber wir Ihnen als Teammitglied zusätzlich schreiben und wie oft. Über Meldungen und Diskussionen, an denen Sie beteiligt sind, schreiben wir Ihnen immer.",
       "teamMailAllOff": "Ihre E-Mails sind oben ausgeschaltet; bis Sie sie einschalten, kommt nichts aus dieser Liste.",
-      "teamMailSave": "Speichern",
-      "teamMailSaved": "Gespeichert",
+      "teamMailSave": "Benachrichtigungen speichern",
+      "teamMailSaving": "Wird gespeichert…",
+      "teamMailSaved": "Team-Benachrichtigungen gespeichert",
       "teamMailItems": {
         "newBug": {
           "title": "Neue Fehlermeldung",
@@ -1200,7 +1244,7 @@
         },
         "daily": {
           "title": "Tägliche Zusammenfassung am Morgen",
-          "text": "Eine E-Mail um 8:00 mit allem seit der letzten Zusammenfassung."
+          "text": "Eine E-Mail um {time} ({zone}) mit allem seit der letzten Zusammenfassung."
         }
       }
     },
@@ -1211,6 +1255,7 @@
     },
     "affected": "Betrifft {n, plural, one {# Person} other {# Personen}}",
     "mrrHint": "MRR der Kunden, die sich das wünschen (nur für das Team)",
+    "mrrHintBug": "MRR der betroffenen Kunden (nur fürs Team)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Wer sich das wünscht",
@@ -1227,7 +1272,6 @@
       "plan": "Tarif {plan}",
       "author": "Verfasser",
       "noTraits": "keine Kundendaten",
-      "noTraitsHint": "Senden Sie company, plan und mrr (in Cent) als Traits im SSO-Token, um zu sehen, welche Kunden sich das wünschen und wie viel sie zahlen.",
       "showAll": "Alle anzeigen ({n})",
       "more": "und {n} weitere"
     },
@@ -1259,7 +1303,8 @@
       "ledeWeek": "Was in den letzten 7 Tagen passiert ist. Ihre eigenen Schritte zählen nicht.",
       "markRead": "Als gelesen markieren",
       "emptyTitle": "Nichts Neues",
-      "emptyText": "Seit Ihrem letzten Besuch ist nichts passiert.",
+      "emptyRead": "Alles gelesen. Wenn jemand anderes eine Meldung, eine Idee oder einen Kommentar hinzufügt oder einen Status ändert, erscheint das hier.",
+      "emptyWeek": "In den letzten 7 Tagen hat niemand sonst etwas hinzugefügt oder geändert.",
       "created": "Neu",
       "comments": "{n, plural, one {# Kommentar} other {# Kommentare}}",
       "statuses": "{n, plural, one {Statusänderung} other {# Statusänderungen}}",
@@ -1273,13 +1318,22 @@
       "keep": "Keine Änderung",
       "nobody": "Niemand",
       "notify": "Status-E-Mails senden",
+      "mailCount": "{n, plural, =0 {Diese Änderung sendet keine E-Mail.} one {Sendet # E-Mail.} other {Sendet # E-Mails.}}",
       "clear": "Auswahl aufheben",
       "apply": "Auswahl ändern",
       "applying": "Wird gespeichert …",
       "done": "{n, plural, one {# Eintrag geändert} other {# Einträge geändert}}",
       "you": "{who} (Sie)",
       "selectAll": "Alle auf dieser Seite auswählen ({n})",
-      "dense": "Kompakte Zeilen"
+      "dense": "Kompakte Zeilen",
+      "tag": "Tag",
+      "addTag": "„{name}“ hinzufügen",
+      "removeTag": "„{name}“ entfernen",
+      "applyAdd": "Tag hinzufügen",
+      "applyRemove": "Tag entfernen",
+      "tagAdded": "{n, plural, =0 {Alle ausgewählten hatten „{name}“ schon} one {„{name}“ zu # Eintrag hinzugefügt} other {„{name}“ zu # Einträgen hinzugefügt}}",
+      "tagRemoved": "{n, plural, =0 {Keiner der ausgewählten hatte „{name}“} one {„{name}“ von # Eintrag entfernt} other {„{name}“ von # Einträgen entfernt}}",
+      "tagFull": "{n, plural, one {# Eintrag hat schon {max} Tags und blieb unverändert. Entfernen Sie dort zuerst einen.} other {# Einträge haben schon {max} Tags und blieben unverändert. Entfernen Sie dort zuerst einen.}}"
     },
     "select": "#{n} auswählen",
     "keys": {
@@ -1397,6 +1451,7 @@
       "newProject": "Neues Projekt",
       "created": "{name} ist eingerichtet.",
       "createdNext": "Nächster Schritt: Verbinden Sie in den Projekteinstellungen die Anmeldung und das Widget mit Ihrer App. Vom Board aus gelangen Sie über „Meine Projekte“ in der Kopfzeile hierher zurück.",
+      "createdWorkspace": "Ihr Workspace heißt vorerst ebenfalls „{ws}“. Für einen anderen Namen (etwa den Ihrer Firma) ändern Sie ihn in den <link>Workspace-Einstellungen</link>.",
       "setUp": "Projekt einrichten",
       "openBoard": "Board öffnen",
       "addName": "Fügen Sie Ihren Namen hinzu. Ihr Team und Ihre Nutzer sehen ihn bei Ihren Antworten statt Ihrer E-Mail-Adresse.",
@@ -1554,7 +1609,7 @@
     },
     "delivery": {
       "title": "Zustellung",
-      "lede": "Was Ozvi für Ihre Projekte gesendet hat: E-Mails an Nutzer und an das Team sowie Webhook-Aufrufe. Wenn jemand sagt, dass nichts angekommen ist, sehen Sie hier nach.",
+      "lede": "Was Ozvi für Ihre Projekte und Ihren Arbeitsbereich gesendet hat: E-Mails an Nutzer und an das Team, Einladungen, Anmeldecodes, Zahlungshinweise sowie Webhook-Aufrufe. Wenn jemand sagt, dass nichts angekommen ist, sehen Sie hier nach.",
       "kind": "Art",
       "emails": "E-Mails",
       "webhooks": "Webhooks",
@@ -1590,8 +1645,15 @@
         "changelog": "Neuigkeiten-Eintrag",
         "team_digest": "Wöchentliche Zusammenfassung",
         "digest": "Zusammenfassung",
-        "login": "Anmeldung",
-        "invite": "Einladung"
+        "login": "Anmeldecode",
+        "invite": "Einladung",
+        "billing_payment_failed": "Fehlgeschlagene Zahlung",
+        "billing_cancelled": "Abo gekündigt",
+        "billing_ended": "Wechsel zu Free",
+        "usage_emails_80": "E-Mails: 80 % des Limits",
+        "usage_emails_100": "E-Mails: Limit erreicht",
+        "usage_translations_80": "Übersetzungen: 80 % des Limits",
+        "usage_translations_100": "Übersetzungen: Limit erreicht"
       },
       "mail": {
         "sent": "Gesendet",
@@ -1610,7 +1672,9 @@
       "mailLede": "Genau das, was die empfangende Person bekam.",
       "error": "Fehler",
       "asHtml": "Als E-Mail",
-      "asText": "Textversion"
+      "asText": "Textversion",
+      "wholeWorkspace": "Arbeitsbereich",
+      "noBody": "Den Inhalt dieser E-Mail speichern wir nicht, weil sie einen Anmeldecode oder Link enthält. Sie sehen nur, an wen und wann sie ging."
     },
     "people": {
       "title": "Team",
@@ -1671,8 +1735,8 @@
       "fStorage": "{size} für Anhänge",
       "fDomain": "Eigene Domain",
       "fOzviAddress": "Adresse unter ozvi.io",
-      "fBadge": "„Ozvi“-Badge auf dem Board",
-      "fNoBadge": "Ohne Badge",
+      "fBadge": "Das Board zeigt ein „Ozvi“-Badge",
+      "fNoBadge": "Board ohne „Ozvi“-Badge",
       "fAi": "KI-Erkennung von Duplikaten und Zusammenfassungen",
       "everyPlan": "MCP, GitHub, Webhooks und SSO sind in jedem Tarif enthalten.",
       "memberNote": "Tarif und Zahlungen verwaltet der Inhaber des Workspace.",
@@ -1768,12 +1832,15 @@
       "deleteText": "Löscht den Arbeitsbereich dauerhaft mit allen Projekten: Ideen, Fehlermeldungen, Kommentare, Anhänge, Personen und Einladungen. Mitglieder verlieren den Zugriff. Das lässt sich nicht rückgängig machen.",
       "deleteBlocked": "Der Arbeitsbereich hat ein bezahltes Abonnement. Kündigen Sie es zuerst unter Plan und Nutzung; nach Ablauf des Zeitraums können Sie den Arbeitsbereich löschen.",
       "deleteConfirm": "Geben Sie zur Bestätigung den Namen des Arbeitsbereichs ein:",
-      "deleteButton": "Arbeitsbereich endgültig löschen",
+      "deleteButton": "Arbeitsbereich dauerhaft löschen",
       "deleting": "Wird gelöscht…",
       "deleteTypeName": "Geben Sie den genauen Namen des Arbeitsbereichs ein.",
       "deleted": "Der Arbeitsbereich ist gelöscht.",
       "left": "Sie haben den Bereich verlassen. Seine Projekte erscheinen nicht mehr in Ihrer Konsole.",
-      "noAccess": "Sie haben keinen Zugriff mehr auf diesen Bereich. Wenn Sie ihn brauchen, bitten Sie den Inhaber um eine neue Einladung."
+      "noAccess": "Sie haben keinen Zugriff mehr auf diesen Bereich. Wenn Sie ihn brauchen, bitten Sie den Inhaber um eine neue Einladung.",
+      "deleteOpen": "Arbeitsbereich löschen …",
+      "deleteTitle": "Arbeitsbereich {name} dauerhaft löschen?",
+      "deleteKeep": "Behalten"
     }
   },
   "release": {
@@ -2011,7 +2078,7 @@
     "eraseConfirm": "Bestätigen Sie, dass Sie Ihre Daten wirklich löschen möchten.",
     "eraseAdmin": "Ein Projekt-Admin kann sich nicht selbst löschen. Übertragen Sie die Admin-Rolle zuerst an eine andere Person.",
     "deleteAdminOnly": "Nur ein Admin kann das Projekt löschen.",
-    "deleteConfirm": "Geben Sie zur Bestätigung genau „{slug}“ ein.",
+    "deleteConfirm": "Geben Sie zur Bestätigung genau den Projektnamen „{name}“ ein.",
     "blocked": "Sie können auf diesem Board derzeit keine Beiträge verfassen und nicht abstimmen.",
     "voteBudget": "Dafür haben Sie nicht mehr genug Stimmen ({n} übrig). Entfernen Sie eine Stimme von einer anderen Idee oder wählen Sie eine geringere Wichtigkeit.",
     "adminOnly": "Das kann nur ein Board-Admin.",
@@ -2153,13 +2220,15 @@
       "notifyBug": "Die meldende Person erhält eine E-Mail.",
       "notifyIdea": "Die verfassende Person und alle aus der Diskussion erhalten eine E-Mail. Abstimmende erfahren es aus einer veröffentlichten Neuigkeit.",
       "status": "Status",
-      "now": "jetzt",
       "fixedIn": "Behoben in Version",
       "moveTo": "Verschieben nach {s}",
       "unlink": "Verknüpfung mit {ref} lösen",
       "unlinked": "Verknüpfung mit {ref} gelöst",
       "issueLabel": "GitHub-Issue",
       "issuePlaceholder": "#123 oder Link zum Issue",
+      "issueOpen": "Das Issue ist offen",
+      "issueDone": "Das Issue ist als erledigt geschlossen",
+      "issueNotPlanned": "Das Issue ist ohne Lösung geschlossen",
       "link": "Verknüpfen",
       "createIssue": "Issue erstellen",
       "mergeLabel": "Nummer des ursprünglichen Beitrags",
@@ -2176,11 +2245,16 @@
       "aiSummaryLabel": "Von KI geschrieben · mit der Diskussion abgleichen",
       "sendMail": "E-Mail senden",
       "note": "Nachricht zur Änderung",
-      "noteHint": "Optional. Erscheint als Kommentar beim Eintrag und steht in der E-Mail.",
-      "noteNoMail": "Optional. Erscheint als Kommentar beim Eintrag.",
+      "noteHint": "Optional. Erscheint als Kommentar {kind, select, bug {bei der Meldung} other {bei der Idee}} und steht in der E-Mail.",
+      "noteNoMail": "Optional. Erscheint als Kommentar {kind, select, bug {bei der Meldung} other {bei der Idee}}.",
       "versionPh": "z. B. 2.15.1",
       "mailBug": "Geht an die meldende Person.",
       "mailIdea": "Geht an den Autor und alle aus der Diskussion. Abstimmende erfahren es aus der veröffentlichten Neuigkeit.",
+      "mailTo": "{n, plural, =0 {Niemand bekommt sie: Sonst folgt niemand oder hat E-Mails abgeschaltet.} one {Geht an {who}.} other {Geht an # Personen: {who}.}}",
+      "whoAuthor": "den Autor",
+      "whoCommenters": "{n, plural, one {# kommentierende Person} other {# Kommentierende}}",
+      "whoDuplicates": "{kind, select, bug {{n, plural, one {# Autor einer zusammengeführten Meldung} other {# Autoren zusammengeführter Meldungen}}} other {{n, plural, one {# Autor einer zusammengeführten Idee} other {# Autoren zusammengeführter Ideen}}}}",
+      "mailVoters": "Abstimmende erfahren es aus der veröffentlichten Neuigkeit.",
       "mergeHere": "#{n} hierher zusammenführen",
       "mergeHereTitle": "#{n} hierher zusammenführen?",
       "mergeHereIdea": "Die Stimmen von #{n} wandern hierher, und #{n} wird als Duplikat dieser Idee geschlossen.",
@@ -2230,9 +2304,9 @@
       "deleting": "Wird gelöscht …",
       "erase": "Meine Daten löschen",
       "deleteOpen": "Projekt löschen …",
-      "deleteTitle": "Projekt {slug} dauerhaft löschen?",
+      "deleteTitle": "Projekt {name} dauerhaft löschen?",
       "deleteText": "Löscht das Board, alle Ideen, Meldungen, Kommentare, Stimmen, Anhänge und Einstellungen. Das Widget in Ihrer App funktioniert dann nicht mehr. Das lässt sich nicht rückgängig machen – laden Sie daher zuerst einen Export herunter.",
-      "typeToConfirm": "Geben Sie zur Bestätigung ein:",
+      "typeToConfirm": "Geben Sie zur Bestätigung den Projektnamen ein:",
       "delete": "Projekt dauerhaft löschen"
     },
     "update": {
@@ -3036,7 +3110,7 @@
       "feedback": "Idee für Ozvi vorschlagen",
       "contact": "Schreiben Sie uns",
       "dpa": "Auftragsverarbeitung (DPA)",
-      "blog": "Blog",
+      "blog": "Blog (auf Englisch)",
       "operator": "Ozvi wird von der {company} betrieben, Firmen-ID {id}, Bratislava, Slowakei."
     },
     "product": {
@@ -3655,6 +3729,8 @@
       "currency": "Währung",
       "companies": "Anfragende Unternehmen",
       "demandMrr": "MRR der Anfragenden",
+      "affectedCompanies": "Betroffene Unternehmen",
+      "affectedMrr": "MRR der Betroffenen",
       "pending": "Wartet auf Freigabe",
       "created": "Erstellt (UTC)",
       "updated": "Aktualisiert (UTC)",
@@ -3728,8 +3804,14 @@
       "tags": "Neue Tags",
       "tagsExisting": "+ {n} vorhandene",
       "sample": "Erste Beiträge",
-      "idea": "Idee",
-      "bug": "Fehler",
+      "idea": "Zu Ideen",
+      "bug": "Zu Fehlern",
+      "statusFrom": "{stage} („{raw}“ in der Datei)",
+      "whereAll": "Alle Zeilen gehen {kind, select, bug {zu den Fehlern} other {zu den Ideen}}, wie oben gewählt. Hat die Datei eine Typ-Spalte (Idee/Fehler), ordnen Sie sie zu, dann werden die Zeilen danach aufgeteilt.",
+      "whereByColumn": "Jede Zeile geht je nach Spalte „{column}“ zu den Ideen oder Fehlern. Ist sie leer oder unverständlich, geht die Zeile {kind, select, bug {zu den Fehlern} other {zu den Ideen}}.",
+      "whereStatus": "Ein unbekannter Status bekommt den ersten Schritt und den gleichnamigen Unterstatus, falls vorhanden.",
+      "whereFiderTag": "Beiträge mit dem Tag „{tag}“ gehen zu den Fehlern, die übrigen zu den Ideen.",
+      "whereFiderNone": "Alle Beiträge gehen zu den Ideen. Wenn einige per Tag als Fehler markiert sind, wählen Sie ihn oben.",
       "errors": "{n, plural, one {# Fehler} other {# Fehler}}",
       "warnings": "{n, plural, one {# Warnung} other {# Warnungen}}",
       "row": "Zeile",
@@ -3817,7 +3899,7 @@
     "progress": {
       "queued": "Wartet auf den Start …",
       "fetch": "{n, plural, one {Download aus Canny: # Datensatz} other {Download aus Canny: # Datensätze}}",
-      "write": "{done} von {total} gespeichert",
+      "write": "Datensätze werden gespeichert (Personen, Beiträge, Kommentare, Stimmen, Anhänge): {done} von {total}",
       "fetchFider": "{n, plural, one {Download aus Fider: # Datensatz} other {Download aus Fider: # Datensätze}}",
       "slow": "Das dauert länger als üblich. Sie können den Import abbrechen und neu starten; nichts wird doppelt angelegt."
     },
@@ -3907,16 +3989,19 @@
     "teamOnly": "nur für das Team",
     "add": "Tag",
     "edit": "Tags bearbeiten",
-    "search": "Tags durchsuchen",
-    "noneAdmin": "Noch keine Tags. Legen Sie sie in den Einstellungen an.",
-    "noneTeam": "Noch keine Tags. Ein Board-Admin legt sie an.",
+    "search": "Tag suchen oder anlegen",
+    "noneAdmin": "Noch keine Tags. Geben Sie einen Namen ein und legen Sie den ersten an.",
+    "noneTeam": "Noch keine Tags. Geben Sie einen Namen ein und legen Sie den ersten an.",
     "noMatch": "Kein Tag mit diesem Namen.",
     "manage": "Tags verwalten",
     "tooMany": "Ein Beitrag kann höchstens {n} Tags haben.",
     "filter": "Tag",
     "all": "Alle Tags",
     "noneForTag": "Nichts mit „{tag}“ getaggt",
-    "noneForTagText": "Wählen Sie einen anderen Tag oder zeigen Sie alles an."
+    "noneForTagText": "Wählen Sie einen anderen Tag oder zeigen Sie alles an.",
+    "create": "Tag „{name}“ anlegen",
+    "createHint": "Neue Tags sieht nur das Team.",
+    "created": "Tag „{name}“ angelegt und hinzugefügt."
   },
   "translate": {
     "action": "Übersetzen",
@@ -4191,7 +4276,7 @@
     "steps": [
       "Klicken Sie auf „Buchung speichern“. Das schlägt absichtlich fehl, damit es etwas zu melden gibt.",
       "Öffnen Sie das Widget unten rechts und melden Sie den Fehler mit Screenshot oder schlagen Sie eine Idee vor.",
-      "Rechts sehen Sie, was das Team bekäme. Nichts wird gesendet, alles passiert in Ihrem Browser."
+      "Im Bereich „Das bekäme das Team“ sehen Sie, was Ihr Team bekäme. Nichts wird gesendet, alles passiert in Ihrem Browser."
     ],
     "app": {
       "title": "Buchung 14.11. · 10:30",
@@ -4241,7 +4326,7 @@
       "you": "Sie · gerade eben",
       "seeAuthor": "Ansehen, was die meldende Person sieht",
       "authorNote": "Das sieht die meldende Person: wo die Meldung steht und was das Team geantwortet hat.",
-      "now": "jetzt",
+      "now": "gerade eben",
       "noReply": "Das Team hat noch nicht geantwortet. Wechseln Sie zur Ansicht des Teams, ändern Sie den Status und informieren Sie die meldende Person.",
       "noBugs": "Sie haben noch nichts gemeldet. Schließen Sie die Vorschau und melden Sie einen Fehler über das Widget unten rechts.",
       "similar": "Ähnliche Ideen, vielleicht gibt es sie schon:",

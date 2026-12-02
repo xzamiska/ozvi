@@ -12,7 +12,7 @@
       "terms": "Terms of service",
       "privacy": "Privacy policy"
     },
-    "legalNote": "The Slovak version of this document is the binding one.",
+    "legalNote": "This document is available in Slovak only; the Slovak version is binding.",
     "account": {
       "title": "My account",
       "lede": "This account is for managing projects in Ozvi. People on your boards sign in through your app and don’t need one.",
@@ -88,6 +88,7 @@
       "appPlaceholder": "e.g. Bookly",
       "address": "Board address",
       "slugHint": "Lowercase letters, digits and hyphens.",
+      "sameName": "This workspace already has a project called “{name}” ({address}). You can go ahead; the address tells them apart.",
       "boardAt": "The board will live at ",
       "workspace": "Workspace",
       "look": "Look",
@@ -239,6 +240,25 @@
       "translationsWhat": "Translations made so far keep showing. New posts are shown in their original language until the allowance resets on the 1st of the month.",
       "upgrade": "If this happens regularly, a higher plan includes more. A plan change takes effect right away.",
       "cta": "See plan and usage"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: the payment for {plan} did not go through",
+      "failedHeading": "The payment for {plan} did not go through",
+      "failedBody": "The payment gateway could not charge the {plan} plan of the {ws} workspace. The plan keeps running for now and the gateway will try again.",
+      "failedWhat": "Check or replace your card in Plan & usage with the Invoices and card button. If the payment cannot be collected, the workspace moves to the Free plan.",
+      "failedCta": "Update card",
+      "cancelledSubject": "{ws}: the {plan} subscription is cancelled",
+      "cancelledHeading": "Subscription cancelled",
+      "cancelledBody": "The {plan} subscription of the {ws} workspace is cancelled. The plan lasts until {date}, then the workspace moves to Free and you will not be charged again.",
+      "cancelledBodyNoDate": "The {plan} subscription of the {ws} workspace is cancelled. The plan lasts until the end of the paid period, then the workspace moves to Free and you will not be charged again.",
+      "cancelledWhat": "Changed your mind? Until the period ends, you can resume the subscription in Plan & usage and nothing changes.",
+      "cancelledCta": "View plan",
+      "endedSubject": "{ws}: the workspace is now on the Free plan",
+      "endedHeading": "The workspace is on Free",
+      "endedBody": "The {plan} subscription of the {ws} workspace has ended and the workspace now runs on the Free plan. No projects, ideas, reports or people are deleted.",
+      "endedWhat": "The Free plan's limits apply: fewer e-mails, less space for attachments, and an Ozvi address instead of your own domain. You can pay for {plan} again any time in Plan & usage.",
+      "endedCta": "Choose a plan",
+      "owners": "Every owner of the {ws} workspace gets this e-mail."
     }
   },
   "admin": {
@@ -319,6 +339,7 @@
       "ssoTitle": "Sign-in from your app (SSO)",
       "step1": "1. Sign the user in your app’s backend",
       "step1Pkg": "with @ozvi/sdk (MIT); Python, PHP and other languages without a library are in the docs:",
+      "traits": "Also send company, plan and mrr (in cents) in traits. The team then sees on every idea and bug report which customers want it and what they pay.",
       "step2": "2. Add the widget to your app",
       "maskA": "We cover form fields, e-mail addresses, phone numbers, card numbers and tokens in screenshots ourselves. Mark other sensitive elements, such as names or notes, with",
       "maskB": " and they’re covered completely. Your own button:",
@@ -343,7 +364,7 @@
       "hide": "hide",
       "since": "joined {when}",
       "note": "“Sign out everywhere” ends their sessions and revokes their API tokens immediately. If they sign in through your app again, access comes back; remove it for good in your app.",
-      "mail": "Everyone on the team gets an e-mail about each new report, idea and comment, plus the Monday digest. Each person chooses what they get in <link>My data → Team e-mails</link>."
+      "mail": "Everyone on the team gets an e-mail about each new report, idea and comment, plus the Monday digest. Each person chooses what they get in <link>My data → Team notifications</link>."
     },
     "integrations": {
       "text": "Connect GitHub, send notifications to chat or your own backend, and give AI assistants access.",
@@ -456,7 +477,7 @@
         "loginUrl": "Where to send people to sign in",
         "loginUrlHint": "The page of your app we send someone to when they click “Sign in” on the board. We add an ozvi_return parameter with the address to send them back to after signing in. Empty: e-mail sign-in is used, if it's on.",
         "origins": "Your app's addresses",
-        "originsHint": "Where the app you put the widget or roadmap into runs, e.g. https://app.billiwo.com. One address per line, no path. The widget won't work on other sites.",
+        "originsHint": "Where the app you put the widget or roadmap into runs, e.g. https://app.example.com. One address per line, no path. The widget won't work on other sites.",
         "save": "Save settings"
       },
       "saving": "Saving…",
@@ -467,7 +488,6 @@
         "newActive": "The new secret is active.",
         "setA": "Set it in your app as",
         "oldGone": " The old secret no longer works.",
-        "onlyNow": " We only show it now, so save it.",
         "rotate": "Generate a new secret…",
         "rotateTitle": "Generate a new SSO secret?",
         "rotateText": "The old secret stops working right away. Until you set the new one in your app as OZVI_SSO_SECRET, sign-in from your app won’t work.",
@@ -659,7 +679,7 @@
       "text": "Bring ideas, bugs, votes and comments over from Fider, Canny or any spreadsheet. You see a preview first; then the import runs in the background."
     },
     "tags": {
-      "text": "Tags sort ideas and bugs. Everyone sees and filters by public tags; team-only tags are seen only by the team. The team assigns them on the report or straight from the list.",
+      "text": "Tags sort ideas and bugs. Everyone sees and filters by public tags; team-only tags are seen only by the team. The team assigns them and creates new ones on the report or straight from the list; those start as team-only until you make them public here.",
       "empty": "No tags yet. Start with the ones you sort by most often (for example Mobile, Export, Sign-in).",
       "public": "Public",
       "teamOnly": "Team only",
@@ -712,7 +732,7 @@
       "sharedHint": "The name of the In progress stop applies to ideas and bugs alike.",
       "rename": "Custom name",
       "subName": "Sub-status name",
-      "subPlaceholder": "for example In testing",
+      "subPlaceholder": "{stage, select, open {for example Collecting votes} planned {for example Next quarter} in_progress {for example In testing} shipped {for example In beta} declined {for example Out of scope} new {for example Needs details} confirmed {for example Waiting for a developer} fixed {for example On staging} verified {for example Confirmed by the customer} wont_fix {for example Works as designed} other {for example In testing}}",
       "addSub": "Add sub-status",
       "removeSub": "Remove sub-status",
       "note": "An empty field keeps the original name. A missing language falls back to the board's default language. Reports on a removed sub-status stay at their stop.",
@@ -830,6 +850,8 @@
       "unansweredCount": "{n, plural, one {# report waiting} other {# reports waiting}}",
       "inbox": "New",
       "inboxHint": "What happened since you last looked",
+      "more": "More sections",
+      "moreNew": "More sections, something new is waiting",
       "inboxCount": "{n, plural, one {# item with news} other {# items with news}}"
     },
     "account": {
@@ -855,7 +877,7 @@
     "user": "User",
     "teamMember": "Team member",
     "fromCustomers": "From customer feedback",
-    "route": "Route",
+    "route": "Progress",
     "comments": "{n, plural, one {# comment} other {# comments}}",
     "votes": "{n, plural, one {# vote} other {# votes}}",
     "journey": {
@@ -878,6 +900,7 @@
       "gateText": "Sign in to see other people’s ideas and how far they’ve come.",
       "title": "Ideas",
       "lede": "Suggest what would help you, or vote for other people’s ideas. The most wanted go on the roadmap.",
+      "ledeTeam": "Ideas from your users and the votes for them. Change the status to move one onto the roadmap; merge similar ones into one.",
       "suggest": "Suggest an idea",
       "signInToSuggest": "Sign in to suggest",
       "search": "Search ideas",
@@ -920,7 +943,7 @@
     },
     "bugs": {
       "gateTitle": "Bug reports are visible to the reporter and the team only",
-      "gateText": "Sign in to see your reports and the team’s replies.",
+      "gateText": "Sign in to report a bug. You’ll also see your reports and the team’s replies here.",
       "stages": {
         "open": "Open",
         "fixed": "Fixed",
@@ -966,7 +989,8 @@
       "knownLede": "If you have one of them, join it. You’ll hear when it is fixed.",
       "knownSame": "I have the same problem",
       "knownAffected": "{n, plural, one {Reported by # person} other {Reported by # people}}",
-      "knownTeam": "Known issues ({n})"
+      "knownTeam": "Known issues ({n})",
+      "gateViaApp": "Report a bug from within {app}: open feedback there and you’ll be signed in automatically. Then you’ll see your reports and the team’s replies here."
     },
     "roadmap": {
       "gateTitle": "The roadmap is visible to signed-in users only",
@@ -1130,7 +1154,8 @@
       "seenStrong": "The author saw #{n} and marked this as different",
       "seenShown": "While writing, the author saw:",
       "knownIssue": "Known issue",
-      "mergedKnown": "Part of the known issue “{title}”. We’ll let you know when it is fixed."
+      "mergedKnown": "Part of the known issue “{title}”. We’ll let you know when it is fixed.",
+      "noMoreSimilar": "We found nothing else similar."
     },
     "me": {
       "title": "My data",
@@ -1139,8 +1164,26 @@
       "accountNamed": "Others see this name next to your ideas and comments.",
       "accountUnnamed": "We don’t have your name, so your posts show “{shown}”.",
       "noName": "No name",
+      "nameLabel": "Name",
+      "namePlaceholder": "E.g. Jane Doe",
+      "nameHint": "Shown next to your ideas and comments. Up to {max} characters, no e-mail address. Leave it empty to remove your name.",
+      "nameSave": "Save name",
+      "nameSaving": "Saving…",
+      "nameSaved": "Name saved. Others now see it next to your posts.",
+      "nameCleared": "Name removed. Your posts show the generic label again.",
+      "nameFromApp": "{app} sends your name each time you sign in, so it can’t be changed here. Change it in {app}’s settings.",
+      "nameFromConsole": "Your name comes from your Ozvi account. Change it in your account settings in the console.",
+      "nameError": {
+        "chars": "A name can’t contain < or >. Remove them and save again.",
+        "long": "The name is longer than {max} characters. Shorten it and save again.",
+        "email": "Everyone sees your name, so it can’t contain an e-mail address. Use your name or a nickname.",
+        "fromApp": "{app} sends your name, so it can’t be changed here. Change it in {app}’s settings.",
+        "blocked": "The team has blocked your posts on this board, so you can’t change your name right now."
+      },
       "emails": "E-mails",
       "emailsText": "We e-mail you when someone replies to your idea or report, when its status changes, and when an idea you voted for ships.",
+      "emailsTeam": "All e-mails",
+      "emailsTeamText": "The main switch for e-mails from this feedback board. Turn it off and nothing reaches you: no replies to your posts, and none of the team notifications below.",
       "noEmail": "The app didn’t send us your e-mail address, so we don’t e-mail you.",
       "emailsOff": "E-mails are <b>off</b>. We send nothing to <addr>{email}</addr>.",
       "emailsOn": "E-mails go to <addr>{email}</addr>.",
@@ -1161,11 +1204,12 @@
       ],
       "exportFile": "my-data",
       "erased": "Your data has been deleted and you’re signed out. Your ideas stay on the board without your name.",
-      "teamMail": "Team e-mails",
-      "teamMailText": "What you get as a team member. Reports and discussions you took part in always reach you.",
+      "teamMail": "Team notifications",
+      "teamMailText": "What we e-mail you on top as a team member, and how often. Reports and discussions you took part in always reach you.",
       "teamMailAllOff": "Your e-mails are turned off above; until you turn them on, nothing from this list arrives.",
-      "teamMailSave": "Save",
-      "teamMailSaved": "Saved",
+      "teamMailSave": "Save notifications",
+      "teamMailSaving": "Saving…",
+      "teamMailSaved": "Team notifications saved",
       "teamMailItems": {
         "newBug": {
           "title": "New bug report",
@@ -1200,7 +1244,7 @@
         },
         "daily": {
           "title": "Daily summary in the morning",
-          "text": "One e-mail at 8:00 with everything since the last summary."
+          "text": "One e-mail at {time} ({zone}) with everything since the last summary."
         }
       }
     },
@@ -1211,6 +1255,7 @@
     },
     "affected": "Affects {n, plural, one {# person} other {# people}}",
     "mrrHint": "MRR of the customers who want it (team only)",
+    "mrrHintBug": "MRR of the customers this bug affects (team only)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Who wants it",
@@ -1227,7 +1272,6 @@
       "plan": "{plan} plan",
       "author": "author",
       "noTraits": "no customer data",
-      "noTraitsHint": "Send company, plan and mrr (in cents) as traits in the SSO token to see which customers want this and what they pay.",
       "showAll": "Show all ({n})",
       "more": "and {n} more"
     },
@@ -1259,7 +1303,8 @@
       "ledeWeek": "What happened in the last 7 days. Your own actions don't count.",
       "markRead": "Mark as read",
       "emptyTitle": "Nothing new",
-      "emptyText": "Nothing happened since you last looked.",
+      "emptyRead": "All caught up. When someone else adds a report, an idea or a comment, or changes a status, it shows up here.",
+      "emptyWeek": "Nobody else added or changed anything in the last 7 days.",
       "created": "New",
       "comments": "{n, plural, one {# comment} other {# comments}}",
       "statuses": "{n, plural, one {# status change} other {# status changes}}",
@@ -1273,13 +1318,22 @@
       "keep": "No change",
       "nobody": "Nobody",
       "notify": "Send status e-mails",
+      "mailCount": "{n, plural, =0 {This change sends no e-mail.} one {Sends # e-mail.} other {Sends # e-mails.}}",
       "clear": "Clear selection",
       "apply": "Change selected",
       "applying": "Saving…",
       "done": "{n, plural, one {Changed # item} other {Changed # items}}",
       "you": "{who} (you)",
       "selectAll": "Select all on this page ({n})",
-      "dense": "Dense rows"
+      "dense": "Dense rows",
+      "tag": "Tag",
+      "addTag": "Add “{name}”",
+      "removeTag": "Remove “{name}”",
+      "applyAdd": "Add tag",
+      "applyRemove": "Remove tag",
+      "tagAdded": "{n, plural, =0 {All selected items already had “{name}”} one {Added “{name}” to # item} other {Added “{name}” to # items}}",
+      "tagRemoved": "{n, plural, =0 {None of the selected items had “{name}”} one {Removed “{name}” from # item} other {Removed “{name}” from # items}}",
+      "tagFull": "{n, plural, one {# item already has {max} tags and was left as it was. Remove one from it first.} other {# items already have {max} tags and were left as they were. Remove one from them first.}}"
     },
     "select": "Select #{n}",
     "keys": {
@@ -1397,6 +1451,7 @@
       "newProject": "New project",
       "created": "{name} is set up.",
       "createdNext": "Next step: connect sign-in and the widget in your app from the project settings. From the board, “My projects” in the header brings you back here.",
+      "createdWorkspace": "We named your workspace “{ws}” after it, too. For a different name (your company’s, for example), change it in <link>workspace settings</link>.",
       "setUp": "Set up project",
       "openBoard": "Open board",
       "addName": "Add your name. Your team and users will see it on your replies instead of your e-mail.",
@@ -1554,7 +1609,7 @@
     },
     "delivery": {
       "title": "Delivery",
-      "lede": "What Ozvi sent for your projects: e-mails to users and the team, and webhook calls. When someone says nothing arrived, look here.",
+      "lede": "What Ozvi sent for your projects and workspace: e-mails to users and the team, invitations, sign-in codes, payment notices, and webhook calls. When someone says nothing arrived, look here.",
       "kind": "Type",
       "emails": "E-mails",
       "webhooks": "Webhooks",
@@ -1590,8 +1645,15 @@
         "changelog": "Changelog entry",
         "team_digest": "Weekly digest",
         "digest": "Summary",
-        "login": "Sign-in",
-        "invite": "Invitation"
+        "login": "Sign-in code",
+        "invite": "Invitation",
+        "billing_payment_failed": "Failed payment",
+        "billing_cancelled": "Subscription cancelled",
+        "billing_ended": "Moved to Free",
+        "usage_emails_80": "E-mails: 80% of the limit",
+        "usage_emails_100": "E-mails: limit reached",
+        "usage_translations_80": "Translations: 80% of the limit",
+        "usage_translations_100": "Translations: limit reached"
       },
       "mail": {
         "sent": "Sent",
@@ -1610,7 +1672,9 @@
       "mailLede": "Exactly what the recipient got.",
       "error": "Error",
       "asHtml": "As e-mail",
-      "asText": "Plain text"
+      "asText": "Plain text",
+      "wholeWorkspace": "Workspace",
+      "noBody": "We do not keep the content of this e-mail because it contains a sign-in code or link. You only see who it went to and when."
     },
     "people": {
       "title": "Team",
@@ -1671,8 +1735,8 @@
       "fStorage": "{size} for attachments",
       "fDomain": "Custom domain",
       "fOzviAddress": "ozvi.io address",
-      "fBadge": "“Ozvi” badge on the board",
-      "fNoBadge": "No badge",
+      "fBadge": "The board shows an “Ozvi” badge",
+      "fNoBadge": "Board without the “Ozvi” badge",
       "fAi": "AI duplicate detection and summaries",
       "everyPlan": "MCP, GitHub, webhooks and SSO are included in every plan.",
       "memberNote": "The workspace owner manages the plan and payments.",
@@ -1768,12 +1832,15 @@
       "deleteText": "Permanently deletes the workspace with every project: ideas, bug reports, comments, attachments, people and invites. Members lose access. This cannot be undone.",
       "deleteBlocked": "The workspace has a paid subscription. Cancel it under Plan and usage first; once the period ends you can delete the workspace.",
       "deleteConfirm": "To confirm, type the workspace name:",
-      "deleteButton": "Delete workspace permanently",
+      "deleteButton": "Permanently delete workspace",
       "deleting": "Deleting…",
       "deleteTypeName": "Type the exact workspace name.",
       "deleted": "The workspace is deleted.",
       "left": "You left the workspace. Its projects no longer show in your console.",
-      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation."
+      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation.",
+      "deleteOpen": "Delete workspace…",
+      "deleteTitle": "Permanently delete workspace {name}?",
+      "deleteKeep": "Keep it"
     }
   },
   "release": {
@@ -2011,7 +2078,7 @@
     "eraseConfirm": "Confirm that you really want to delete your data.",
     "eraseAdmin": "A project admin can’t delete themselves. Hand the admin role to someone else first.",
     "deleteAdminOnly": "Only an admin can delete the project.",
-    "deleteConfirm": "To confirm, type exactly “{slug}”.",
+    "deleteConfirm": "To confirm, type the exact project name “{name}”.",
     "blocked": "You can't post or vote on this board at the moment.",
     "voteBudget": "You don't have enough votes left for this ({n} left). Remove a vote from another idea or pick a lower importance.",
     "adminOnly": "Only a board admin can do this.",
@@ -2153,13 +2220,15 @@
       "notifyBug": "The reporter will get an e-mail.",
       "notifyIdea": "The author and everyone in the discussion get an e-mail. Voters hear about it from a published update.",
       "status": "Status",
-      "now": "now",
       "fixedIn": "Fixed in version",
       "moveTo": "Move to {s}",
       "unlink": "Unlink {ref}",
       "unlinked": "{ref} unlinked",
       "issueLabel": "GitHub issue",
       "issuePlaceholder": "#123 or a link to the issue",
+      "issueOpen": "The issue is open",
+      "issueDone": "The issue is closed as done",
+      "issueNotPlanned": "The issue is closed as not planned",
       "link": "Link",
       "createIssue": "Create issue",
       "mergeLabel": "Number of the original item",
@@ -2176,11 +2245,16 @@
       "aiSummaryLabel": "Written by AI · check it against the discussion",
       "sendMail": "Send e-mail",
       "note": "Message with the change",
-      "noteHint": "Optional. Shown on the item as a comment and included in the e-mail.",
-      "noteNoMail": "Optional. Shown on the item as a comment.",
+      "noteHint": "Optional. Shown on the {kind, select, bug {report} other {idea}} as a comment and included in the e-mail.",
+      "noteNoMail": "Optional. Shown on the {kind, select, bug {report} other {idea}} as a comment.",
       "versionPh": "e.g. 2.15.1",
       "mailBug": "Goes to the reporter.",
       "mailIdea": "Goes to the author and everyone in the discussion. Voters hear about it from a published update.",
+      "mailTo": "{n, plural, =0 {Nobody gets it: no one else follows this, or they turned e-mails off.} one {Goes to {who}.} other {Goes to # people: {who}.}}",
+      "whoAuthor": "the author",
+      "whoCommenters": "{n, plural, one {# commenter} other {# commenters}}",
+      "whoDuplicates": "{kind, select, bug {{n, plural, one {# author of a merged report} other {# authors of merged reports}}} other {{n, plural, one {# author of a merged idea} other {# authors of merged ideas}}}}",
+      "mailVoters": "Voters hear about it from a published update.",
       "mergeHere": "Merge #{n} here",
       "mergeHereTitle": "Merge #{n} here?",
       "mergeHereIdea": "The votes of #{n} move here and #{n} closes as a duplicate of this idea.",
@@ -2230,9 +2304,9 @@
       "deleting": "Deleting…",
       "erase": "Delete my data",
       "deleteOpen": "Delete project…",
-      "deleteTitle": "Permanently delete project {slug}?",
+      "deleteTitle": "Permanently delete project {name}?",
       "deleteText": "Deletes the board, all ideas, reports, comments, votes, attachments and settings. The widget in your app stops working. This can’t be undone, so download an export first.",
-      "typeToConfirm": "To confirm, type",
+      "typeToConfirm": "To confirm, type the project name:",
       "delete": "Permanently delete project"
     },
     "update": {
@@ -3655,6 +3729,8 @@
       "currency": "Currency",
       "companies": "Companies asking",
       "demandMrr": "MRR asking",
+      "affectedCompanies": "Affected companies",
+      "affectedMrr": "MRR affected",
       "pending": "Awaiting approval",
       "created": "Created (UTC)",
       "updated": "Updated (UTC)",
@@ -3728,8 +3804,14 @@
       "tags": "New tags",
       "tagsExisting": "+ {n} existing",
       "sample": "First posts",
-      "idea": "Idea",
-      "bug": "Bug",
+      "idea": "To ideas",
+      "bug": "To bugs",
+      "statusFrom": "{stage} (“{raw}” in the file)",
+      "whereAll": "Every row goes {kind, select, bug {to bugs} other {to ideas}}, as chosen above. If the file has a type column (idea/bug), map it and the rows are split by it.",
+      "whereByColumn": "Each row goes to ideas or bugs by the “{column}” column. When it is empty or we don't understand it, the row goes {kind, select, bug {to bugs} other {to ideas}}.",
+      "whereStatus": "A status we don't know gets the first stop, and the sub-status with the same name if you have one.",
+      "whereFiderTag": "Posts tagged “{tag}” go to bugs, the rest to ideas.",
+      "whereFiderNone": "All posts go to ideas. If some are marked as bugs with a tag, pick it above.",
       "errors": "{n, plural, one {# error} other {# errors}}",
       "warnings": "{n, plural, one {# warning} other {# warnings}}",
       "row": "Row",
@@ -3817,7 +3899,7 @@
     "progress": {
       "queued": "Waiting to start…",
       "fetch": "{n, plural, one {Downloading from Canny: # record} other {Downloading from Canny: # records}}",
-      "write": "Saving {done} of {total}",
+      "write": "Saving records (people, posts, comments, votes, files): {done} of {total}",
       "fetchFider": "{n, plural, one {Downloading from Fider: # record} other {Downloading from Fider: # records}}",
       "slow": "This is taking longer than usual. You can cancel the import and start it again; nothing is duplicated."
     },
@@ -3907,16 +3989,19 @@
     "teamOnly": "team only",
     "add": "Tag",
     "edit": "Edit tags",
-    "search": "Search tags",
-    "noneAdmin": "No tags yet. Create them in settings.",
-    "noneTeam": "No tags yet. A board admin creates them.",
+    "search": "Search or create a tag",
+    "noneAdmin": "No tags yet. Type a name to create the first one.",
+    "noneTeam": "No tags yet. Type a name to create the first one.",
     "noMatch": "No tag with that name.",
     "manage": "Manage tags",
     "tooMany": "A report can have at most {n} tags.",
     "filter": "Tag",
     "all": "All tags",
     "noneForTag": "Nothing tagged “{tag}”",
-    "noneForTagText": "Try another tag or show everything."
+    "noneForTagText": "Try another tag or show everything.",
+    "create": "Create tag “{name}”",
+    "createHint": "New tags are visible to the team only.",
+    "created": "Tag “{name}” created and added."
   },
   "translate": {
     "action": "Translate",
@@ -4191,7 +4276,7 @@
     "steps": [
       "Click “Save booking”. It fails on purpose, so there's something to report.",
       "Open the widget at the bottom right and report the bug with a screenshot, or suggest an idea.",
-      "On the right you'll see what the team would get. Nothing is sent; it all happens in your browser."
+      "The “What the team would get” panel shows what your team would receive. Nothing is sent; it all happens in your browser."
     ],
     "app": {
       "title": "Booking 14 Nov · 10:30",
@@ -4241,7 +4326,7 @@
       "you": "You · just now",
       "seeAuthor": "See what the author sees",
       "authorNote": "This is what the reporter sees: where the report is and what the team replied.",
-      "now": "now",
+      "now": "just now",
       "noReply": "The team hasn't replied yet. Switch to the team view, change the status and tell the author.",
       "noBugs": "You haven't reported anything yet. Close the preview and report a bug with the widget at the bottom right.",
       "similar": "Similar ideas, it may already exist:",

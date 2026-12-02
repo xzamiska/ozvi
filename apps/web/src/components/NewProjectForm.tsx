@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslations } from "next-intl";
 import { createProject, type NewProjectState } from "@/lib/app-actions";
+import { sameNameProject } from "@/lib/project-names";
 
 const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 41);
 const labelCls = "text-[14px] font-semibold";
@@ -18,7 +19,8 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
   full?: Record<string, { text: string; href: string; label: string }>;
   /** A paid plan picked on the pricing table: after creating, the console goes on to its checkout. */
   plan?: string | null;
-  workspaces: { id: string; name: string }[];
+  /** With their projects' names: a repeated name is pointed out (allowed, the address tells them apart). */
+  workspaces: { id: string; name: string; projects?: { name: string; slug: string }[] }[];
   initial?: string;
   /** The project founds a new workspace instead of joining an existing one. */
   newWorkspace?: boolean;
@@ -31,6 +33,7 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
   const [name, setName] = useState("");
   const [ws, setWs] = useState(workspaces.some((w) => w.id === initial) ? initial! : workspaces[0]?.id ?? "");
   const limit = !newWorkspace ? full[ws] : undefined;
+  const twin = !newWorkspace ? sameNameProject(name, workspaces.find((w) => w.id === ws)?.projects ?? []) : null;
   // The name field is focused from the start: on a slow phone people type before this script runs. That text is
   // in the field but not in the state; take it over, or the next render erases it (and the address stays empty).
   const nameRef = useRef<HTMLInputElement>(null);
@@ -51,6 +54,7 @@ export function NewProjectForm({ workspaces, swatches, base, initial, newWorkspa
           placeholder={t("appPlaceholder")} className="h-11 text-[16px]" autoComplete="off"
           aria-invalid={state.field === "name" ? "true" : undefined} aria-describedby={state.field === "name" ? "np-error" : undefined} />
         {state.field === "name" && <FieldError text={state.error!} />}
+        {twin && state.field !== "name" && <p role="status" className="text-[13px] text-muted-foreground">{t("sameName", { name: twin.name, address: `${base ? `${base}/` : "/"}${twin.slug}` })}</p>}
       </div>
 
       <div className="grid gap-2">

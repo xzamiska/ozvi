@@ -193,6 +193,19 @@ describe("translateFor (cache, permissions, limits; Claude mocked)", () => {
     expect(rows).toEqual([]);
   });
 
+  it("a comment deleted while the model translates it is not stored nor returned", async () => {
+    const c = (await withProject(db, project.id, (tx) => tx.insert(schema.comments).values({ projectId: project.id, itemId: idea, authorId: author, body: "Też tego potrzebuję w firmie." }).returning()))[0]!.id;
+    const translate = vi.fn(async (input: { title: string | null; body: string }, target: string) => {
+      await withProject(db, project.id, (tx) => tx.update(schema.comments).set({ deletedAt: new Date() }).where(eq(schema.comments.id, c)));
+      return { title: null, body: `[${target}] ${input.body}` };
+    });
+    const { r } = await run(viewer(other), [{ subject: "comment", id: c }], translate, "deleted-meanwhile");
+    expect(translate).toHaveBeenCalledTimes(1);
+    expect(r.translations).toEqual([]);
+    const rows = await withProject(db, project.id, (tx) => tx.select().from(schema.contentTranslations).where(eq(schema.contentTranslations.subjectId, c)));
+    expect(rows).toEqual([]);
+  });
+
   it("pivots typed titles in other languages to English, once, for boards with translation", async () => {
     _resetPivotCache();
     const pivot = vi.fn(async (titles: string[]) => titles.map(() => "Export invoices to CSV"));

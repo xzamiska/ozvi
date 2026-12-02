@@ -2,9 +2,9 @@
  * Import a Fider board into an Ozvi project — the same engine as Admin → Import → Fider
  * (src/lib/import/engine.ts): idempotent by Fider ids, no e-mails or webhooks, undoable from the admin.
  *
- *   pnpm --filter @ozvi/web import:fider --project billiwo \
+ *   pnpm --filter @ozvi/web import:fider --project acme \
  *        (--from postgres://fider:…@host/fider [--tenant feedback] | --backup backup.zip | --api https://feedback.example.com)
- *        [--provider _billiwo] [--bug-tag bug | --no-bugs] [--dry-run]
+ *        [--provider _acme] [--bug-tag bug | --no-bugs] [--dry-run]
  *
  * --api reads the administrator's API key from FIDER_API_KEY (never from the command line).
  * Users keep their host-app identity: the uid at the host app's OAuth provider (the only custom "_…"

@@ -3,8 +3,9 @@ import { devices, expect, test } from "@playwright/test";
 import { act, addComment, addCommentOn, boardUser, createItem, itemRow, moveTo, ownerBoard, ownIp, projectRow, setProject, userByEmail } from "../lib/board";
 import { E2E, email, uniq } from "../lib/env";
 import { codeIn, lastMail, linkIn, mailCount } from "../lib/mail";
-import { db, schema } from "../lib/db";
+import { db, schema, ssoUrl } from "../lib/db";
 import { and, eq } from "drizzle-orm";
+import { withProject } from "@ozvi/db";
 
 test.describe("public board", () => {
   test("ideas: create, list, search, sort and filter, vote and unvote, comment, detail page", async ({ page, browser }) => {
@@ -19,6 +20,7 @@ test.describe("public board", () => {
     // Detail page: number, status, author, body, vote button.
     await ann.page.goto(`/${b.slug}/i/${n1}`);
     await expect(ann.page.getByText(`Nápad #${n1}`)).toBeVisible();
+    await expect(ann.page.getByRole("navigation", { name: "Board" }).getByRole("link", { name: "Nápady" })).toHaveAttribute("aria-current", "page");
     await expect(ann.page.getByText("Potrebujem dáta v Exceli.")).toBeVisible();
     await expect(ann.page.getByText(ann.name).first()).toBeVisible();
 
@@ -40,10 +42,19 @@ test.describe("public board", () => {
     await ben.page.reload();
     await expect(ben.page.getByRole("listitem").filter({ hasText: "Aj mne by to pomohlo." })).toContainText(ben.name);
 
+    // Team: "Kto to chce" without customer data does not tell on every item how to send it (said once, under SSO in the admin).
+    await page.goto(`/${b.slug}/i/${n1}`);
+    await expect(page.getByRole("region", { name: "Kto to chce" })).toBeVisible();
+    await expect(page.getByText(/company, plan a mrr/)).toHaveCount(0);
+
     // List: most wanted first; newest first on request.
     const rows = (p: typeof page) => p.getByRole("main").locator("ul").first().getByRole("link").filter({ hasText: /Export do CSV|Tmavý režim/ });
     await page.goto(`/${b.slug}/ideas`);
     await expect(rows(page)).toHaveText([t1, t2]);
+    // The header speaks to the team as the team, to customers as customers (QA P3).
+    await expect(page.getByText("Nápady od používateľov a hlasy za ne.")).toBeVisible();
+    await ben.page.goto(`/${b.slug}/ideas`);
+    await expect(ben.page.getByText("Navrhnite, čo by vám pomohlo, alebo zahlasujte za nápady iných.")).toBeVisible();
     await page.getByRole("group", { name: "Poradie" }).getByRole("link", { name: /Najnovšie/ }).click();
     await expect(page).toHaveURL(/sort=new/);
     await expect(rows(page)).toHaveText([t2, t1]);
@@ -92,7 +103,7 @@ test.describe("public board", () => {
     await expect(thread.getByRole("link", { name: "Prihlásiť sa" })).toHaveAttribute("href", `/${b.slug}/login?return=${encodeURIComponent(`/${b.slug}/i/${n}`)}`);
     await expect(g.getByRole("button", { name: /^Hlasovať/ })).toHaveCount(0);
     // A tooltip never shows on a phone: the vote button says it under itself.
-    await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).getByText("Prihláste sa", { exact: true })).toBeVisible();
+    await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).getByText("Prihlásiť sa", { exact: true })).toBeVisible();
     // The header scrolls away on a phone (it took a sixth of the screen when it stuck).
     expect(await g.evaluate(() => getComputedStyle(document.querySelector("header")!).position)).toBe("static");
     await g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).click();
@@ -103,6 +114,10 @@ test.describe("public board", () => {
     await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ })).toBeVisible();
     // The page fits the phone: no sideways scrolling.
     await expect.poll(() => g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1).catch(() => null)).toBe(true);
+    // Bugs are private, but a guest is told how to report one (QA 2026-11-20).
+    await g.goto(`/${b.slug}/bugs`);
+    await expect(g.getByText("Prihláste sa a nahláste chybu.", { exact: false })).toBeVisible();
+    await expect(g.getByRole("link", { name: "Prihlásiť sa" }).first()).toBeVisible();
     await guest.close(); await ann.ctx.close();
   });
 
@@ -225,6 +240,11 @@ test.describe("public board", () => {
     await carl.page.goto(`/${b.slug}/i/${n1}`);
     await addComment(carl.page, "Sledujem.");
 
+    // Before the move the team sees how many people get the e-mail and in what role (never names or addresses).
+    await page.goto(`/${b.slug}/i/${n1}`);
+    await page.getByRole("radiogroup", { name: "Stav" }).getByRole("radio", { name: /^Plánované/ }).click();
+    await expect(page.getByTestId("mail-reach")).toHaveText("Dostanú ho 2 ľudia: autor a 1 komentujúci. Hlasujúci sa to dozvedia zo zverejnenej novinky.");
+    await expect(page.getByTestId("mail-reach")).not.toContainText(ann.email);
     await moveTo(page, b.slug, n1, "Plánované");
     await expect(page.getByText("Autor a ľudia z diskusie dostanú e-mail. Hlasujúci sa to dozvedia zo zverejnenej novinky.")).toBeVisible();
     const mail = await lastMail(ann.email, { subject: /^Plánované:/ });
@@ -300,13 +320,13 @@ test.describe("public board", () => {
   test("team e-mails: a team member switches off new bug e-mails on My data; a new bug then e-mails nobody on the team", async ({ page, browser }) => {
     const b = await ownerBoard(page);
     await page.goto(`/${b.slug}/admin#people`);
-    await page.getByRole("link", { name: "Moje údaje → E-maily pre tím" }).click();
-    await expect(page.getByRole("heading", { name: "E-maily pre tím" })).toBeVisible();
+    await page.getByRole("link", { name: "Moje údaje → Tímové upozornenia" }).click();
+    await expect(page.getByRole("heading", { name: "Tímové upozornenia" })).toBeVisible();
     const box = page.getByRole("checkbox", { name: /Nové hlásenie chyby/ });
     await expect(box).toBeChecked();
     await box.click();
-    await page.getByRole("button", { name: "Uložiť" }).click();
-    await expect(page.getByText("Uložené")).toBeVisible();
+    await page.getByRole("button", { name: "Uložiť upozornenia" }).click();
+    await expect(page.getByText("Tímové upozornenia sú uložené")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("checkbox", { name: /Nové hlásenie chyby/ })).not.toBeChecked();
     await expect(page.getByRole("checkbox", { name: /Pondelňajší súhrn/ })).toBeChecked();
@@ -324,8 +344,8 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/me#emaily-timu`);
     await expect(page.getByRole("radio", { name: /Hneď/ })).toBeChecked();
     await page.getByRole("radio", { name: /Súhrn raz denne ráno/ }).click();
-    await page.getByRole("button", { name: "Uložiť" }).click();
-    await expect(page.getByText("Uložené")).toBeVisible();
+    await page.getByRole("button", { name: "Uložiť upozornenia" }).click();
+    await expect(page.getByText("Tímové upozornenia sú uložené")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("radio", { name: /Súhrn raz denne ráno/ })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: /Nové hlásenie chyby/ })).toBeChecked();
@@ -394,6 +414,8 @@ test.describe("public board", () => {
 
     await page.getByRole("button", { name: "Označiť ako prečítané" }).click();
     await expect(page.getByText("Nič nové")).toBeVisible();
+    // Says what happened (all read), not that nothing happened since the last visit (QA P3).
+    await expect(page.getByText(/^Všetko je prečítané\./)).toBeVisible();
     await expect(tab.getByLabel(/s novinkami/)).toHaveCount(0);
 
     // Anna comments: back in the inbox with what happened; my own comment would not count.
@@ -422,8 +444,16 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/ideas`);
     const nav = page.getByRole("navigation", { name: "Board" });
     await expect(nav).toHaveAttribute("data-more", "true");
+    // The unread badge of "Nové" sits past the edge: the "more" button carries a dot and scrolls to it.
+    const more = page.getByRole("button", { name: "Ďalšie sekcie, niečo nové čaká" });
+    await expect(more).toBeVisible();
+    await more.click();
+    await expect(nav.getByLabel(/s novinkami$/)).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/unanswered`);
     await expect(nav.getByRole("link", { name: /Bez odpovede/ })).toBeInViewport({ ratio: 1 });
+    // A filter row that scrolls keeps the current segment in view.
+    await page.goto(`/${b.slug}/bugs?s=all`);
+    await expect(page.getByRole("group", { name: "Stav" }).locator('[aria-current="true"]')).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/bugs?s=all`);
     // Every filter and the sort are on screen (the row used to scroll sideways with no cue); the search hint is not cut.
     const main = page.getByRole("main");
@@ -434,9 +464,12 @@ test.describe("public board", () => {
     const bar = page.locator("form#bulk");
     await expect(bar).toBeVisible();
     const box = (await bar.boundingBox())!;
-    expect(box.height).toBeLessThan(page.viewportSize()!.height * 0.25); // it took about a third before
+    // Two lines: count, clear and the action; then the three choices side by side (it was ~150 px, a third before that).
+    expect(box.height).toBeLessThan(120);
     await expect(bar.getByRole("button", { name: "Zmeniť vybrané" })).toBeInViewport({ ratio: 1 });
-    await expect(bar.getByRole("combobox", { name: "Rieši" })).toBeInViewport({ ratio: 1 });
+    for (const name of ["Stav", "Rieši", "Štítok"]) await expect(bar.getByRole("combobox", { name })).toBeInViewport({ ratio: 1 });
+    const [status, who] = [(await bar.getByRole("combobox", { name: "Stav" }).boundingBox())!, (await bar.getByRole("combobox", { name: "Rieši" }).boundingBox())!];
+    expect(Math.abs(status.y - who.y)).toBeLessThan(2);
   });
 
   test("team lists: select all on the page, then none; dense rows hide excerpts and stay on after a reload", async ({ page, browser }) => {
@@ -458,13 +491,47 @@ test.describe("public board", () => {
 
     const excerpt = page.getByText("Popis, ktorý husté riadky skryjú.").first();
     await expect(excerpt).toBeVisible();
-    await page.getByRole("button", { name: "Husté riadky" }).click();
-    await expect(page.getByRole("button", { name: "Husté riadky" })).toHaveAttribute("aria-pressed", "true");
+    const dense = page.getByRole("button", { name: "Husté riadky" });
+    await expect(dense).toHaveAttribute("aria-pressed", "false");
+    const offLook = await dense.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await dense.click();
+    await expect(dense).toHaveAttribute("aria-pressed", "true");
+    // The pressed state is visible, not only announced (QA P3): the button fills in.
+    expect(await dense.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(offLook);
     await expect(excerpt).toBeHidden();
     await page.reload();
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeHidden();
     await page.getByRole("button", { name: "Husté riadky" }).click();
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeVisible();
+  });
+
+  test("@mobile the team's panel sits near the top: under the header on a phone, top of the side column on a wide screen; customers see no change", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const n = await createItem(ann.page, b.slug, "bug", uniq("Panel hore"), "Popis chyby, ktorý je dlhší ako jeden riadok.");
+    const team = page.getByRole("region", { name: "Pre tím" });
+    const comments = page.getByRole("heading", { name: /^Komentáre/ });
+
+    await page.setViewportSize({ width: 390, height: 844 }); // also on the desktop projects
+    await page.goto(`/${b.slug}/i/${n}`);
+    const head = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    const panel = (await team.boundingBox())!;
+    expect(panel.y).toBeGreaterThan(head.y); // after the header…
+    expect(panel.y).toBeLessThan((await comments.boundingBox())!.y); // …before the report and the thread
+    expect(panel.y).toBeLessThan(844); // starts on the first screen
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/${b.slug}/i/${n}`);
+    await expect(team.getByRole("heading", { name: "Pre tím" })).toBeInViewport();
+    const wide = (await team.boundingBox())!;
+    expect(wide.x).toBeGreaterThan(640); // the side column
+    expect(wide.y).toBeLessThan((await page.getByRole("region", { name: "Trasa" }).first().boundingBox())!.y);
+
+    // The reporter's page on a phone: no team panel, the thread still after the report.
+    await ann.page.setViewportSize({ width: 390, height: 844 });
+    await ann.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ann.page.getByRole("region", { name: "Pre tím" })).toHaveCount(0);
+    await ann.ctx.close();
   });
 
   test("bulk: the team ticks several bugs and moves them and assigns them at once; e-mails only when asked", async ({ page, browser }) => {
@@ -481,8 +548,11 @@ test.describe("public board", () => {
     await page.getByRole("checkbox", { name: `Vybrať #${n2}` }).check();
     await expect(bar).toBeVisible();
     await expect(bar.getByRole("status")).toHaveText("2 vybrané");
-    await bar.getByRole("combobox", { name: "Stav" }).selectOption("confirmed");
-    await bar.getByRole("combobox", { name: "Rieši" }).selectOption({ index: 2 });
+    // The same custom selects as the rest of the board (no native <select>).
+    await bar.getByRole("combobox", { name: "Stav" }).click();
+    await page.getByRole("option", { name: "Potvrdené" }).click();
+    await bar.getByRole("combobox", { name: "Rieši" }).click();
+    await page.getByRole("option").nth(2).click(); // Bez zmeny, Nikto, then the first colleague
     await bar.getByRole("button", { name: "Zmeniť vybrané" }).click();
     await expect(page.getByText("Zmenené 2 záznamy")).toBeVisible();
     await expect(bar).toBeHidden();
@@ -506,14 +576,87 @@ test.describe("public board", () => {
     // With e-mails on, the reporter hears about the move.
     await page.goto(`/${b.slug}/bugs?s=all`);
     await page.getByRole("checkbox", { name: `Vybrať #${n3}` }).check();
-    await bar.getByRole("combobox", { name: "Stav" }).selectOption("in_progress");
+    await bar.getByRole("combobox", { name: "Stav" }).click();
+    await page.getByRole("option", { name: "Rozpracované" }).click();
     await bar.getByLabel("Poslať e-maily o zmene stavu").check();
+    // The bar says how many e-mails the change sends (the reporter of #n3).
+    await expect(bar.getByTestId("bulk-mail-count")).toHaveText("Odošle sa 1 e-mail.");
     await bar.getByRole("button", { name: "Zmeniť vybrané" }).click();
     await lastMail(ann.email, { subject: new RegExp(`^Rozpracované: ${t3}`) });
     // Customers get no checkboxes.
     await ann.page.goto(`/${b.slug}/bugs`);
     await expect(ann.page.getByRole("checkbox", { name: /^Vybrať/ })).toHaveCount(0);
     await ann.ctx.close();
+  });
+
+  test("tags from the list: create in the picker, pick several without it closing; the chip stays quiet until hover; bulk add and remove", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const [t1, t2] = [uniq("Štítky A"), uniq("Štítky B")];
+    const n1 = await createItem(ann.page, b.slug, "bug", t1);
+    const n2 = await createItem(ann.page, b.slug, "bug", t2);
+    await ann.ctx.close();
+    const [platby, export_] = [uniq("Platby"), uniq("Export")];
+
+    await page.goto(`/${b.slug}/bugs?s=all`);
+    const row = (t: string) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name: t }) });
+    const chip = row(t1).getByRole("button", { name: "Štítok", exact: true });
+    // Not on every row: hidden until the row is hovered or focused (always shown on touch screens).
+    if (!test.info().project.use.hasTouch) {
+      // The wrapper carries the opacity, not the button itself.
+      const wrap = chip.locator("xpath=..");
+      await page.mouse.move(0, 0);
+      await expect(wrap).toHaveCSS("opacity", "0");
+      await row(t1).hover();
+      await expect(wrap).toHaveCSS("opacity", "1");
+    }
+    await chip.click();
+    const picker = page.getByRole("dialog");
+    const search = picker.getByRole("textbox", { name: "Hľadať alebo vytvoriť štítok" });
+    await search.fill(platby);
+    await picker.getByRole("button", { name: `Vytvoriť štítok „${platby}“` }).click();
+    await expect(page.getByText(`Štítok „${platby}“ je vytvorený a pridaný.`)).toBeVisible();
+    // Still open: a second new tag with Enter, then both are ticked.
+    await expect(picker.getByRole("option", { name: platby })).toHaveAttribute("aria-selected", "true");
+    await search.fill(export_);
+    await search.press("Enter");
+    await expect(picker.getByRole("option", { name: export_ })).toHaveAttribute("aria-selected", "true");
+    // Unticking and ticking an existing tag keeps it open too.
+    await picker.getByRole("option", { name: platby }).getByRole("button").click();
+    await expect(picker.getByRole("option", { name: platby })).toHaveAttribute("aria-selected", "false");
+    await picker.getByRole("option", { name: platby }).getByRole("button").click();
+    await expect(picker.getByRole("option", { name: platby })).toHaveAttribute("aria-selected", "true");
+    await expect(picker).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(picker).toBeHidden();
+    await expect(row(t1)).toContainText(platby);
+    await expect(row(t1)).toContainText(export_);
+    // Created by the team: team-only until an admin makes it public.
+    const p = await projectRow(b.slug);
+    // Tenant table with RLS: read in the project's context.
+    const made = await withProject(db, p.id, (tx) => tx.select().from(schema.tags).where(eq(schema.tags.name, platby)));
+    expect(made[0]?.public).toBe(false);
+
+    // Bulk: add the tag to both (one already has it), then remove it from both.
+    await page.getByRole("checkbox", { name: `Vybrať #${n1}` }).check();
+    await page.getByRole("checkbox", { name: `Vybrať #${n2}` }).check();
+    const bar = page.locator("form#bulk");
+    await bar.getByRole("combobox", { name: "Štítok" }).click();
+    await page.getByRole("option", { name: `Pridať „${platby} · len pre tím“` }).click();
+    await bar.getByRole("button", { name: "Pridať štítok" }).click();
+    await expect(page.getByText(`Štítok „${platby}“ pridaný k 1 záznamu`)).toBeVisible();
+    await expect(bar).toBeHidden();
+    await expect(row(t2)).toContainText(platby);
+
+    await page.getByRole("checkbox", { name: `Vybrať #${n1}` }).check();
+    await page.getByRole("checkbox", { name: `Vybrať #${n2}` }).check();
+    await bar.getByRole("combobox", { name: "Štítok" }).click();
+    await page.getByRole("option", { name: `Odobrať „${platby} · len pre tím“` }).click();
+    await bar.getByRole("button", { name: "Odobrať štítok" }).click();
+    await expect(page.getByText(`Štítok „${platby}“ odobraný z 2 záznamov`)).toBeVisible();
+    await expect(row(t1)).not.toContainText(platby);
+    await expect(row(t2)).not.toContainText(platby);
+    await expect(row(t1)).toContainText(export_);
   });
 
   test("keyboard on team lists: j/k move, x selects, Enter opens, / searches, ? explains; never while typing", async ({ page, browser }) => {
@@ -646,6 +789,10 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/bugs`);
     await expect(page.getByRole("link", { name: title })).toBeVisible();
     await moveTo(page, b.slug, n, "Potvrdené");
+    // The detail keeps its parent tab active in the board nav (QA 2026-11-20).
+    const nav = page.getByRole("navigation", { name: "Board" });
+    await expect(nav.getByRole("link", { name: "Chyby" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Nápady" })).not.toHaveAttribute("aria-current", "page");
     await expect(page.getByText("Autor hlásenia dostane e-mail.")).toBeVisible();
     expect((await lastMail(ann.email, { subject: /^Potvrdené:/ })).Subject).toBe(`Potvrdené: ${title}`);
     await moveTo(page, b.slug, n, "Opravené", "2.1.0");
@@ -867,6 +1014,9 @@ test.describe("public board", () => {
     // The original lists what was merged into it.
     await expect(page.getByText("Zlúčené sem:")).toBeVisible();
     await expect(page.getByRole("link", { name: `#${n2}`, exact: true })).toBeVisible();
+    // …and does not then claim nothing similar exists (QA 2026-11-20).
+    await expect(page.getByText("Nenašli sme nič podobné.")).toHaveCount(0);
+    await expect(page.getByText("Ďalšie podobné sme nenašli.")).toBeVisible();
     expect((await itemRow(b.slug, n1))!.voteCount).toBe(2);
     const merges = await db.select().from(schema.activity).where(and(eq(schema.activity.projectId, (await projectRow(b.slug)).id), eq(schema.activity.action, "triage.merged")));
     expect(merges.map((r) => r.detail)).toEqual([`#${n2} → #${n1}`]);
@@ -1044,6 +1194,64 @@ test.describe("public board", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Zmazať moje údaje" }).click();
     await expect(page.getByRole("dialog")).toContainText("Admin projektu sa nemôže zmazať sám.");
     await ann.ctx.close(); await ben.ctx.close();
+  });
+
+  test("names: a customer without a name sets one on Moje údaje; others see it, never her e-mail; a name from the app wins", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna", { name: null });
+    const ben = await boardUser(browser, b, "ben");
+    const title = uniq("Nápad bez mena");
+    const n = await createItem(ann.page, b.slug, "idea", title);
+    await addComment(ann.page, "Komentár bez mena");
+
+    // Nameless: others see the generic label, never the address.
+    await ben.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ben.page.getByText("Používateľ").first()).toBeVisible();
+    await expect(ben.page.getByText(ann.email)).toHaveCount(0);
+
+    // She sets a name; untrusted text is refused with a reason, the old name kept.
+    const p = ann.page;
+    await p.goto(`/${b.slug}/me`);
+    await expect(p.getByLabel("Prihlásený účet").getByText(ann.email)).toBeVisible(); // her own address, for herself
+    const field = p.getByLabel("Meno", { exact: true });
+    await field.fill("<b>Anna</b>");
+    await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
+    await expect(p.getByRole("alert").filter({ hasText: "znaky < a >" })).toBeVisible();
+    await field.fill(ann.email);
+    await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
+    await expect(p.getByRole("alert").filter({ hasText: "e-mailová adresa" })).toBeVisible();
+    await field.fill("  Anna   Nováková ");
+    await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
+    await expect(p.getByRole("status").filter({ hasText: "Meno je uložené" })).toBeVisible();
+    await p.reload();
+    await expect(p.getByLabel("Meno", { exact: true })).toHaveValue("Anna Nováková");
+
+    // Everyone sees it: idea byline, comment, the list.
+    await ben.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ben.page.getByText("Anna Nováková").first()).toBeVisible();
+    await expect(ben.page.getByRole("listitem").filter({ hasText: "Komentár bez mena" })).toContainText("Anna Nováková");
+    await expect(ben.page.getByText(ann.email)).toHaveCount(0);
+    await ben.page.goto(`/${b.slug}/ideas`);
+    await expect(ben.page.getByRole("listitem").filter({ hasText: title })).toContainText("Anna Nováková");
+
+    // Signing in again without a name keeps hers; a name from the app wins and locks the field.
+    await p.goto(ssoUrl(b.slug, b.secret, { id: ann.id, email: ann.email }, `/${b.slug}/me`));
+    await expect(p.getByLabel("Meno", { exact: true })).toHaveValue("Anna Nováková");
+    await p.goto(ssoUrl(b.slug, b.secret, { id: ann.id, email: ann.email, name: "Anna z aplikácie" }, `/${b.slug}/me`));
+    await expect(p.getByText("Anna z aplikácie").first()).toBeVisible();
+    await expect(p.getByText(/Meno sem posiela aplikácia/)).toBeVisible();
+    await expect(p.getByRole("button", { name: "Uložiť meno" })).toHaveCount(0);
+    await ann.ctx.close(); await ben.ctx.close();
+  });
+
+  test("Moje údaje for the team: the two e-mail sections say what they control, the daily summary names its time zone", async ({ page }) => {
+    const b = await ownerBoard(page);
+    await page.goto(`/${b.slug}/me`);
+    await expect(page.getByRole("heading", { name: "Všetky e-maily" })).toBeVisible();
+    await expect(page.getByText(/Hlavný vypínač/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tímové upozornenia" })).toBeVisible();
+    await expect(page.getByText("Jeden e-mail o 8:00 (stredoeurópsky čas) so všetkým od včerajšieho súhrnu.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Uložiť upozornenia" })).toBeVisible();
   });
 
   // The text says what eraseIn (lib/privacy.ts) does: every idea of the person stays on the board, without the author.

@@ -126,7 +126,10 @@ function CsvImport({ slug }: { slug: string }) {
         </fieldset>
       )}
 
-      {p && <PreviewView state={state} pending={pending} />}
+      {p && (
+        <PreviewView state={state} pending={pending}
+          where={`${state.mapping?.kind ? t("preview.whereByColumn", { column: state.mapping.kind, kind }) : t("preview.whereAll", { kind })} ${t("preview.whereStatus")}`} />
+      )}
 
       {p && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
@@ -140,7 +143,11 @@ function CsvImport({ slug }: { slug: string }) {
   );
 }
 
-function PreviewView({ state, pending, count }: { state: CsvPreviewState; pending: boolean; count?: string }) {
+function PreviewView({ state, pending, count, where }: {
+  state: CsvPreviewState; pending: boolean; count?: string;
+  /** One line on where the rows go (ideas or bugs, unknown statuses), so a row landing in ideas is never a surprise. */
+  where?: string;
+}) {
   const t = useTranslations("import");
   const tr = useTranslations("route");
   const locale = useLocale();
@@ -173,6 +180,7 @@ function PreviewView({ state, pending, count }: { state: CsvPreviewState; pendin
           </div>
         ))}
       </dl>
+      {where && <p className={hint}>{where}</p>}
       {p.numbers && p.numbers.changed > 0 && (
         <p className="flex gap-2.5 rounded-lg border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-[13.5px]">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" />{t("preview.renumbered", { kept: p.numbers.kept, changed: p.numbers.changed })}
@@ -193,7 +201,7 @@ function PreviewView({ state, pending, count }: { state: CsvPreviewState; pendin
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-medium">{s.title}</p>
                   <p className="truncate text-[12.5px] text-muted-foreground">
-                    {[s.kind === "bug" ? t("preview.bug") : t("preview.idea"), routeText(tr, "label", s.status) + (s.subStatus ? ` (${s.subStatus})` : ""), s.author,
+                    {[s.kind === "bug" ? t("preview.bug") : t("preview.idea"), s.subStatus ? t("preview.statusFrom", { stage: routeText(tr, "label", s.status), raw: s.subStatus }) : routeText(tr, "label", s.status), s.author,
                       s.createdAt ? new Date(s.createdAt).toLocaleDateString(locale) : null, s.tags.length ? s.tags.join(", ") : null].filter(Boolean).join(" · ")}
                   </p>
                 </div>
@@ -348,6 +356,7 @@ function FiderImport({ slug }: { slug: string }) {
 
   const p = state.preview;
   const sum = state.summary;
+  const bugTag = sum?.tags.find((g) => g.slug === state.options?.bugTag);
   return (
     <div className="grid gap-5 rounded-xl border bg-surface p-5 sm:p-6">
       <p className="text-[14px]">{t("fider.text")}</p>
@@ -442,7 +451,8 @@ function FiderImport({ slug }: { slug: string }) {
               </div>
             )}
           </div>
-          <PreviewView state={{ preview: p }} pending={loading} count={t("fider.posts", { n: sum.posts })} />
+          <PreviewView state={{ preview: p }} pending={loading} count={t("fider.posts", { n: sum.posts })}
+            where={bugTag ? t("preview.whereFiderTag", { tag: bugTag.name }) : t("preview.whereFiderNone")} />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
             <p className={hint}>{t("csv.safe")}</p>
             <Button type="button" onClick={run} disabled={pending || loading || p.items.create === 0} aria-busy={pending || undefined}>

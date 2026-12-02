@@ -14,7 +14,8 @@ type Pace = (typeof PACES)[number];
 type Prefs = Partial<Record<(typeof KEYS)[number], boolean>> & { pace?: Pace };
 
 /** Team e-mails a team member wants; a missing key is on (lib/email/notify.ts teamIds). */
-export function TeamMailForm({ action, prefs, off }: { action: (form: FormData) => Promise<void>; prefs: Prefs; off: boolean }) {
+/** `dailyAt`: when the daily summary goes out, with its time zone (lib/email/pace.ts dailySummaryAt). */
+export function TeamMailForm({ action, prefs, off, dailyAt }: { action: (form: FormData) => Promise<void>; prefs: Prefs; off: boolean; dailyAt: { time: string; zone: string } }) {
   const t = useTranslations("board.me");
   const [on, setOn] = useState<Record<string, boolean>>(Object.fromEntries(KEYS.map((k) => [k, prefs[k] !== false])));
   const [pace, setPace] = useState<Pace>(prefs.pace ?? "instant");
@@ -48,13 +49,14 @@ export function TeamMailForm({ action, prefs, off }: { action: (form: FormData) 
               <RadioGroupItem id={`pace-${p}`} value={p} className="mt-1" />
               <span className="grid gap-0.5">
                 <span>{t(`teamMailPaces.${p}.title`)}</span>
-                <span className="text-[13px] text-muted-foreground">{t(`teamMailPaces.${p}.text`)}</span>
+                <span className="text-[13px] text-muted-foreground">{t(`teamMailPaces.${p}.text`, dailyAt)}</span>
               </span>
             </label>
           ))}
         </RadioGroup>
       </div>
-      <div><Button type="button" variant="outline" onClick={save} disabled={pending} aria-busy={pending || undefined}>{t("teamMailSave")}</Button></div>
+      {/* The section's one save action: a primary button (the e-mail switch above is a toggle, not a save). */}
+      <div><Button type="button" onClick={save} disabled={pending} aria-busy={pending || undefined}>{pending ? t("teamMailSaving") : t("teamMailSave")}</Button></div>
     </Panel>
   );
 }

@@ -26,7 +26,9 @@ export default async function NewProject({ searchParams }: { searchParams: Promi
       ? [[x.id, { text: s("planLimit", { plan: c(`planName.${plan}`), projects: c("plan.fProjects", { count: limit }) }), href: `/app/w/${x.id}/plan`, label: s("toPlan") }]]
       : [];
   }));
-  const swatches = Object.entries(presets).map(([id, p]) => ({ id, name: p.name, accent: p.colors.accent, canvas: p.colors.canvas, ink: p.colors.ink }));
+  // Preset names are words (Grafit = graphite, Les = forest), so they are translated like the theme editor does.
+  const pn = await getTranslations("admin.theme");
+  const swatches = Object.entries(presets).map(([id, p]) => ({ id, name: pn.has(`presetNames.${id}`) ? pn(`presetNames.${id}` as never) : p.name, accent: p.colors.accent, canvas: p.colors.canvas, ink: p.colors.ink }));
   return (
     <Page measure="max-w-[760px]">
       <PageHead
@@ -38,7 +40,7 @@ export default async function NewProject({ searchParams }: { searchParams: Promi
       {(left || noAccess) && (
         <p role="status" className="mb-6 rounded-xl border bg-surface px-5 py-3 text-[14px] font-medium">{(await getTranslations("console.settings"))(left ? "left" : "noAccess")}</p>
       )}
-      <NewProjectForm full={newWorkspace ? {} : full} plan={wantedPlan(plan)} initial={w} newWorkspace={newWorkspace} workspaces={workspaces.map((w) => ({ id: w.id, name: w.name }))} swatches={swatches} base={(process.env.PUBLIC_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "")} />
+      <NewProjectForm full={newWorkspace ? {} : full} plan={wantedPlan(plan)} initial={w} newWorkspace={newWorkspace} workspaces={workspaces.map((w) => ({ id: w.id, name: w.name, projects: w.projects.map((p) => ({ name: p.name, slug: p.slug })) }))} swatches={swatches} base={(process.env.PUBLIC_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "")} />
     </Page>
   );
 }

@@ -23,7 +23,7 @@ import { getTranslations } from "next-intl/server";
 import { Gate, signInText } from "../_gate";
 import { hasTag, listTags } from "@/lib/tags";
 import { tagFromParam } from "@/lib/tag-rules";
-import { decorateRows } from "@/lib/row-extras";
+import { addMrrLabels, decorateRows } from "@/lib/row-extras";
 import { listTranslationView } from "@/lib/translate-view";
 import { TitlesBar, TranslationScope } from "@/components/ozvi/Translate";
 import { boardTitle } from "@/lib/board-meta";
@@ -50,7 +50,7 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
 
   if (!user) {
     return <Gate project={project} locale={locale} returnTo={`/${slug}/bugs`} title={t("gateTitle")}
-      text={await signInText(project, locale, t("gateText"))} />;
+      text={await signInText(project, locale, t("gateText"), (app) => t("gateViaApp", { app }))} />;
   }
 
   // An exact status (team's select) overrides the stage segments.
@@ -72,6 +72,8 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
     const page_ = takePage(await listItems(tx, [eq(items.kind, "bug"), inArray(items.status, st ? [st] : [...STAGES[stage!].statuses]), ...mine, ...search], sort, isTeam,
       { limit: fetchLimit(page), team: isTeam }), page);
     await decorateRows(tx, project, locale, page_.rows, isTeam);
+    // Team: the customers' MRR behind each report (reporter + merged reporters), as on ideas.
+    if (isTeam) await addMrrLabels(tx, locale, page_.rows);
     // Automatic translation: titles of reports in another language (only rows this viewer may read).
     const translation = await listTranslationView(tx, { project, plan, locale }, page_.rows);
     return { ...page_, allTags, tag, members, who, translation, known: await listKnown(tx),
@@ -160,7 +162,7 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
                 tagHref={(x) => `?${new URLSearchParams({ ...keep, tag: x.name })}`} tagging={isTeam ? { all: allTags, admin: user.role === "admin" } : undefined} selectable={isTeam} />)}</Panel>
             </TranslationScope>
           )}
-          {isTeam && rows.length > 0 && <BulkBar slug={slug} kind="bug" team={members} me={user?.id} />}
+          {isTeam && rows.length > 0 && <BulkBar slug={slug} kind="bug" team={members} me={user?.id} tags={allTags} />}
           <LoadMore href={hasMore ? nextPageHref(keep, page) : null} shown={rows.length} total={shownTotal} />
         </div>
         <aside className="grid content-start gap-8 max-lg:hidden">

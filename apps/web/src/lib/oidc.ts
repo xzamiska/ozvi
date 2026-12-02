@@ -2,13 +2,15 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { decryptSecret, schema, withProject } from "@ozvi/db";
 import { createLocalJWKSet, jwtVerify, type JSONWebKeySet, type JWTPayload } from "jose";
 import { db } from "./db";
+import { appName } from "./display-name";
+import { nameFromAppSet } from "./board-names";
 import { safeFetch } from "./net";
 import type { Project } from "./project";
 
 /**
  * OpenID Connect login (authorization code + PKCE), an alternative to host-app SSO tokens for
  * apps that already run an identity provider (Keycloak, Authentik, Zitadel, Auth0, Google
- * Workspace, Billiwo's own provider that Fider used). The user's `sub` becomes externalId, so
+ * Workspace, a host app's own provider that Fider used). The user's `sub` becomes externalId, so
  * people imported from Fider with the same provider keep their history (and SSO tokens must use
  * the same ids). Roles are never taken from the provider: users can edit their own claims at some
  * providers. They are managed in Ozvi (admin → Ľudia). Every URL goes through safeFetch (no
@@ -123,12 +125,13 @@ export async function completeLogin(project: Project, origin: string, code: stri
   const s = (k: string) => (typeof claims[k] === "string" ? (claims[k] as string).slice(0, 300) : null);
   const values = {
     projectId: project.id, externalId: payload.sub, email: s("email"),
-    name: s("name") ?? s("preferred_username"), avatarUrl: s("picture"), lastSeenAt: new Date(),
+    // The provider's name wins while it sends one (lib/display-name.ts).
+    name: appName(s("name")) ?? appName(s("preferred_username")), avatarUrl: s("picture"), lastSeenAt: new Date(),
   };
-  const [user] = await withProject(db, project.id, (tx) => tx.insert(schema.users).values(values)
+  const [user] = await withProject(db, project.id, (tx) => tx.insert(schema.users).values({ ...values, nameFromApp: !!values.name })
     .onConflictDoUpdate({
       target: [schema.users.projectId, schema.users.externalId],
-      set: { email: values.email, name: values.name, avatarUrl: values.avatarUrl, lastSeenAt: values.lastSeenAt },
+      set: { email: values.email, ...nameFromAppSet(values.name), avatarUrl: values.avatarUrl, lastSeenAt: values.lastSeenAt },
     }).returning());
   return user!;
 }

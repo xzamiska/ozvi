@@ -1,7 +1,7 @@
 import { PRICES } from "@ozvi/db";
-import { withLang } from "@/i18n/locale-route";
+import { legalHref, withLang } from "@/i18n/locale-route";
 import { parseTheme, presets, toCss } from "@ozvi/theme";
-import { ArrowRight, CalendarDays, Check, Minus, X } from "lucide-react";
+import { ArrowRight, Check, Minus, MoveHorizontal, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,6 +30,20 @@ const lede = "text-[16.5px] leading-relaxed text-muted-foreground";
 const primary = "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-foreground px-5 text-[14.5px] font-semibold text-background transition-opacity hover:opacity-85";
 const ghost = "inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-5 text-[14.5px] font-medium text-foreground transition-colors hover:border-foreground/40";
 const soonLabel = "inline-flex h-11 items-center justify-center rounded-lg border border-dashed border-line-strong px-5 text-[14.5px] font-medium text-muted-foreground";
+/** The comparison table's feature column stays put while the table scrolls sideways (a hairline marks its edge). */
+const sticky = "sticky left-0 z-10 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line";
+/**
+ * Scroll cue without script: a shade on the right edge (attached to the box) that a surface-coloured strip at the
+ * end of the content (attached to the content) covers once you have scrolled all the way.
+ */
+const SCROLL_SHADE: React.CSSProperties = {
+  backgroundColor: "var(--color-surface)",
+  backgroundImage: "linear-gradient(var(--color-surface), var(--color-surface)), linear-gradient(to left, color-mix(in oklab, var(--color-foreground) 16%, transparent), transparent)",
+  backgroundPosition: "right center, right center",
+  backgroundSize: "28px 100%, 28px 100%",
+  backgroundRepeat: "no-repeat",
+  backgroundAttachment: "local, scroll",
+};
 
 function facts(locale: CompareLocale): Facts {
   const eur = (c: number) => new Intl.NumberFormat(LOCALE_TAG[locale], { style: "currency", currency: "EUR", maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
@@ -109,9 +123,6 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
             <div className="mt-6 grid max-w-[68ch] gap-4">
               {c.answer.map((p) => <p key={p.slice(0, 32)} className={cn(lede, "text-[17.5px] text-foreground/85")}>{p}</p>)}
             </div>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full border bg-surface px-3 py-1 text-[13px] text-muted-foreground">
-              <CalendarDays className="size-3.5" aria-hidden />{ui.asOf}
-            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {go(primary)}
               <Link href={DEMO_PATH[locale]} className={ghost}>{ui.demo}</Link>
@@ -120,13 +131,18 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
 
           <section aria-labelledby="table" className="oz-frame pb-16">
             <h2 id="table" className={h2}>{c.table.caption}</h2>
+            {/* Narrow screens: the table scrolls sideways and the competitor's column starts off-screen. Say so in words,
+                keep the feature names in place (sticky column) and shade the right edge while there is more to see. */}
+            <p className="mt-4 flex items-center gap-1.5 text-[13.5px] text-muted-foreground sm:hidden">
+              <MoveHorizontal className="size-4 shrink-0" aria-hidden />{ui.scrollHint.replace("{them}", c.them)}
+            </p>
             {/* Sideways scroll only inside the table on narrow screens; reachable by keyboard. */}
-            <div tabIndex={0} role="region" aria-labelledby="table" className="mt-6 overflow-x-auto rounded-xl border bg-surface">
-              <table className="w-full min-w-[680px] border-collapse text-[14.5px] leading-snug">
-                <caption className="sr-only">{c.table.caption}. {ui.asOf}.</caption>
+            <div tabIndex={0} role="region" aria-labelledby="table" data-compare-scroll className="mt-3 overflow-x-auto rounded-xl border sm:mt-6" style={SCROLL_SHADE}>
+              <table className="w-full min-w-[600px] border-collapse text-[14.5px] leading-snug sm:min-w-[680px]">
+                <caption className="sr-only">{c.table.caption}</caption>
                 <thead>
-                  <tr className="border-b bg-wash/60 text-left">
-                    <th scope="col" className="w-[28%] px-5 py-3.5 text-[13px] font-semibold text-muted-foreground">{ui.feature}</th>
+                  <tr className="border-b bg-wash text-left">
+                    <th scope="col" className={cn(sticky, "w-[140px] bg-wash px-4 py-3.5 text-[13px] font-semibold text-muted-foreground sm:w-[28%] sm:px-5")}>{ui.feature}</th>
                     <th scope="col" className="w-[36%] px-5 py-3.5 text-[15px] font-semibold">Ozvi</th>
                     <th scope="col" className="w-[36%] px-5 py-3.5 text-[15px] font-semibold">{c.them}</th>
                   </tr>
@@ -134,7 +150,7 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
                 <tbody className="divide-y">
                   {c.table.rows.map((r) => (
                     <tr key={r.label} className="align-top">
-                      <th scope="row" className="px-5 py-4 text-left font-medium">{r.label}</th>
+                      <th scope="row" className={cn(sticky, "bg-surface px-4 py-4 text-left font-medium sm:px-5")}>{r.label}</th>
                       <td className="px-5 py-4"><CellView cell={r.ozvi} marks={ui.marks} /></td>
                       <td className="px-5 py-4"><CellView cell={r.them} marks={ui.marks} /></td>
                     </tr>
@@ -142,6 +158,7 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
                 </tbody>
               </table>
             </div>
+            {/* The date the competitor details were checked: once per page, under the table they are about. */}
             <p className="mt-3 text-[13px] text-muted-foreground">{ui.asOf}.{c.table.note && ` ${c.table.note}`}</p>
           </section>
 
@@ -197,7 +214,6 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
           <section className="oz-frame grid gap-10 border-t py-12 md:grid-cols-2">
             <div>
               <h2 className="text-[15px] font-semibold">{ui.sources}</h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">{ui.asOf}</p>
               <ul className="mt-3 grid gap-1.5 text-[14px]">
                 {c.sources.map((s) => <li key={s.href}><a href={s.href} rel="noopener nofollow" className="text-muted-foreground underline decoration-line-strong underline-offset-[0.2em] hover:text-foreground">{s.label}</a></li>)}
               </ul>
@@ -216,8 +232,8 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
             <Link href={home} aria-label={ui.home}><OzviLogo markClassName="size-6" /></Link>
             <span>© {new Date().getFullYear()} Ozvi · {ui.footerNote}</span>
             <span className="flex flex-wrap gap-x-4 gap-y-1">
-              <Link href="/terms" className="hover:text-foreground">{locale === "sk" ? "Obchodné podmienky" : "Terms"}</Link>
-              <Link href="/privacy" className="hover:text-foreground">{locale === "sk" ? "Ochrana súkromia" : "Privacy"}</Link>
+              <Link href={legalHref("/terms", locale)} className="hover:text-foreground">{locale === "sk" ? "Obchodné podmienky" : "Terms"}</Link>
+              <Link href={legalHref("/privacy", locale)} className="hover:text-foreground">{locale === "sk" ? "Ochrana súkromia" : "Privacy"}</Link>
               <Link href="/docs/api" className="hover:text-foreground">{ui.docs}</Link>
             </span>
           </div>

@@ -12,7 +12,7 @@
       "terms": "Obchodné podmienky",
       "privacy": "Ochrana súkromia"
     },
-    "legalNote": "Záväzná je slovenská verzia tohto dokumentu.",
+    "legalNote": "Tento dokument je k dispozícii len v slovenčine; záväzné je slovenské znenie.",
     "account": {
       "title": "Môj účet",
       "lede": "Účet slúži na správu projektov v Ozvi. Používatelia na boardoch sa prihlasujú cez vašu aplikáciu a tento účet nepotrebujú.",
@@ -88,6 +88,7 @@
       "appPlaceholder": "Napr. Rezervačka",
       "address": "Adresa boardu",
       "slugHint": "Malé písmená, číslice a pomlčky.",
+      "sameName": "V tomto priestore už je projekt „{name}“ ({address}). Môžete pokračovať, oba budete rozlišovať podľa adresy.",
       "boardAt": "Board bude na adrese ",
       "workspace": "Priestor",
       "look": "Vzhľad",
@@ -239,6 +240,25 @@
       "translationsWhat": "Preklady, ktoré už vznikli, sa zobrazujú ďalej. Nové príspevky sa po vyčerpaní ukážu v origináli, kým sa počet 1. dňa v mesiaci neobnoví.",
       "upgrade": "Ak to tak bude pravidelne, vyšší plán má viac. Zmena plánu sa prejaví hneď.",
       "cta": "Pozrieť plán a využitie"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: platba za plán {plan} neprešla",
+      "failedHeading": "Platba za plán {plan} neprešla",
+      "failedBody": "Platobná brána nedokázala strhnúť platbu za plán {plan} v priestore {ws}. Plán zatiaľ beží ďalej a brána platbu skúsi znova.",
+      "failedWhat": "Skontrolujte alebo vymeňte kartu v Pláne a využití cez tlačidlo Faktúry a karta. Ak sa platbu nepodarí strhnúť, priestor prejde na plán Free.",
+      "failedCta": "Aktualizovať kartu",
+      "cancelledSubject": "{ws}: predplatné plánu {plan} je zrušené",
+      "cancelledHeading": "Predplatné je zrušené",
+      "cancelledBody": "Predplatné plánu {plan} v priestore {ws} je zrušené. Plán platí do {date}, potom priestor prejde na Free a ďalšia platba sa už nestrhne.",
+      "cancelledBodyNoDate": "Predplatné plánu {plan} v priestore {ws} je zrušené. Plán platí do konca zaplateného obdobia, potom priestor prejde na Free a ďalšia platba sa už nestrhne.",
+      "cancelledWhat": "Rozmysleli ste si to? Kým obdobie neskončí, predplatné obnovíte v Pláne a využití a nič sa nezmení.",
+      "cancelledCta": "Pozrieť plán",
+      "endedSubject": "{ws}: priestor prešiel na plán Free",
+      "endedHeading": "Priestor je na pláne Free",
+      "endedBody": "Predplatné plánu {plan} v priestore {ws} skončilo a priestor odteraz beží na pláne Free. Projekty, nápady, hlásenia ani ľudia sa nemažú.",
+      "endedWhat": "Platia limity plánu Free: menej e-mailov a miesta na prílohy a adresa na Ozvi namiesto vlastnej domény. Plán {plan} si môžete kedykoľvek znova zaplatiť v Pláne a využití.",
+      "endedCta": "Vybrať plán",
+      "owners": "Tento e-mail dostávajú všetci vlastníci priestoru {ws}."
     }
   },
   "admin": {
@@ -319,6 +339,7 @@
       "ssoTitle": "Prihlásenie z aplikácie (SSO)",
       "step1": "1. V backende aplikácie podpíšte používateľa",
       "step1Pkg": "cez @ozvi/sdk (MIT); Python, PHP a ďalšie jazyky bez knižnice sú v dokumentácii:",
+      "traits": "Do traits pošlite aj company, plan a mrr (v centoch). Tím potom pri každom nápade a hlásení uvidí, ktorí zákazníci to chcú a koľko platia.",
       "step2": "2. Do aplikácie vložte widget",
       "maskA": "Formuláre, e-maily, telefóny, čísla kariet a tokeny zakryjeme na screenshote sami. Ďalšie citlivé prvky, napríklad mená alebo poznámky, označte",
       "maskB": " a budú zakryté celé. Vlastné tlačidlo:",
@@ -343,7 +364,7 @@
       "hide": "skryť",
       "since": "od {when}",
       "note": "„Odhlásiť všade“ okamžite zruší prihlásenia aj API tokeny. Keď sa človek znova prihlási cez aplikáciu, prístup sa vráti; natrvalo ho odoberiete v aplikácii.",
-      "mail": "Každý z tímu dostáva e-mail o novom hlásení, nápade a komentári a pondelňajší súhrn. Čo mu chodí, si nastaví sám v <link>Moje údaje → E-maily pre tím</link>."
+      "mail": "Každý z tímu dostáva e-mail o novom hlásení, nápade a komentári a pondelňajší súhrn. Čo mu chodí, si nastaví sám v <link>Moje údaje → Tímové upozornenia</link>."
     },
     "integrations": {
       "text": "Prepojenie s GitHubom, upozornenia do chatu alebo vlastného backendu a prístup pre AI asistentov.",
@@ -456,7 +477,7 @@
         "loginUrl": "Kam poslať ľudí na prihlásenie",
         "loginUrlHint": "Stránka vašej aplikácie, kam pošleme človeka, ktorý na boarde klikne na „Prihlásiť sa“. Pripojíme parameter ozvi_return s adresou, na ktorú ho po prihlásení vráťte. Prázdne: použije sa prihlásenie e-mailom, ak je zapnuté.",
         "origins": "Adresy vašej aplikácie",
-        "originsHint": "Kde beží aplikácia, do ktorej vkladáte widget alebo roadmapu, napríklad https://app.billiwo.com. Jedna adresa na riadok, bez cesty. Na iných stránkach widget nebude fungovať.",
+        "originsHint": "Kde beží aplikácia, do ktorej vkladáte widget alebo roadmapu, napríklad https://app.example.com. Jedna adresa na riadok, bez cesty. Na iných stránkach widget nebude fungovať.",
         "save": "Uložiť nastavenia"
       },
       "saving": "Ukladám…",
@@ -467,7 +488,6 @@
         "newActive": "Nový secret je aktívny.",
         "setA": "Nastavte ho v aplikácii ako",
         "oldGone": " Starý secret prestal platiť.",
-        "onlyNow": " Ukážeme ho len teraz, uložte si ho.",
         "rotate": "Vygenerovať nový secret…",
         "rotateTitle": "Vygenerovať nový SSO secret?",
         "rotateText": "Starý secret prestane platiť hneď. Kým nový nenastavíte v aplikácii ako OZVI_SSO_SECRET, prihlásenie z aplikácie nebude fungovať.",
@@ -659,7 +679,7 @@
       "text": "Prineste si nápady, chyby, hlasy a komentáre z Fideru, Canny alebo z ľubovoľnej tabuľky. Najprv uvidíte náhľad, potom import beží na pozadí."
     },
     "tags": {
-      "text": "Štítky triedia nápady a chyby. Verejné vidí a filtruje každý, štítky len pre tím vidí iba tím. Priraďuje ich tím v detaile alebo priamo v zozname.",
+      "text": "Štítky triedia nápady a chyby. Verejné vidí a filtruje každý, štítky len pre tím vidí iba tím. Tím ich priraďuje a nové zakladá v detaile alebo priamo v zozname; takto založené sú len pre tím, kým ich tu nespravíte verejnými.",
       "empty": "Zatiaľ žiadne štítky. Začnite tými, podľa ktorých triedite najčastejšie (napríklad Mobil, Export, Prihlásenie).",
       "public": "Verejný",
       "teamOnly": "Len pre tím",
@@ -712,7 +732,7 @@
       "sharedHint": "Názov zastávky Rozpracované platí pre nápady aj chyby.",
       "rename": "Vlastný názov",
       "subName": "Názov podstavu",
-      "subPlaceholder": "napríklad V testovaní",
+      "subPlaceholder": "{stage, select, open {napríklad Zbierame hlasy} planned {napríklad Na budúci štvrťrok} in_progress {napríklad V testovaní} shipped {napríklad V beta verzii} declined {napríklad Mimo zámeru produktu} new {napríklad Čaká na podrobnosti} confirmed {napríklad Čaká na vývojára} fixed {napríklad Na testovacom serveri} verified {napríklad Overené zákazníkom} wont_fix {napríklad Správa sa podľa návrhu} other {napríklad V testovaní}}",
       "addSub": "Pridať podstav",
       "removeSub": "Odstrániť podstav",
       "note": "Prázdne pole = pôvodný názov. Chýbajúci jazyk preberie názov v predvolenom jazyku boardu. Hlásenia na odstránenom podstave zostanú na svojej zastávke.",
@@ -830,6 +850,8 @@
       "unansweredCount": "{n, plural, one {# hlásenie čaká} few {# hlásenia čakajú} other {# hlásení čaká}}",
       "inbox": "Nové",
       "inboxHint": "Čo sa stalo od vašej poslednej návštevy",
+      "more": "Ďalšie sekcie",
+      "moreNew": "Ďalšie sekcie, niečo nové čaká",
       "inboxCount": "{n, plural, one {# záznam s novinkami} few {# záznamy s novinkami} other {# záznamov s novinkami}}"
     },
     "account": {
@@ -878,6 +900,7 @@
       "gateText": "Prihláste sa a uvidíte nápady ostatných aj to, kam sa posunuli.",
       "title": "Nápady",
       "lede": "Navrhnite, čo by vám pomohlo, alebo zahlasujte za nápady iných. Najžiadanejšie idú do roadmapy.",
+      "ledeTeam": "Nápady od používateľov a hlasy za ne. Zmenou stavu ich posuniete do roadmapy, podobné zlúčite do jedného.",
       "suggest": "Navrhnúť nápad",
       "signInToSuggest": "Prihlásiť sa a navrhnúť",
       "search": "Hľadať v nápadoch",
@@ -920,7 +943,7 @@
     },
     "bugs": {
       "gateTitle": "Hlásenia chýb vidí len autor a tím",
-      "gateText": "Prihláste sa a uvidíte svoje hlásenia aj odpovede tímu.",
+      "gateText": "Prihláste sa a nahláste chybu. Uvidíte tu aj svoje hlásenia a odpovede tímu.",
       "stages": {
         "open": "Otvorené",
         "fixed": "Opravené",
@@ -966,7 +989,8 @@
       "knownLede": "Ak máte niektorú z nich, pripojte sa. Dozviete sa, keď bude opravená.",
       "knownSame": "Mám ten istý problém",
       "knownAffected": "{n, plural, one {Hlásil # človek} few {Hlásili # ľudia} other {Hlásilo # ľudí}}",
-      "knownTeam": "Známe chyby ({n})"
+      "knownTeam": "Známe chyby ({n})",
+      "gateViaApp": "Chybu nahlásite v aplikácii {app}: otvorte v nej spätnú väzbu, prihlási vás automaticky. Potom tu uvidíte svoje hlásenia aj odpovede tímu."
     },
     "roadmap": {
       "gateTitle": "Roadmapu vidia len prihlásení",
@@ -1130,7 +1154,8 @@
       "seenStrong": "Autor videl #{n} a označil to za iné",
       "seenShown": "Pri písaní autor videl:",
       "knownIssue": "Známa chyba",
-      "mergedKnown": "Patrí k známej chybe „{title}“. Keď ju opravíme, dáme vedieť."
+      "mergedKnown": "Patrí k známej chybe „{title}“. Keď ju opravíme, dáme vedieť.",
+      "noMoreSimilar": "Ďalšie podobné sme nenašli."
     },
     "me": {
       "title": "Moje údaje",
@@ -1139,8 +1164,26 @@
       "accountNamed": "Toto meno vidia ostatní pri vašich nápadoch a komentároch.",
       "accountUnnamed": "Meno nemáme, pri vašich príspevkoch sa preto ukazuje „{shown}“.",
       "noName": "Bez mena",
+      "nameLabel": "Meno",
+      "namePlaceholder": "Napr. Jana Nováková",
+      "nameHint": "Ukazuje sa pri vašich nápadoch a komentároch. Najviac {max} znakov, bez e-mailovej adresy. Prázdne pole meno odstráni.",
+      "nameSave": "Uložiť meno",
+      "nameSaving": "Ukladám…",
+      "nameSaved": "Meno je uložené. Odteraz ho ostatní vidia pri vašich príspevkoch.",
+      "nameCleared": "Meno sme odstránili. Pri vašich príspevkoch sa znova ukazuje všeobecné označenie.",
+      "nameFromApp": "Meno sem posiela aplikácia {app} pri každom prihlásení, preto ho tu zmeniť nemôžete. Upravte ho v nastaveniach aplikácie {app}.",
+      "nameFromConsole": "Meno berieme z vášho účtu Ozvi. Zmeníte ho v nastaveniach účtu v administrácii.",
+      "nameError": {
+        "chars": "Meno nemôže obsahovať znaky < a >. Odstráňte ich a uložte znova.",
+        "long": "Meno je dlhšie ako {max} znakov. Skráťte ho a uložte znova.",
+        "email": "Meno vidia všetci, preto v ňom nemôže byť e-mailová adresa. Napíšte meno alebo prezývku.",
+        "fromApp": "Meno posiela aplikácia {app}, tu sa zmeniť nedá. Upravte ho v nastaveniach aplikácie {app}.",
+        "blocked": "Tím vám zablokoval príspevky na tejto nástenke, preto meno teraz zmeniť nemôžete."
+      },
       "emails": "E-maily",
       "emailsText": "Píšeme vám, keď niekto odpovie pri vašom nápade alebo hlásení, keď sa zmení jeho stav a keď vyjde nápad, za ktorý ste hlasovali.",
+      "emailsTeam": "Všetky e-maily",
+      "emailsTeamText": "Hlavný vypínač pre e-maily z tejto spätnej väzby. Keď ich vypnete, nepríde vám nič: ani odpovede k vašim príspevkom, ani tímové upozornenia nižšie.",
       "noEmail": "Aplikácia nám neposlala váš e-mail, preto vám nepíšeme.",
       "emailsOff": "E-maily sú <b>vypnuté</b>. Na <addr>{email}</addr> nič neposielame.",
       "emailsOn": "E-maily chodia na <addr>{email}</addr>.",
@@ -1161,11 +1204,12 @@
       ],
       "exportFile": "moje-udaje",
       "erased": "Vaše údaje sú zmazané a ste odhlásení. Vaše nápady zostali na boarde bez vášho mena.",
-      "teamMail": "E-maily pre tím",
-      "teamMailText": "Čo vám chodí ako členovi tímu. O hláseniach a diskusiách, v ktorých ste sa ozvali, vám napíšeme vždy.",
+      "teamMail": "Tímové upozornenia",
+      "teamMailText": "O čom vám píšeme navyše ako členovi tímu a ako často. O hláseniach a diskusiách, v ktorých ste sa ozvali, vám napíšeme vždy.",
       "teamMailAllOff": "E-maily máte vyššie vypnuté. Kým ich nezapnete, nepríde vám nič, ani tieto.",
-      "teamMailSave": "Uložiť",
-      "teamMailSaved": "Uložené",
+      "teamMailSave": "Uložiť upozornenia",
+      "teamMailSaving": "Ukladám…",
+      "teamMailSaved": "Tímové upozornenia sú uložené",
       "teamMailItems": {
         "newBug": {
           "title": "Nové hlásenie chyby",
@@ -1200,7 +1244,7 @@
         },
         "daily": {
           "title": "Súhrn raz denne ráno",
-          "text": "Jeden e-mail o 8:00 so všetkým od včerajšieho súhrnu."
+          "text": "Jeden e-mail o {time} ({zone}) so všetkým od včerajšieho súhrnu."
         }
       }
     },
@@ -1211,6 +1255,7 @@
     },
     "affected": "Týka sa {n, plural, one {# človeka} few {# ľudí} many {# človeka} other {# ľudí}}",
     "mrrHint": "MRR zákazníkov, ktorí to chcú (len pre tím)",
+    "mrrHintBug": "MRR zákazníkov, ktorých sa chyba týka (len pre tím)",
     "mrrShort": "{mrr} MRR",
     "customers": {
       "titleIdea": "Kto to chce",
@@ -1227,7 +1272,6 @@
       "plan": "plán {plan}",
       "author": "autor",
       "noTraits": "bez údajov o zákazníkovi",
-      "noTraitsHint": "Pošlite v SSO tokene vlastnosti company, plan a mrr (v centoch) a uvidíte tu, ktorí zákazníci to chcú a koľko platia.",
       "showAll": "Zobraziť všetkých ({n})",
       "more": "a ďalší ({n})"
     },
@@ -1259,7 +1303,8 @@
       "ledeWeek": "Čo sa stalo za posledných 7 dní. Vaše vlastné kroky sa nerátajú.",
       "markRead": "Označiť ako prečítané",
       "emptyTitle": "Nič nové",
-      "emptyText": "Od vašej poslednej návštevy sa nič nestalo.",
+      "emptyRead": "Všetko je prečítané. Keď niekto iný pridá hlásenie, nápad alebo komentár, alebo zmení stav, ukáže sa to tu.",
+      "emptyWeek": "Za posledných 7 dní nikto iný nič nepridal ani nezmenil.",
       "created": "Nové",
       "comments": "{n, plural, one {# komentár} few {# komentáre} other {# komentárov}}",
       "statuses": "{n, plural, one {zmena stavu} few {# zmeny stavu} other {# zmien stavu}}",
@@ -1273,13 +1318,22 @@
       "keep": "Bez zmeny",
       "nobody": "Nikto",
       "notify": "Poslať e-maily o zmene stavu",
+      "mailCount": "{n, plural, =0 {Zmena nepošle žiadny e-mail.} one {Odošle sa # e-mail.} few {Odošlú sa # e-maily.} other {Odošle sa # e-mailov.}}",
       "clear": "Zrušiť výber",
       "apply": "Zmeniť vybrané",
       "applying": "Ukladám…",
       "done": "{n, plural, one {Zmenený # záznam} few {Zmenené # záznamy} other {Zmenených # záznamov}}",
       "you": "{who} (vy)",
       "selectAll": "Vybrať všetky na stránke ({n})",
-      "dense": "Husté riadky"
+      "dense": "Husté riadky",
+      "tag": "Štítok",
+      "addTag": "Pridať „{name}“",
+      "removeTag": "Odobrať „{name}“",
+      "applyAdd": "Pridať štítok",
+      "applyRemove": "Odobrať štítok",
+      "tagAdded": "{n, plural, =0 {Štítok „{name}“ už mali všetky vybrané} one {Štítok „{name}“ pridaný k # záznamu} other {Štítok „{name}“ pridaný k # záznamom}}",
+      "tagRemoved": "{n, plural, =0 {Štítok „{name}“ nemal žiadny z vybraných} one {Štítok „{name}“ odobraný z # záznamu} other {Štítok „{name}“ odobraný z # záznamov}}",
+      "tagFull": "{n, plural, one {# záznam už má {max} štítkov, zostal bez zmeny. Najprv mu nejaký odoberte.} few {# záznamy už majú {max} štítkov, zostali bez zmeny. Najprv im nejaký odoberte.} other {# záznamov už má {max} štítkov, zostali bez zmeny. Najprv im nejaký odoberte.}}"
     },
     "select": "Vybrať #{n}",
     "keys": {
@@ -1397,6 +1451,7 @@
       "newProject": "Nový projekt",
       "created": "Projekt {name} je založený.",
       "createdNext": "Ďalší krok: v nastaveniach prepojte prihlásenie a widget vo vašej aplikácii. Z boardu sa sem vrátite cez „Moje projekty“ v hlavičke.",
+      "createdWorkspace": "Podľa neho sme pomenovali aj váš priestor „{ws}“. Ak chcete iný názov (napríklad meno firmy), zmeňte ho v <link>nastaveniach priestoru</link>.",
       "setUp": "Nastaviť projekt",
       "openBoard": "Otvoriť board",
       "addName": "Doplňte svoje meno. Tím a používatelia ho uvidia pri vašich odpovediach namiesto e-mailu.",
@@ -1554,7 +1609,7 @@
     },
     "delivery": {
       "title": "Doručovanie",
-      "lede": "Čo Ozvi poslalo za vaše projekty: e-maily používateľom a tímu a volania webhookov. Keď niekto tvrdí, že mu nič neprišlo, pozrite sem.",
+      "lede": "Čo Ozvi poslalo za vaše projekty a priestor: e-maily používateľom a tímu, pozvánky, prihlasovacie kódy, správy o platbách a volania webhookov. Keď niekto tvrdí, že mu nič neprišlo, pozrite sem.",
       "kind": "Druh",
       "emails": "E-maily",
       "webhooks": "Webhooky",
@@ -1590,8 +1645,15 @@
         "changelog": "Novinka",
         "team_digest": "Týždenný súhrn",
         "digest": "Súhrn",
-        "login": "Prihlásenie",
-        "invite": "Pozvánka"
+        "login": "Prihlasovací kód",
+        "invite": "Pozvánka",
+        "billing_payment_failed": "Neúspešná platba",
+        "billing_cancelled": "Zrušené predplatné",
+        "billing_ended": "Prechod na Free",
+        "usage_emails_80": "E-maily: 80 % limitu",
+        "usage_emails_100": "E-maily: limit minutý",
+        "usage_translations_80": "Preklady: 80 % limitu",
+        "usage_translations_100": "Preklady: limit minutý"
       },
       "mail": {
         "sent": "Odoslaný",
@@ -1610,7 +1672,9 @@
       "mailLede": "Presne to, čo dostal príjemca.",
       "error": "Chyba",
       "asHtml": "Ako e-mail",
-      "asText": "Textová verzia"
+      "asText": "Textová verzia",
+      "wholeWorkspace": "Priestor",
+      "noBody": "Obsah tohto e-mailu neukladáme, lebo obsahuje prihlasovací kód alebo odkaz. Vidíte len, komu a kedy odišiel."
     },
     "people": {
       "title": "Tím",
@@ -1671,8 +1735,8 @@
       "fStorage": "{size} na prílohy",
       "fDomain": "Vlastná doména",
       "fOzviAddress": "Adresa na ozvi.io",
-      "fBadge": "Odznak „Ozvi“ na boarde",
-      "fNoBadge": "Bez odznaku",
+      "fBadge": "Na boarde je odznak „Ozvi“",
+      "fNoBadge": "Board bez odznaku „Ozvi“",
       "fAi": "AI duplicity a súhrny",
       "everyPlan": "MCP, GitHub, webhooky a SSO sú vo všetkých plánoch.",
       "memberNote": "Plán a platby mení vlastník priestoru.",
@@ -1768,12 +1832,15 @@
       "deleteText": "Natrvalo zmaže priestor so všetkými projektmi: nápady, hlásenia chýb, komentáre, prílohy, ľudí a pozvánky. Členovia stratia prístup. Vrátiť sa to nedá.",
       "deleteBlocked": "Priestor má platené predplatné. Najprv ho zrušte v časti Plán a využitie; po skončení obdobia priestor zmažete.",
       "deleteConfirm": "Na potvrdenie napíšte názov priestoru:",
-      "deleteButton": "Zmazať priestor natrvalo",
+      "deleteButton": "Natrvalo zmazať priestor",
       "deleting": "Mažem…",
       "deleteTypeName": "Napíšte presný názov priestoru.",
       "deleted": "Priestor je zmazaný.",
       "left": "Z priestoru ste odišli. Jeho projekty v konzole už neuvidíte.",
-      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku."
+      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku.",
+      "deleteOpen": "Zmazať priestor…",
+      "deleteTitle": "Natrvalo zmazať priestor {name}?",
+      "deleteKeep": "Nechať tak"
     }
   },
   "release": {
@@ -2011,7 +2078,7 @@
     "eraseConfirm": "Potvrďte, že chcete údaje naozaj zmazať.",
     "eraseAdmin": "Admin projektu sa nemôže zmazať sám. Najprv odovzdajte rolu inému adminovi.",
     "deleteAdminOnly": "Projekt môže zmazať len admin.",
-    "deleteConfirm": "Na potvrdenie napíšte presne „{slug}“.",
+    "deleteConfirm": "Na potvrdenie napíšte presný názov projektu „{name}“.",
     "blocked": "Na tomto boarde teraz nemôžete pridávať príspevky ani hlasovať.",
     "voteBudget": "Na tento hlas vám nezostáva dosť hlasov (zostáva {n}). Odoberte hlas z iného nápadu alebo zvoľte nižšiu dôležitosť.",
     "adminOnly": "Toto môže urobiť len admin boardu.",
@@ -2123,7 +2190,7 @@
       "exhaustedHow": "Odoberte hlas z iného nápadu, alebo počkajte, kým niektorý vydáme — hlasy sa vám vrátia.",
       "budgetHint": "Každý má {budget, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasov}} na aktívne nápady. Po vydaní nápadu sa vám hlas vráti.",
       "budgetHintImportance": "Každý má {budget, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasov}}. Pekné mať stojí 1, Dôležité 2, Kritické 3; po vydaní sa vrátia.",
-      "signInShort": "Prihláste sa"
+      "signInShort": "Prihlásiť sa"
     },
     "confirmFix": {
       "label": "Overenie opravy",
@@ -2153,13 +2220,15 @@
       "notifyBug": "Autor hlásenia dostane e-mail.",
       "notifyIdea": "Autor a ľudia z diskusie dostanú e-mail. Hlasujúci sa to dozvedia zo zverejnenej novinky.",
       "status": "Stav",
-      "now": "teraz",
       "fixedIn": "Opravené vo verzii",
       "moveTo": "Posunúť na {s}",
       "unlink": "Odpojiť {ref}",
       "unlinked": "{ref} odpojené",
       "issueLabel": "Issue na GitHube",
       "issuePlaceholder": "#123 alebo odkaz na issue",
+      "issueOpen": "Issue je otvorené",
+      "issueDone": "Issue je zatvorené ako hotové",
+      "issueNotPlanned": "Issue je zatvorené bez riešenia",
       "link": "Prepojiť",
       "createIssue": "Vytvoriť issue",
       "mergeLabel": "Číslo pôvodného záznamu",
@@ -2176,11 +2245,16 @@
       "aiSummaryLabel": "Napísala AI · overte si to v diskusii",
       "sendMail": "Poslať e-mail",
       "note": "Správa k zmene",
-      "noteHint": "Nepovinné. Zobrazí sa pri hlásení ako komentár a pridáme ju do e-mailu.",
-      "noteNoMail": "Nepovinné. Zobrazí sa pri hlásení ako komentár.",
+      "noteHint": "Nepovinné. Zobrazí sa {kind, select, bug {pri hlásení} other {pri nápade}} ako komentár a pridáme ju do e-mailu.",
+      "noteNoMail": "Nepovinné. Zobrazí sa {kind, select, bug {pri hlásení} other {pri nápade}} ako komentár.",
       "versionPh": "napr. 2.15.1",
       "mailBug": "Dostane ho autor hlásenia.",
       "mailIdea": "Dostane ho autor a ľudia z diskusie. Hlasujúci sa to dozvedia zo zverejnenej novinky.",
+      "mailTo": "{n, plural, =0 {Nikto ho nedostane: nikto ďalší to nesleduje alebo má e-maily vypnuté.} one {Dostane ho {who}.} few {Dostanú ho # ľudia: {who}.} other {Dostane ho # ľudí: {who}.}}",
+      "whoAuthor": "autor",
+      "whoCommenters": "{n, plural, one {# komentujúci} few {# komentujúci} other {# komentujúcich}}",
+      "whoDuplicates": "{kind, select, bug {{n, plural, one {# autor zlúčeného hlásenia} few {# autori zlúčených hlásení} other {# autorov zlúčených hlásení}}} other {{n, plural, one {# autor zlúčeného nápadu} few {# autori zlúčených nápadov} other {# autorov zlúčených nápadov}}}}",
+      "mailVoters": "Hlasujúci sa to dozvedia zo zverejnenej novinky.",
       "mergeHere": "Zlúčiť #{n} sem",
       "mergeHereTitle": "Zlúčiť #{n} sem?",
       "mergeHereIdea": "Hlasy z #{n} sa presunú sem a #{n} sa zavrie ako duplicita tohto nápadu.",
@@ -2230,9 +2304,9 @@
       "deleting": "Mažem…",
       "erase": "Zmazať moje údaje",
       "deleteOpen": "Zmazať projekt…",
-      "deleteTitle": "Natrvalo zmazať projekt {slug}?",
+      "deleteTitle": "Natrvalo zmazať projekt {name}?",
       "deleteText": "Zmaže board, všetky nápady, hlásenia, komentáre, hlasy, prílohy a nastavenia. Widget v aplikácii prestane fungovať. Vrátiť sa to nedá, preto si najprv stiahnite export.",
-      "typeToConfirm": "Na potvrdenie napíšte",
+      "typeToConfirm": "Na potvrdenie napíšte názov projektu:",
       "delete": "Natrvalo zmazať projekt"
     },
     "update": {
@@ -3036,7 +3110,7 @@
       "feedback": "Navrhnite nápad na Ozvi",
       "contact": "Napíšte nám",
       "dpa": "Zmluva o spracúvaní (DPA)",
-      "blog": "Blog",
+      "blog": "Blog (v angličtine)",
       "operator": "Ozvi prevádzkuje {company}, IČO {id}, Bratislava."
     },
     "product": {
@@ -3545,7 +3619,7 @@
     "edit": "Upraviť",
     "delete": "Zmazať",
     "deleting": "Mažem…",
-    "keep": "Ponechať",
+    "keep": "Nechať tak",
     "cancel": "Zrušiť",
     "save": "Uložiť zmeny",
     "saving": "Ukladám…",
@@ -3655,6 +3729,8 @@
       "currency": "Mena",
       "companies": "Firmy, ktoré to chcú",
       "demandMrr": "MRR záujemcov",
+      "affectedCompanies": "Dotknuté firmy",
+      "affectedMrr": "MRR dotknutých",
       "pending": "Čaká na schválenie",
       "created": "Vytvorené (UTC)",
       "updated": "Zmenené (UTC)",
@@ -3728,8 +3804,14 @@
       "tags": "Nové štítky",
       "tagsExisting": "{n, plural, one {+ # existujúci} few {+ # existujúce} other {+ # existujúcich}}",
       "sample": "Prvé príspevky",
-      "idea": "Nápad",
-      "bug": "Chyba",
+      "idea": "Do nápadov",
+      "bug": "Do chýb",
+      "statusFrom": "{stage} (v súbore „{raw}“)",
+      "whereAll": "Všetky riadky pôjdu {kind, select, bug {do chýb} other {do nápadov}}, ako ste zvolili vyššie. Ak má súbor stĺpec s typom (nápad/chyba), priraďte ho a riadky sa rozdelia podľa neho.",
+      "whereByColumn": "Riadok pôjde do nápadov alebo chýb podľa stĺpca „{column}“. Ak je prázdny alebo mu nerozumieme, pôjde {kind, select, bug {do chýb} other {do nápadov}}.",
+      "whereStatus": "Stav, ktorý nepoznáme, dostane prvú zastávku a podstav s rovnakým názvom, ak ho máte.",
+      "whereFiderTag": "Príspevky so štítkom „{tag}“ pôjdu do chýb, ostatné do nápadov.",
+      "whereFiderNone": "Všetky príspevky pôjdu do nápadov. Ak niektoré označujú chyby štítkom, vyberte ho vyššie.",
       "errors": "{n, plural, one {# chyba} few {# chyby} other {# chýb}}",
       "warnings": "{n, plural, one {# upozornenie} few {# upozornenia} other {# upozornení}}",
       "row": "Riadok",
@@ -3817,7 +3899,7 @@
     "progress": {
       "queued": "Čaká na spustenie…",
       "fetch": "{n, plural, one {Sťahujem z Canny: # záznam} few {Sťahujem z Canny: # záznamy} other {Sťahujem z Canny: # záznamov}}",
-      "write": "Ukladám {done} z {total}",
+      "write": "Ukladám záznamy (ľudí, príspevky, komentáre, hlasy, prílohy): {done} z {total}",
       "fetchFider": "{n, plural, one {Sťahujem z Fideru: # záznam} few {Sťahujem z Fideru: # záznamy} other {Sťahujem z Fideru: # záznamov}}",
       "slow": "Čaká dlhšie než zvyčajne. Import môžete zrušiť a spustiť znova, nič sa nezdvojí."
     },
@@ -3907,16 +3989,19 @@
     "teamOnly": "len pre tím",
     "add": "Štítok",
     "edit": "Upraviť štítky",
-    "search": "Hľadať štítok",
-    "noneAdmin": "Zatiaľ žiadne štítky. Vytvorte ich v nastaveniach.",
-    "noneTeam": "Zatiaľ žiadne štítky. Vytvára ich admin boardu.",
+    "search": "Hľadať alebo vytvoriť štítok",
+    "noneAdmin": "Zatiaľ žiadne štítky. Napíšte názov a vytvorte prvý.",
+    "noneTeam": "Zatiaľ žiadne štítky. Napíšte názov a vytvorte prvý.",
     "noMatch": "Žiadny štítok s takým názvom.",
     "manage": "Spravovať štítky",
     "tooMany": "Hlásenie môže mať najviac {n} štítkov.",
     "filter": "Štítok",
     "all": "Všetky štítky",
     "noneForTag": "Nič so štítkom „{tag}“",
-    "noneForTagText": "Skúste iný štítok alebo zobrazte všetko."
+    "noneForTagText": "Skúste iný štítok alebo zobrazte všetko.",
+    "create": "Vytvoriť štítok „{name}“",
+    "createHint": "Nový štítok uvidí len tím.",
+    "created": "Štítok „{name}“ je vytvorený a pridaný."
   },
   "translate": {
     "action": "Preložiť",
@@ -4051,7 +4136,7 @@
     "link": "Subdodávatelia"
   },
   "privacyKit": {
-    "title": "Spätná väzba k {name} (Ozvi)",
+    "title": "Spätná väzba k aplikácii {name} (Ozvi)",
     "sections": {
       "purpose": "Účel a právny základ",
       "data": "Aké údaje spracúvame",
@@ -4061,9 +4146,9 @@
       "storage": "Cookies a úložisko prehliadača"
     },
     "purpose": {
-      "intro": "Na zber spätnej väzby k {name} používame službu Ozvi: môžete nahlásiť chybu, navrhnúť nápad, hlasovať a komentovať a my vám dáme vedieť, keď sa zmení niečo, na čom ste sa podieľali.",
+      "intro": "Na zber spätnej väzby k aplikácii {name} používame službu Ozvi: môžete nahlásiť chybu, navrhnúť nápad, hlasovať a komentovať a my vám dáme vedieť, keď sa zmení niečo, na čom ste sa podieľali.",
       "bugs": "Hlásenia chýb: plnenie zmluvy, na základe ktorej našu službu používate (čl. 6 ods. 1 písm. b) GDPR).",
-      "ideas": "Nápady, hlasy, komentáre a e-mailové upozornenia: náš oprávnený záujem zlepšovať {name} podľa potrieb používateľov (čl. 6 ods. 1 písm. f) GDPR).",
+      "ideas": "Nápady, hlasy, komentáre a e-mailové upozornenia: náš oprávnený záujem zlepšovať aplikáciu {name} podľa potrieb používateľov (čl. 6 ods. 1 písm. f) GDPR).",
       "review": "[Navrhovaný právny základ: pred zverejnením ho porovnajte so svojím spracúvaním a túto poznámku odstráňte.]",
       "ai": "Niektoré funkcie využívajú umelú inteligenciu: {features}. Výsledok je vždy len návrh, ktorý skontroluje človek z nášho tímu; o vás automatizovane nerozhodujeme.",
       "aiSummaries": "zhrnutia diskusií pre náš tím",
@@ -4073,7 +4158,7 @@
     },
     "data": {
       "intro": "Podľa toho, čo používate, spracúvame:",
-      "sso": "vašu identitu z účtu v {name}: identifikátor používateľa, e-mailovú adresu, meno a profilový obrázok a, ak ich naša aplikácia odovzdá, údaje o vašom účte (napríklad plán alebo firmu), ktoré vidí len náš tím;",
+      "sso": "vašu identitu z účtu v aplikácii {name}: identifikátor používateľa, e-mailovú adresu, meno a profilový obrázok a, ak ich naša aplikácia odovzdá, údaje o vašom účte (napríklad plán alebo firmu), ktoré vidí len náš tím;",
       "oidc": "vašu identitu z našej prihlasovacej služby ({issuer}): identifikátor používateľa, e-mailovú adresu a meno;",
       "email": "vašu e-mailovú adresu a meno, ak sa na board prihlásite jednorazovým kódom z e-mailu;",
       "content": "čo nám pošlete: hlásenia chýb, nápady, komentáre, hlasy a prílohy;",
@@ -4138,7 +4223,7 @@
     },
     "storage": {
       "intro": "Widget spätnej väzby v našej aplikácii a board používajú len položky uvedené nižšie. Sú potrebné na funkcie, ktoré používate; nejde o sledovacie ani reklamné cookies.",
-      "whereWidget": "Widget v {name}",
+      "whereWidget": "Widget v aplikácii {name}",
       "whereBoard": "Board ({host})",
       "whereBoardTeam": "Board ({host}), len náš tím",
       "head": {
@@ -4191,7 +4276,7 @@
     "steps": [
       "Kliknite na „Uložiť rezerváciu“. Zlyhá naschvál, aby bolo čo nahlásiť.",
       "Otvorte widget vpravo dole a nahláste chybu so screenshotom alebo navrhnite nápad.",
-      "Vpravo uvidíte, čo by dostal tím. Nič sa neodosiela, všetko sa deje iba vo vašom prehliadači."
+      "V paneli „Toto by dostal tím“ uvidíte, čo by k hláseniu dostal váš tím. Nič sa neodosiela, všetko sa deje iba vo vašom prehliadači."
     ],
     "app": {
       "title": "Rezervácia 14. 11. · 10:30",
@@ -4241,7 +4326,7 @@
       "you": "Vy · pred chvíľou",
       "seeAuthor": "Pozrieť, čo vidí autor",
       "authorNote": "Toto vidí autor hlásenia: kde sa nachádza a čo mu tím odpísal.",
-      "now": "teraz",
+      "now": "práve teraz",
       "noReply": "Tím zatiaľ neodpísal. Prepnite na pohľad tímu, zmeňte stav a dajte autorovi vedieť.",
       "noBugs": "Zatiaľ ste nič nenahlásili. Zavrite ukážku a nahláste chybu cez widget vpravo dole.",
       "similar": "Podobné nápady, možno už existuje:",

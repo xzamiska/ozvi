@@ -11,7 +11,7 @@ registerPack({
     del: "Entfernen: ", attach: "Datei anhängen", sending: "Wird gesendet …",
     note: "Wir hängen Seitenadresse, App-Version, Browser und aktuelle Konsolenfehler an. Nur Sie und das Team sehen die Meldung.", ann: "Markieren", annFail: "Der Editor konnte nicht geladen werden.",
     tech: "Anfrageprotokoll und letzte Schritte anhängen", techSub: "Ohne Feldinhalte; sensible Daten werden maskiert. Nur das Team sieht es.",
-    tag: "Fehlermeldung", route: "Ablauf der Meldung", stops: ["Eingegangen", "Bestätigt", "In Arbeit", "Behoben"],
+    tag: "Fehlermeldung", route: "Ablauf der Meldung", stops: ["Eingegangen", "Bestätigt", "In Arbeit", "Behoben", "Verifiziert"],
     sent: "Ihre Meldung ist eingegangen. Nur Sie und das Team sehen sie. Bei jedem Schritt erhalten Sie eine E-Mail, und nach der Korrektur bestätigen Sie mit einem Klick, ob es funktioniert.",
     view: "Meldung ansehen", files: "Einige Dateien wurden nicht hinzugefügt: max. 10 MB, nur Bilder, PDF oder Text.",
     queued: "Wartet auf Freigabe", queuedText: "Das Team gibt Beiträge von außerhalb des Teams vor der Veröffentlichung frei. Bis dahin sehen nur Sie ihn; nach der Freigabe alle. Veröffentlicht das Team ihn nicht, teilen wir Ihnen per E-Mail den Grund mit.",

@@ -4,6 +4,7 @@ import { Ban, Check, Hourglass, Lock, MessagesSquare, Trash2 } from "lucide-reac
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { avatarSeed, publicName, shownName } from "@/lib/display-name";
 import { CommentForm } from "@/components/CommentForm";
 import { ConfirmFix } from "@/components/ConfirmFix";
 import { Gallery } from "@/components/Gallery";
@@ -13,6 +14,7 @@ import { contextFor, timeline, type Capture } from "@/lib/bug-context";
 import { isReopenedByReporter } from "@/lib/domain";
 import { Journey, type JourneyEvent } from "@/components/ozvi/Journey";
 import { EmptyState, Page } from "@/components/ozvi/page";
+import { BoardSection } from "@/components/ozvi/BoardNav";
 import { StatusTag } from "@/components/ozvi/route";
 import { VotersExport } from "@/components/ExportMenu";
 import { AiSummaryBox, AssigneeControl, GithubBox, MergeBox, RouteControl, UnmergeBox } from "@/components/ozvi/TeamTools";
@@ -24,11 +26,12 @@ import { listProofs, readProof, visibleProof } from "@/lib/proof";
 import { Button } from "@/components/ui/button";
 import { VoteButton } from "@/components/VoteButton";
 import { CommentContent, ItemEditForm, ItemEditScope, ItemMenu, QueueActions, RestoreButton, WhenViewing } from "@/components/Moderation";
-import { canDeleteComment, canEditComment, canEditPost, isBlocked } from "@/lib/moderation-rules";
+import { canDeleteComment, canEditComment, canEditPost, isBlocked, moderationName } from "@/lib/moderation-rules";
 import { aiAvailable } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { ago, browserLabel } from "@/lib/format";
 import { getGithub } from "@/lib/github";
+import { linkState } from "@/lib/link-state";
 import { getLinear } from "@/lib/linear";
 import { getJira } from "@/lib/jira";
 import { TrackerBox } from "@/components/TrackerForms";
@@ -44,7 +47,7 @@ import { boardLocales } from "@/i18n/board";
 import { Customers } from "@/components/ozvi/Customers";
 import { itemDemand } from "@/lib/customers";
 import { budgetLeft, myVoteWeights, voteModeOf } from "@/lib/votes";
-import { ROUTE } from "@/lib/route";
+import { ROUTE, statusSince } from "@/lib/route";
 import { isSystemItem } from "@/lib/provenance";
 import { stopLabel } from "@/lib/route-text";
 import { findSimilar } from "@/lib/similar";
@@ -52,6 +55,7 @@ import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/Markdown";
 import { projectOrigin } from "@/lib/email/url";
 import { renderMarkdown } from "@/lib/markdown";
+import { statusAudience } from "@/lib/email/notify";
 import { Gate, signInText } from "../../_gate";
 import { TranslateBar, TranslatedBody, TranslatedTitle, TranslationScope } from "@/components/ozvi/Translate";
 import { translationView } from "@/lib/translate-view";
@@ -143,6 +147,11 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
       customers: await itemDemand(tx, item, 50),
       similar: item.mergedIntoId ? [] : await findSimilar(tx, { text: item.title, excludeId: item.id, limit: 4, minScore: 0.45, where: [eq(items.kind, item.kind)],
         pivot: await titlePivot(tx, item.id, item.title) }).catch(() => []),
+      // Who a status move would e-mail (RouteControl says it before the move). Only a bug's "fixed" reaches more people.
+      audience: {
+        other: await statusAudience(tx, item, user!.id, ITEM_STATUSES[item.kind].find((s) => s !== item.status && s !== "fixed")!),
+        fixed: item.kind === "bug" && item.status !== "fixed" ? await statusAudience(tx, item, user!.id, "fixed") : null,
+      },
     } : null;
     // Post translation: only what this viewer can read here (the thread above is already filtered).
     const translation = item.deletedAt ? null : await translationView(tx, { project, plan, locale, slug, origin }, [
@@ -190,8 +199,9 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   // Ideas Ozvi filed from customer feedback have no person as author (the customers are voters, team-only).
   const system = isSystemItem(item);
   // Without a name: the team sees the e-mail (it has it anyway), the author sees "You", everyone else "User".
+  // (lib/display-name.ts) An e-mail-like stored name counts as none for customers.
   const shown = (id: string | null, name: string | null, email: string | null) =>
-    name ?? (isTeam && email ? email : id && id === user?.id ? b("you") : null);
+    shownName({ id, name, email }, { id: user?.id, team: isTeam }, b("you"));
   const byline = system ? b("fromCustomers") : shown(item.authorId, authorName, authorEmail);
   const ctx = (item.context ?? {}) as Record<string, string>;
   const seen = isTeam ? similarSeenOf(item) : null;
@@ -204,12 +214,13 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   const teamReplied = live.some((c) => !c.internal && (c.role === "team" || c.role === "admin"));
   const canEdit = canEditPost(item, user, teamReplied);
   const blocked = isBlocked(user);
-  const person = (id: string | null, name: string | null, role: string | null, isBlockedNow: boolean) =>
-    isTeam && id && id !== user?.id && role === "member" ? { id, name: name ?? b("user"), blocked: isBlockedNow } : null;
+  // Block dialog and toast name the person: display name, else the e-mail (never just "User", QA 2026-11-20).
+  const person = (id: string | null, name: string | null, email: string | null, role: string | null, isBlockedNow: boolean) =>
+    isTeam && id && id !== user?.id && role === "member" ? { id, name: moderationName(name, email, b("user")), blocked: isBlockedNow } : null;
 
   const events: JourneyEvent[] = [
     { type: "status", at: item.createdAt, status: ROUTE[item.kind][0]!, who: byline },
-    ...history.map((h): JourneyEvent => ({ type: "status", at: h.at, status: h.to, version: h.version, who: h.who, sub: h.sub ? subName.get(h.sub) : null,
+    ...history.map((h): JourneyEvent => ({ type: "status", at: h.at, status: h.to, version: h.version, who: isTeam ? h.who : publicName(h.who), sub: h.sub ? subName.get(h.sub) : null,
       proof: visibleProof(readProof(h.proof), item.kind, isTeam), reopened: isReopenedByReporter(h, item) })),
     // A merged duplicate ends in "Merged into #n" (not the closed status the merge stored); another
     // reporter's bug keeps the original's number private.
@@ -220,22 +231,28 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
     : item.status !== ROUTE[item.kind][0] && history.at(-1)?.to !== item.status
       ? [{ type: "status", at: item.updatedAt, status: item.status, version: item.fixedInVersion } as JourneyEvent] : []),
     ...live.filter((c) => !c.internal && (c.role === "team" || c.role === "admin"))
-      .map((c): JourneyEvent => ({ type: "reply", at: c.createdAt, who: c.name, commentId: c.id })),
+      .map((c): JourneyEvent => ({ type: "reply", at: c.createdAt, who: shown(c.authorId, c.name, c.email) ?? b("teamMember"), commentId: c.id })),
     ...(isTeam ? links.map((l): JourneyEvent => ({ type: "link", at: l.createdAt, provider: l.provider, ref: l.ref, url: l.url, state: l.state })) : []),
     ...releases.map((r): JourneyEvent => ({ type: "release", at: r.at!, title: r.title, href: changelogEntryUrl(`/${slug}`, r.id) })),
   ];
 
+  const statusAt = statusSince(events, item.status);
+
+  // Team on a phone: the "For the team" panel right after the header (see the aside).
+  const teamFirst = isTeam && !!data.team && !deleted;
+
   return (
     <Page>
+      <BoardSection name={bug ? "bugs" : "ideas"} />
       <Link href={bug ? `/${slug}/bugs` : `/${slug}/ideas`} className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
         <span aria-hidden>←</span>{bug ? b("nav.bugs") : b("nav.ideas")}
       </Link>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <article className="min-w-0">
+      <div className={cn("grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]", teamFirst && "max-lg:gap-8")}>
+        <article className={cn("min-w-0", teamFirst && "max-lg:contents")}>
           <TranslationScope slug={slug} view={translation}>
           <ItemEditScope>
-          <header className="flex gap-5">
+          <header className={cn("flex gap-5", teamFirst && "max-lg:-order-2")}>
             {/* A merged idea's votes moved to the original: no vote box here (applyVote refuses it too). */}
             {!bug && !item.pending && !deleted && !item.mergedIntoId && (
               <VoteButton slug={slug} itemId={item.id} count={item.voteCount} voted={voted} size="lg"
@@ -250,7 +267,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                 {!deleted && (
                   <span className="-my-1.5 ml-auto">
                     <ItemMenu slug={slug} itemId={item.id} kind={item.kind} canEdit={canEdit} team={isTeam}
-                      author={person(item.authorId, authorName, authorRole, authorBlocked)} listHref={`/${slug}/${bug ? "bugs" : "ideas"}`} />
+                      author={person(item.authorId, authorName, authorEmail, authorRole, authorBlocked)} listHref={`/${slug}/${bug ? "bugs" : "ideas"}`} />
                   </span>
                 )}
               </div>
@@ -260,7 +277,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               <div className="mt-3 flex items-center gap-2 text-[13.5px] text-muted-foreground">
                 {system
                   ? <span className="inline-grid size-6 shrink-0 place-items-center rounded-full border bg-muted text-muted-foreground" aria-hidden><MessagesSquare className="size-3.5" /></span>
-                  : <Avatar name={authorName ?? authorEmail} url={authorAvatar} size={24} />}
+                  : <Avatar name={avatarSeed({ name: authorName, email: authorEmail }, isTeam)} url={authorAvatar} size={24} />}
                 <span className="font-medium text-foreground">{byline ?? b("user")}</span>
                 <time dateTime={item.createdAt.toISOString()} title={item.createdAt.toLocaleString(tag)}>{ago(item.createdAt, locale)}</time>
                 {item.editedAt && <Edited at={item.editedAt} label={m("edited")} tag={tag} />}
@@ -272,7 +289,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
             </div>
           </header>
 
-          <div className="mt-8 grid gap-6">
+          <div className={cn("mt-8 grid gap-6", teamFirst && "max-lg:mt-0")}>
             {/* Back from a new idea's form: the author's vote and draft went here instead (attachToIdea). */}
             {attached && !bug && user && (
               <p role="status" className="flex items-start gap-2 rounded-lg border border-st-done/40 bg-st-done/8 px-4 py-3 text-[14.5px] font-medium">
@@ -358,7 +375,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
           </div>
           </ItemEditScope>
 
-          <section aria-labelledby="thread-h" className="mt-12">
+          <section aria-labelledby="thread-h" className={cn("mt-12", teamFirst && "max-lg:mt-4")}>
             <h2 id="thread-h" className="mb-5 flex items-baseline gap-2 font-heading text-lg font-bold">
               {t("comments")}{live.length > 0 && <span className="text-sm font-semibold text-muted-foreground" data-num>{live.length}</span>}
             </h2>
@@ -378,17 +395,17 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                 }
                 return (
                   <li key={c.id} id={`c-${c.id}`} className="grid scroll-mt-24 grid-cols-[32px_1fr] gap-3">
-                    {/* Same initial and hue as the header avatar (name, else e-mail); the e-mail itself is never shown. */}
-                    <Avatar name={c.name ?? c.email} url={c.avatarUrl} size={32} />
+                    {/* Same initial and hue as the header avatar; drawn from the e-mail only for the team. */}
+                    <Avatar name={avatarSeed(c, isTeam)} url={c.avatarUrl} size={32} />
                     <div className={cn("min-w-0 rounded-xl border bg-surface px-4 py-3", (c.internal || c.pending) && "border-dashed bg-st-ack/6", teamMember && !c.internal && "border-brand-line")}>
                       <CommentContent slug={slug} id={c.id} body={c.body} html={renderMarkdown(c.body, { slug, origin })} team={isTeam}
                         pending={c.pending ? (isTeam ? "team" : "author") : null}
                         canEdit={!deleted && canEditComment(c, user)} canDelete={!deleted && canDeleteComment(c, user)}
-                        author={person(c.authorId, c.name, c.role, !!c.blockedAt)}
+                        author={person(c.authorId, c.name, c.email, c.role, !!c.blockedAt)}
                         header={
                       <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
                         <strong className="font-semibold">{shown(c.authorId, c.name, c.email) ?? (teamMember ? b("teamMember") : b("user"))}</strong>
-                        {teamMember && c.name && <span className="rounded-sm bg-brand-soft px-1.5 py-px text-[11.5px] font-semibold text-brand-text">{t("teamBadge")}</span>}
+                        {teamMember && publicName(c.name) && <span className="rounded-sm bg-brand-soft px-1.5 py-px text-[11.5px] font-semibold text-brand-text">{t("teamBadge")}</span>}
                         {c.internal && <span className="inline-flex items-center gap-1 rounded-sm bg-st-ack/12 px-1.5 py-px text-[11.5px] font-semibold text-st-ack"><Lock className="size-3" />{t("internal")}</span>}
                         {c.pending && <span className="inline-flex items-center gap-1 rounded-sm bg-st-ack/12 px-1.5 py-px text-[11.5px] font-semibold text-st-ack"><Hourglass className="size-3" aria-hidden />{b("pendingBadge")}</span>}
                         <time className="text-muted-foreground" dateTime={c.createdAt.toISOString()} title={c.createdAt.toLocaleString(tag)}>{ago(c.createdAt, locale)}</time>
@@ -415,19 +432,11 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
           </TranslationScope>
         </article>
 
-        <aside className="grid content-start gap-6">
-          <section aria-labelledby="route-h" className="hidden rounded-xl border bg-surface p-5 lg:block">
-            <h2 id="route-h" className="mb-4 font-heading text-[15px] font-bold">{b("route")}</h2>
-            <Journey kind={item.kind} status={item.status} events={events} locale={locale} />
-          </section>
-
-          {isTeam && team && (team.customers.demand.people > 0) && (
-            <Customers kind={item.kind} people={team.customers.people} demand={team.customers.demand} locale={locale}
-              votes={item.kind === "idea" ? { points: item.voteCount, voters: vote.voters, importance: voteModeOf(project) === "importance" } : null} />
-          )}
-
+        <aside className={cn("grid content-start gap-6", teamFirst && "max-lg:contents")}>
+          {/* The team's controls first: top of the side column on wide screens, right under the header on phones
+              (article and aside flatten into one column there; it sat ~2000 px down before, QA 2026-11-20). */}
           {isTeam && team && !deleted && (
-            <section aria-labelledby="team-h" className="grid gap-5 rounded-xl border border-dashed bg-surface p-5">
+            <section aria-labelledby="team-h" className="grid gap-5 rounded-xl border border-dashed bg-surface p-5 max-lg:-order-1">
               <h2 id="team-h" className="font-heading text-[15px] font-bold">{t("forTeam")}</h2>
               {/* A merged item is no work for anyone: its original is (assignItem refuses it too). */}
               {!item.mergedIntoId && (
@@ -443,7 +452,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       {mergedInto && <Link className="oz-link" href={`/${slug}/i/${mergedInto.number}`}>{b("journey.merged", { n: mergedInto.number })}</Link>}
                     </p>
                   : <RouteControl key={`${item.status}-${item.subStatusId ?? ""}-${item.fixedInVersion ?? ""}`} slug={slug} itemId={item.id} kind={item.kind}
-                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} />}
+                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience}
+                      since={statusAt && { text: ago(statusAt, locale), iso: statusAt.toISOString() }} />}
               </TeamBlock>
               {item.mergedIntoId && mergedInto && (
                 <TeamBlock title={t("duplicates")}>
@@ -452,12 +462,12 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               )}
               <TeamBlock title={t("tags")}>
                 {itemTagList.length > 0 && <TagList tags={itemTagList} />}
-                <TagPicker key={itemTagList.map((x) => x.id).join()} slug={slug} itemId={item.id} all={team.allTags} selected={itemTagList.map((x) => x.id)} admin={user?.role === "admin"} />
+                <TagPicker slug={slug} itemId={item.id} all={team.allTags} selected={itemTagList.map((x) => x.id)} admin={user?.role === "admin"} />
               </TeamBlock>
               {(team.github || links.some((l) => l.provider === "github")) && (
                 <TeamBlock title="GitHub">
                   <GithubBox slug={slug} itemId={item.id} enabled={team.github}
-                    links={links.filter((l) => l.provider === "github").map((l) => ({ id: l.id, ref: l.ref, url: l.url, title: l.title, state: l.state }))} />
+                    links={links.filter((l) => l.provider === "github").map((l) => ({ id: l.id, ref: l.ref, url: l.url, title: l.title, state: linkState(l.state, l.closedAt) }))} />
                 </TeamBlock>
               )}
               {(["linear", "jira"] as const).map((p) => (team[p] || links.some((l) => l.provider === p)) && (
@@ -502,7 +512,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                     </p>
                   )}
                   {seen && <SimilarSeenNote slug={slug} seen={seen} strongLabel={(n) => t("seenStrong", { n })} shownLabel={t("seenShown")} />}
-                  {team.similar.length === 0 && <p className="text-[13px] text-muted-foreground">{t("noSimilar")}</p>}
+                  {/* With merged duplicates listed above, "nothing similar" would contradict them: say nothing else is. */}
+                  {team.similar.length === 0 && <p className="text-[13px] text-muted-foreground">{t(team.merged.length > 0 ? "noMoreSimilar" : "noSimilar")}</p>}
                   <MergeBox slug={slug} itemId={item.id} number={item.number} suggestion={team.similar[0]?.number} kind={item.kind}
                     candidates={team.similar.map((s) => ({ id: s.id, number: s.number, title: s.title,
                       meta: `${stopLabel(locale, s.status, project)}${s.kind === "idea" ? ` · ${t("votesShort", { n: s.votes })}` : ""}`,
@@ -515,6 +526,16 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               )}
             </section>
           )}
+          <section aria-labelledby="route-h" className="hidden rounded-xl border bg-surface p-5 lg:block">
+            <h2 id="route-h" className="mb-4 font-heading text-[15px] font-bold">{b("route")}</h2>
+            <Journey kind={item.kind} status={item.status} events={events} locale={locale} />
+          </section>
+
+          {isTeam && team && (team.customers.demand.people > 0) && (
+            <Customers kind={item.kind} people={team.customers.people} demand={team.customers.demand} locale={locale}
+              votes={item.kind === "idea" ? { points: item.voteCount, voters: vote.voters, importance: voteModeOf(project) === "importance" } : null} />
+          )}
+
         </aside>
       </div>
     </Page>

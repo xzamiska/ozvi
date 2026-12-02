@@ -14,6 +14,7 @@ import { renderMail, type Mail } from "./render";
 import { isPace, summaryAt, SUMMARY_KINDS } from "./pace";
 import { unsubscribeUrl } from "./unsubscribe";
 import { projectOrigin } from "./url";
+import { publicName } from "../display-name";
 
 /**
  * Enqueue notifications inside the same transaction as the change that caused them,
@@ -184,6 +185,36 @@ export async function notifyStatusChange(tx: Tx, project: Project, item: Item, a
   await enqueue(tx, project, "idea_status", recipients, (t, l) => ({ ...statusMails.idea(t, l, item, url, project, proof), ...said }), post);
 }
 
+/** Who a status move e-mails, by role (each person once): the preview before the team moves an item. */
+export interface StatusAudience { author: number; commenters: number; duplicates: number }
+export const audienceSize = (a: StatusAudience) => a.author + a.commenters + a.duplicates;
+
+/**
+ * The people notifyStatusChange would e-mail if `actorId` moved `item` to `to`: the author, public commenters,
+ * authors of duplicates merged into it (an idea's always; a bug's only when it becomes fixed). Without an e-mail
+ * or opted out = no mail, so not counted. Each person is counted once, under the first role that fits.
+ */
+export async function statusAudience(tx: Tx, item: Item, actorId: string, to: string): Promise<StatusAudience> {
+  const none = { author: 0, commenters: 0, duplicates: 0 };
+  if (item.deletedAt || to === item.status) return none;
+  const dupAuthors = (await tx.select({ id: items.authorId }).from(items)
+    .where(and(eq(items.mergedIntoId, item.id), isNotNull(items.authorId), isNull(items.deletedAt)))).map((d) => d.id!);
+  const ids = new Set(await followers(tx, item));
+  if (item.kind === "bug" && to === "fixed") for (const id of dupAuthors) ids.add(id);
+  ids.delete(actorId);
+  if (ids.size === 0) return none;
+  const mailable = await tx.select({ id: users.id }).from(users)
+    .where(and(inArray(users.id, [...ids]), isNotNull(users.email), eq(users.emailOptOut, false)));
+  const dups = new Set(dupAuthors);
+  const out = { ...none };
+  for (const { id } of mailable) {
+    if (id === item.authorId) out.author++;
+    else if (dups.has(id)) out.duplicates++;
+    else out.commenters++;
+  }
+  return out;
+}
+
 const quoteBase = (p: Project) => ({ origin: projectOrigin(p), slug: p.slug });
 
 /**
@@ -254,10 +285,12 @@ export async function notifyComment(
   const internal = c.audience === "internal";
   const queued = c.audience === "queued";
   // Nameless author: the same label the board shows ("Team member" / "User"), never "Someone".
-  const role = c.authorName ? null : (await tx.select({ role: users.role }).from(users).where(eq(users.id, c.authorId)))[0]?.role;
+  // An e-mail-like stored name (imports, older data) is no name: recipients are customers too.
+  const authorName = publicName(c.authorName);
+  const role = authorName ? null : (await tx.select({ role: users.role }).from(users).where(eq(users.id, c.authorId)))[0]?.role;
   const href = `${itemUrl(project, item)}${c.commentId ? `#c-${c.commentId}` : ""}`;
   await enqueue(tx, project, internal ? "comment_internal" : queued ? "comment_queued" : "comment", recipients, (t) => {
-    const who = c.authorName ?? (role === "team" || role === "admin" ? t("teamMember") : t("user"));
+    const who = authorName ?? (role === "team" || role === "admin" ? t("teamMember") : t("user"));
     const where = item.kind === "bug" ? t("onBug", { n: String(item.number) }) : t("onIdea");
     return {
       subject: `${internal ? t("internalNote") : queued ? t("commentQueued") : t("newComment")}: ${item.title}`,

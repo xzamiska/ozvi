@@ -5,6 +5,7 @@ import { email, uniq } from "../lib/env";
 import { codeIn, lastMail, linkIn } from "../lib/mail";
 import { db, schema } from "../lib/db";
 import { expectHeading, horizontalOverflow, overflowingElements, watchErrors } from "../lib/site";
+import { ozvi, panel } from "../lib/widget";
 import { withProject } from "@ozvi/db";
 import { and, eq } from "drizzle-orm";
 
@@ -123,6 +124,11 @@ test.describe("console overview and plan limits", () => {
     await expect(free).toContainText("1 projekt");
     await expect(free).toContainText("200 e-mailov mesačne");
     await expect(free).toContainText("Adresa na ozvi.io");
+    // The badge on Free is what the plan lacks, not a perk: a dash, not a tick; paid plans list its absence as the perk.
+    const badge = free.locator("li").filter({ hasText: "Na boarde je odznak „Ozvi“" });
+    await expect(badge.locator("svg.lucide-minus")).toHaveCount(1);
+    await expect(badge.locator("svg.lucide-check")).toHaveCount(0);
+    await expect(page.locator('[aria-labelledby="plan-pro"]')).toContainText("Board bez odznaku „Ozvi“");
     await expect(page.locator('[aria-labelledby="plan-pro"]')).toContainText("3 projekty");
     await expect(page.locator('[aria-labelledby="plan-studio"]')).toContainText("Neobmedzené projekty");
     // Prices are yearly by default, quarterly on the switch.
@@ -244,6 +250,12 @@ test.describe("console overview and plan limits", () => {
     await expect(page.getByText("Ďakujeme za platbu")).toBeVisible();
     await expect(page.locator('[aria-labelledby="plan-pro"]')).toHaveAttribute("aria-current", "true");
     await expect(page.getByRole("meter", { name: "Projekty" })).toHaveAttribute("aria-valuemax", "3");
+    // The thank-you shows once: the address drops ?paid=1 while the banner stays, a refresh does not repeat it.
+    await expect(page).toHaveURL(new RegExp(`/app/w/${ws}/plan$`));
+    await expect(page.getByText("Ďakujeme za platbu")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Plán a využitie" })).toBeVisible();
+    await expect(page.getByText("Ďakujeme za platbu")).toHaveCount(0);
   });
 
   // Dev billing answers cancel/resume/plan changes with the same subscription id (lib/creem.ts devSubscription).
@@ -251,10 +263,18 @@ test.describe("console overview and plan limits", () => {
     const { ws } = await freeWorkspace(page);
     await setPaidPlan(ws, "pro");
     await page.goto(`/app/w/${ws}/plan`);
-    await page.getByRole("button", { name: "Zrušiť predplatné" }).click();
+    // Going to Free is the same action under the same name, on the Free card too (not "Prejsť na Free").
+    await expect(page.locator('[aria-labelledby="plan-free"]').getByRole("button", { name: "Zrušiť predplatné" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Prejsť na Free" })).toHaveCount(0);
+    await page.getByRole("region", { name: "Vaše predplatné" }).getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.waitForURL(/done=canceled/);
     await expect(page.getByText("Predplatné je zrušené", { exact: true })).toBeVisible();
+    // A "done" banner is one-time too: gone from the address, not shown again after a refresh.
+    await expect(page).not.toHaveURL(/done=/);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Obnoviť predplatné" })).toBeVisible();
+    await expect(page.getByText("Predplatné je zrušené", { exact: true })).toHaveCount(0);
     await expect.poll(async () => (await wsRow(ws))?.planStatus).toBe("scheduled_cancel");
     await page.getByRole("button", { name: "Obnoviť predplatné" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Obnoviť predplatné" }).click();
@@ -339,15 +359,23 @@ test.describe("workspace settings", () => {
     await setPaidPlan(ws, "pro");
     await page.goto(`/app/w/${ws}/settings`);
     await expect(page.getByText("Priestor má platené predplatné. Najprv ho zrušte v časti Plán a využitie; po skončení obdobia priestor zmažete.")).toBeVisible();
-    await expect(page.locator("#ws-confirm")).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Zmazať priestor natrvalo" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Zmazať priestor…" })).toBeDisabled();
 
     await db.update(schema.workspaces).set({ plan: "free", planStatus: "expired" }).where(eq(schema.workspaces.id, ws));
     await page.reload();
-    const btn = page.getByRole("button", { name: "Zmazať priestor natrvalo" });
-    await page.locator("#ws-confirm").fill("Konzola");
+    // The same dialog as deleting a project: title with the name, the name in bold, "Nechať tak" closes it.
+    await page.getByRole("button", { name: "Zmazať priestor…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Natrvalo zmazať priestor Konzola E2E?" });
+    await expect(dialog.locator("strong")).toHaveText("Konzola E2E");
+    const btn = dialog.getByRole("button", { name: "Natrvalo zmazať priestor" });
+    const field = dialog.getByLabel("Na potvrdenie napíšte názov priestoru");
     await expect(btn).toBeDisabled();
-    await page.locator("#ws-confirm").fill("Konzola E2E");
+    await field.fill("Konzola");
+    await expect(btn).toBeDisabled();
+    await dialog.getByRole("button", { name: "Nechať tak" }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole("button", { name: "Zmazať priestor…" }).click();
+    await field.fill("Konzola E2E");
     await expect(btn).toBeEnabled();
     await btn.click();
     // No workspace left → the console asks for a new first project.
@@ -656,6 +684,101 @@ test.describe("public site", () => {
     await launcher.click();
     await expect(page.locator("ozvi-widget").locator('[role="dialog"]')).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  // QA 2026-11-20: the widget's "Ďakujeme" panel (bottom right) covered the "Toto by dostal tím" card, which sat on the right too.
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]) {
+    test(`/demo at ${vp.width}×${vp.height}: after sending a report the team preview is not under the widget panel`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.goto("/demo");
+      await page.waitForFunction(() => !!(window as unknown as { Ozvi?: { __?: unknown } }).Ozvi?.__);
+      await ozvi(page, "open", "bug");
+      await panel(page).getByLabel("Čo nefunguje?").fill("Rezervácia sa neuloží");
+      await expect(panel(page).getByRole("img", { name: "Screenshot, ktorý sa priloží" })).toBeVisible({ timeout: 15_000 });
+      await panel(page).getByRole("button", { name: "Nahlásiť chybu" }).click();
+      await expect(panel(page).getByRole("heading", { name: "Ďakujeme" })).toBeVisible();
+      const card = page.locator("[data-demo-inspector] aside");
+      await expect(card.getByRole("heading", { name: "Toto by dostal tím" })).toBeVisible();
+      await expect(card.getByText("Rezervácia sa neuloží")).toBeVisible();
+      const a = (await panel(page).boundingBox())!;
+      const b = (await card.boundingBox())!;
+      const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      expect(overlap, `widget panel ${JSON.stringify(a)} vs team card ${JSON.stringify(b)}`).toBe(false);
+    });
+  }
+
+  test("/demo on a phone: the team preview comes after the sample app @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/demo");
+    const app = (await page.getByRole("heading", { name: "Rezervácia 14. 11. · 10:30" }).boundingBox())!;
+    const card = (await page.locator("[data-demo-inspector] aside").boundingBox())!;
+    expect(card.y).toBeGreaterThan(app.y + app.height);
+  });
+
+  // QA 2026-11-20 (P3): on a phone the widget's launcher sat on top of the demo board overlay and over the team preview's last button.
+  test("/demo on a phone: the widget launcher covers neither the team preview nor the board @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/demo");
+    const launcher = page.locator("ozvi-widget").locator("button.launch");
+    await expect(launcher).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const card = (await page.locator("[data-demo-inspector] aside").boundingBox())!;
+    const fab = (await launcher.boundingBox())!;
+    expect(card.y + card.height, "team preview ends above the launcher").toBeLessThanOrEqual(fab.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("ozvi-demo-open", { detail: { path: "/ideas" } })));
+    const board = page.getByRole("dialog", { name: "Ukážka boardu" });
+    await expect(board).toBeVisible();
+    // What is painted where the launcher sits is the board, not the widget.
+    const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('[role="dialog"][aria-modal="true"]'), [fab.x + fab.width / 2, fab.y + fab.height / 2]);
+    expect(onTop).toBe(true);
+    await expect(board.getByRole("button", { name: "Zavrieť ukážku" })).toBeInViewport();
+  });
+
+  test("Slovak-only legal pages say so in the reader's language; Slovak readers get no note", async ({ page }) => {
+    await page.goto("/terms");
+    await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();
+    await expect(page.getByRole("note").filter({ hasText: "k dispozícii len v slovenčine" })).toHaveCount(0);
+    // From the Czech landing's footer: the link carries the language (/cs/terms → /terms, remembered).
+    await page.goto("/cs");
+    await page.locator('footer a[href="/cs/terms"]').click();
+    await expect(page).toHaveURL(/\/terms$/);
+    await expect(page.getByRole("note").filter({ hasText: "Tento dokument je k dispozici jen ve slovenštině; závazné je slovenské znění." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();
+    for (const [p, text] of [["/en/privacy", "This document is available in Slovak only; the Slovak version is binding."], ["/de/dpa", "Dieses Dokument gibt es nur auf Slowakisch"]] as const) {
+      await page.goto(p);
+      await expect(page.getByRole("note").filter({ hasText: text })).toBeVisible();
+    }
+  });
+
+  test("the English-only blog is labelled as such in the other landings' footers", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog (v angličtine)");
+    await page.goto("/en");
+    await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog");
+  });
+
+  test("comparison table on a phone: the competitor column is announced and reachable by scrolling, feature names stay @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/vs/canny");
+    await expect(page.getByText("Tabuľku posuňte do strany, ďalej vpravo je stĺpec Canny.")).toBeVisible();
+    const region = page.locator("[data-compare-scroll]");
+    const them = region.getByRole("columnheader", { name: "Canny" });
+    const feature = region.getByRole("rowheader").first();
+    const box = (await region.boundingBox())!;
+    const before = (await them.boundingBox())!;
+    expect(before.x + before.width, "the competitor column starts past the right edge").toBeGreaterThan(box.x + box.width);
+    const featureX = (await feature.boundingBox())!.x;
+    // Keyboard reachable: the scroll region takes focus.
+    await region.focus();
+    await expect(region).toBeFocused();
+    await region.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    const after = (await them.boundingBox())!;
+    expect(after.x + after.width).toBeLessThanOrEqual(box.x + box.width + 1);
+    // Sticky feature column: still at the left edge after scrolling.
+    expect(Math.abs((await feature.boundingBox())!.x - featureX)).toBeLessThan(1);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   });
 
   const PAGES = ["/docs", "/docs/widget", "/docs/api", "/docs/webhooks", "/docs/automation", "/blog", "/releases", "/terms", "/privacy", "/dpa", "/subprocessors",

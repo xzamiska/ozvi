@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkles, X } from "lucide-react";
+import { CircleCheck, CircleDot, CircleSlash, Sparkles, UserRound, X } from "lucide-react";
+import type { LinkState } from "@/lib/link-state";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ import { mergeInto, setAssignee, setStatus, unmergeItem } from "@/lib/actions";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { aiSummarizeItem } from "@/lib/changelog-actions";
 import { githubLink, githubUnlink, type ActState } from "@/lib/integration-actions";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { StatusAudience } from "@/lib/email/notify";
 import { routeText, type Kind } from "@/lib/route";
 import { cn } from "@/lib/utils";
 import { StatusMark } from "./route";
@@ -22,9 +24,13 @@ import { StatusMark } from "./route";
  * Moves the report along its route. Each stop is a row; custom sub-statuses sit indented under their
  * stop (choosing one also moves the report to that stop). The version field appears for "fixed".
  */
-export function RouteControl({ slug, itemId, kind, status, version, statuses, subs = [], sub = null }: {
+export function RouteControl({ slug, itemId, kind, status, version, statuses, subs = [], sub = null, audience, since }: {
   slug: string; itemId: string; kind: Kind; status: string; version: string | null; statuses: readonly string[];
+  /** When the item entered its current status, already relative ("pred 3 dňami"); shown next to it, nothing when unknown. */
+  since?: { text: string; iso: string } | null;
   subs?: { id: string; stage: string; label: string }[]; sub?: string | null;
+  /** Who the status e-mail reaches (lib/email/notify statusAudience): any move, and a bug's move to "fixed". */
+  audience?: { other: StatusAudience; fixed: StatusAudience | null };
 }) {
   const [value, setValue] = useState(status);
   const [subValue, setSub] = useState<string | null>(sub);
@@ -39,6 +45,17 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
   const label = (s: string) => routeText(tr, "label", s);
   const subName = (id: string | null) => subs.find((x) => x.id === id)?.label;
   const target = subValue ? `${label(value)} · ${subName(subValue)}` : label(value);
+  const locale = useLocale();
+  const reach = audience && (value === "fixed" && audience.fixed ? audience.fixed : audience.other);
+  // "3 people: the author and 2 commenters" (roles, never names or addresses).
+  const reachText = reach && t("mailTo", {
+    n: reach.author + reach.commenters + reach.duplicates,
+    who: new Intl.ListFormat(locale, { type: "conjunction" }).format([
+      ...(reach.author ? [t("whoAuthor")] : []),
+      ...(reach.commenters ? [t("whoCommenters", { n: reach.commenters })] : []),
+      ...(reach.duplicates ? [t("whoDuplicates", { n: reach.duplicates, kind })] : []),
+    ]),
+  });
 
   const save = () => start(async () => {
     const f = new FormData();
@@ -71,7 +88,7 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
                 )}>
                 <StatusMark kind={kind} status={s} />
                 <span className="flex-1">{label(s)}</span>
-                {s === status && !sub && <span className="text-[11.5px] font-medium text-muted-foreground">{t("now")}</span>}
+                {s === status && !sub && since && <time dateTime={since.iso} className="text-[11.5px] font-medium text-muted-foreground">{since.text}</time>}
               </button>
               {own.map((x) => {
                 const on = value === s && subValue === x.id;
@@ -81,7 +98,7 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
                       on ? "bg-brand-soft text-foreground ring-1 ring-brand-line" : x.id === sub ? "text-foreground" : "text-muted-foreground")}>
                     <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", on || x.id === sub ? "bg-foreground" : "bg-line-strong")} />
                     <span className="min-w-0 flex-1 truncate">{x.label}</span>
-                    {x.id === sub && <span className="text-[11.5px] font-medium text-muted-foreground">{t("now")}</span>}
+                    {x.id === sub && since && <time dateTime={since.iso} className="text-[11.5px] font-medium text-muted-foreground">{since.text}</time>}
                   </button>
                 );
               })}
@@ -100,12 +117,14 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
         <div className="grid gap-2 rounded-md border bg-wash/60 p-2.5 animate-in fade-in-0">
           <label className="flex items-start gap-2 text-[13.5px] font-medium">
             <Checkbox checked={mail} onCheckedChange={(v) => setMail(v === true)} className="mt-0.5" />
-            <span className="grid gap-0.5">{t("sendMail")}<span className="text-[12.5px] font-normal text-muted-foreground">{kind === "bug" ? t("mailBug") : t("mailIdea")}</span></span>
+            <span className="grid gap-0.5">{t("sendMail")}<span className="text-[12.5px] font-normal text-muted-foreground">{reachText
+              ? <span data-testid="mail-reach">{reachText}{kind === "idea" && ` ${t("mailVoters")}`}</span>
+              : kind === "bug" ? t("mailBug") : t("mailIdea")}</span></span>
           </label>
           <div className="grid gap-1">
             <Label htmlFor="status-note" className="text-[13px]">{t("note")}</Label>
             <Textarea id="status-note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={5000} className="min-h-14 text-[13.5px]" />
-            <p className="text-[12px] text-muted-foreground">{mail ? t("noteHint") : t("noteNoMail")}</p>
+            <p className="text-[12px] text-muted-foreground">{t(mail ? "noteHint" : "noteNoMail", { kind })}</p>
           </div>
         </div>
       )}
@@ -149,7 +168,7 @@ export function AssigneeControl({ slug, itemId, assignee, me, team }: {
         </SelectContent>
       </Select>
       {value !== me && (
-        <Button type="button" variant="ghost" size="sm" className="justify-self-start px-2" disabled={pending} onClick={() => save(me)}>{t("takeIt")}</Button>
+        <Button type="button" variant="outline" size="sm" className="justify-self-start" disabled={pending} onClick={() => save(me)}><UserRound />{t("takeIt")}</Button>
       )}
     </div>
   );
@@ -157,7 +176,7 @@ export function AssigneeControl({ slug, itemId, assignee, me, team }: {
 
 export function GithubBox({ slug, itemId, links, enabled }: {
   slug: string; itemId: string; enabled: boolean;
-  links: { id: string; ref: string; url: string; title: string | null; state: string }[];
+  links: { id: string; ref: string; url: string; title: string | null; state: LinkState }[];
 }) {
   const [state, action, pending] = useActionState((p: ActState, f: FormData) => githubLink(slug, itemId, p, f), {});
   const [unlinking, start] = useTransition();
@@ -166,17 +185,25 @@ export function GithubBox({ slug, itemId, links, enabled }: {
     <div className="grid gap-3">
       {links.length > 0 && (
         <ul className="grid gap-1.5">
-          {links.map((l) => (
-            <li key={l.id} className="flex min-w-0 items-center gap-2 text-[13.5px]">
-              <span className={cn("size-2 shrink-0 rounded-full", l.state === "closed" ? "bg-st-done" : "bg-st-work")} aria-hidden />
-              <a href={l.url} target="_blank" rel="noreferrer" className="min-w-0 max-w-[65%] truncate font-semibold hover:underline" title={l.ref}>{l.ref}</a>
-              <span className="min-w-0 flex-1 truncate text-muted-foreground">{l.title}</span>
-              <Button variant="ghost" size="icon-xs" aria-label={t("unlink", { ref: l.ref })} disabled={unlinking}
-                onClick={() => start(async () => { await githubUnlink(slug, l.id); toast(t("unlinked", { ref: l.ref })); })}>
-                <X />
-              </Button>
-            </li>
-          ))}
+          {links.map((l) => {
+            // The state in words and by shape, not by a coloured dot alone: what is linked and where it stands.
+            const Icon = l.state === "done" ? CircleCheck : l.state === "notPlanned" ? CircleSlash : CircleDot;
+            return (
+              <li key={l.id} className="grid min-w-0 grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-2 text-[13.5px]">
+                <Icon aria-hidden className={cn("mt-0.5 size-4", l.state === "done" ? "text-st-done" : l.state === "notPlanned" ? "text-muted-foreground" : "text-st-work")} />
+                <div className="min-w-0">
+                  <a href={l.url} target="_blank" rel="noreferrer" className="block truncate font-semibold hover:underline" title={l.ref}>{l.ref}</a>
+                  <p className="truncate text-[13px] text-muted-foreground" title={l.title ?? undefined}>
+                    {t(l.state === "done" ? "issueDone" : l.state === "notPlanned" ? "issueNotPlanned" : "issueOpen")}{l.title && <> · {l.title}</>}
+                  </p>
+                </div>
+                <Button variant="ghost" size="icon-xs" aria-label={t("unlink", { ref: l.ref })} disabled={unlinking}
+                  onClick={() => start(async () => { await githubUnlink(slug, l.id); toast(t("unlinked", { ref: l.ref })); })}>
+                  <X />
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {enabled && (
