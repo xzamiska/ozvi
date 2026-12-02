@@ -1,6 +1,6 @@
 import "server-only";
 import { PLAN_LIMITS, schema, withProject, type PlanName } from "@ozvi/db";
-import { and, desc, eq, gte, inArray, max, ne, sql } from "drizzle-orm";
+import { and, desc, eq, exists, gte, inArray, isNull, lte, max, ne, or, sql } from "drizzle-orm";
 import { workspacesOf } from "./account";
 import { db } from "./db";
 import { translationsUsed } from "./translate";
@@ -124,9 +124,25 @@ export async function deliveriesOf(ws: ConsoleWorkspace, opts: { problems?: bool
 
 /**
  * Which rows of account_emails (billing notices, invitations, sign-in codes; lib/email/account-mail.ts) belong to
- * this workspace's Delivery log: everything sent about the workspace or one of its boards.
+ * this workspace's Delivery log:
+ * - everything sent about the workspace or one of its boards (billing, invitations, a board's sign-in codes);
+ * - console sign-in codes, which belong to an account, not a workspace: shown for the workspace's members and
+ *   invited people, from when they joined or were invited. That is who the log is for ("my colleague never got the
+ *   code"); codes of other people, and a member's codes from before joining, are not this workspace's business.
  */
-const accountMailScope = (workspaceId: string) => eq(schema.accountEmails.workspaceId, workspaceId);
+function accountMailScope(workspaceId: string) {
+  const { accountEmails: ae, workspaceMembers: m, accounts: a, workspaceInvites: inv } = schema;
+  const sameAddress = (col: typeof a.email | typeof inv.email) => sql`lower(${col}) = lower(${ae.to})`;
+  return or(
+    eq(ae.workspaceId, workspaceId),
+    and(isNull(ae.workspaceId), isNull(ae.projectId), eq(ae.kind, "login"), or(
+      exists(db.select({ x: sql`1` }).from(m).innerJoin(a, eq(a.id, m.accountId))
+        .where(and(eq(m.workspaceId, workspaceId), sameAddress(a.email), lte(m.createdAt, ae.createdAt)))),
+      exists(db.select({ x: sql`1` }).from(inv)
+        .where(and(eq(inv.workspaceId, workspaceId), sameAddress(inv.email), lte(inv.createdAt, ae.createdAt)))),
+    )),
+  )!;
+}
 
 /** The workspace's own mail (account_emails), newest first; `project` is null for mail about the whole workspace. */
 async function accountMailsOf(workspaceId: string, problems: boolean, limit: number): Promise<MailRow[]> {
