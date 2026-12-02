@@ -659,7 +659,7 @@
       "text": "Přineste si nápady, chyby, hlasy a komentáře z Fideru, Canny nebo z libovolné tabulky. Nejdřív uvidíte náhled, pak import běží na pozadí."
     },
     "tags": {
-      "text": "Štítky třídí nápady a chyby. Veřejné vidí a filtruje každý, štítky jen pro tým vidí pouze tým. Přiřazuje je tým v detailu nebo přímo v seznamu.",
+      "text": "Štítky třídí nápady a chyby. Veřejné vidí a filtruje každý, štítky jen pro tým vidí pouze tým. Tým je přiřazuje a nové zakládá v detailu nebo přímo v seznamu; takto založené jsou jen pro tým, dokud je tady nezveřejníte.",
       "empty": "Zatím žádné štítky. Začněte těmi, podle kterých třídíte nejčastěji (například Mobil, Export, Přihlášení).",
       "public": "Veřejný",
       "teamOnly": "Jen pro tým",
@@ -3907,16 +3907,19 @@
     "teamOnly": "jen pro tým",
     "add": "Štítek",
     "edit": "Upravit štítky",
-    "search": "Hledat štítek",
-    "noneAdmin": "Zatím žádné štítky. Vytvořte je v nastavení.",
-    "noneTeam": "Zatím žádné štítky. Vytváří je admin boardu.",
+    "search": "Hledat nebo vytvořit štítek",
+    "noneAdmin": "Zatím žádné štítky. Napište název a vytvořte první.",
+    "noneTeam": "Zatím žádné štítky. Napište název a vytvořte první.",
     "noMatch": "Žádný štítek s takovým názvem.",
     "manage": "Spravovat štítky",
     "tooMany": "Hlášení může mít nejvýš {n} štítků.",
     "filter": "Štítek",
     "all": "Všechny štítky",
     "noneForTag": "Nic se štítkem „{tag}“",
-    "noneForTagText": "Zkuste jiný štítek nebo zobrazte vše."
+    "noneForTagText": "Zkuste jiný štítek nebo zobrazte vše.",
+    "create": "Vytvořit štítek „{name}“",
+    "createHint": "Nový štítek uvidí jen tým.",
+    "created": "Štítek „{name}“ je vytvořený a přidaný."
   },
   "translate": {
     "action": "Přeložit",

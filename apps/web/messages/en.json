@@ -659,7 +659,7 @@
       "text": "Bring ideas, bugs, votes and comments over from Fider, Canny or any spreadsheet. You see a preview first; then the import runs in the background."
     },
     "tags": {
-      "text": "Tags sort ideas and bugs. Everyone sees and filters by public tags; team-only tags are seen only by the team. The team assigns them on the report or straight from the list.",
+      "text": "Tags sort ideas and bugs. Everyone sees and filters by public tags; team-only tags are seen only by the team. The team assigns them and creates new ones on the report or straight from the list; those start as team-only until you make them public here.",
       "empty": "No tags yet. Start with the ones you sort by most often (for example Mobile, Export, Sign-in).",
       "public": "Public",
       "teamOnly": "Team only",
@@ -3907,16 +3907,19 @@
     "teamOnly": "team only",
     "add": "Tag",
     "edit": "Edit tags",
-    "search": "Search tags",
-    "noneAdmin": "No tags yet. Create them in settings.",
-    "noneTeam": "No tags yet. A board admin creates them.",
+    "search": "Search or create a tag",
+    "noneAdmin": "No tags yet. Type a name to create the first one.",
+    "noneTeam": "No tags yet. Type a name to create the first one.",
     "noMatch": "No tag with that name.",
     "manage": "Manage tags",
     "tooMany": "A report can have at most {n} tags.",
     "filter": "Tag",
     "all": "All tags",
     "noneForTag": "Nothing tagged “{tag}”",
-    "noneForTagText": "Try another tag or show everything."
+    "noneForTagText": "Try another tag or show everything.",
+    "create": "Create tag “{name}”",
+    "createHint": "New tags are visible to the team only.",
+    "created": "Tag “{name}” created and added."
   },
   "translate": {
     "action": "Translate",

@@ -61,6 +61,19 @@ export async function setItemTags(tx: Tx, project: Project, actor: Pick<User, "r
   return (await tagsByItem(tx, [item.id], true)).get(item.id) ?? [];
 }
 
+/**
+ * Team, from the tag picker: create a tag by name and put it on the item in one step. New tags are team-only
+ * (an admin makes them public in settings), so nothing shows on the public board by accident.
+ */
+export async function createTagOnItem(tx: Tx, project: Project, actor: Pick<User, "role"> & { name?: string | null }, item: Item, name: unknown): Promise<{ tag: Tag; tags: Tag[] }> {
+  if (!isTeamRole(actor.role)) throw fail((t) => t("tagsTeamOnly"));
+  const tag = await createTag(tx, project, { name, color: "neutral", public: false });
+  const current = (await tx.select({ id: itemTags.tagId }).from(itemTags).where(eq(itemTags.itemId, item.id))).map((r) => r.id);
+  // Over the per-item limit this throws and the transaction drops the new tag too.
+  const after = await setItemTags(tx, project, actor, item, [...current, tag.id]);
+  return { tag, tags: after };
+}
+
 /** Names → tag ids (case-insensitive), for MCP. Unknown names are an error the caller can fix. */
 export async function tagIdsByName(tx: Tx, names: string[]): Promise<string[]> {
   const all = await listTags(tx, true);

@@ -659,7 +659,7 @@
       "text": "Przenieś pomysły, błędy, głosy i komentarze z Fidera, Canny albo dowolnego arkusza. Najpierw zobaczysz podgląd; potem import działa w tle."
     },
     "tags": {
-      "text": "Tagi porządkują pomysły i błędy. Publiczne tagi widzi i filtruje każdy; tagi tylko dla zespołu widzi wyłącznie zespół. Zespół przypisuje je przy zgłoszeniu albo bezpośrednio z listy.",
+      "text": "Tagi porządkują pomysły i błędy. Publiczne tagi widzi i filtruje każdy; tagi tylko dla zespołu widzi wyłącznie zespół. Zespół przypisuje je i tworzy nowe przy zgłoszeniu albo bezpośrednio z listy; takie są tylko dla zespołu, dopóki nie upublicznisz ich tutaj.",
       "empty": "Na razie brak tagów. Zacznij od tych, według których sortujesz najczęściej (na przykład Mobile, Eksport, Logowanie).",
       "public": "Publiczny",
       "teamOnly": "Tylko dla zespołu",
@@ -3907,16 +3907,19 @@
     "teamOnly": "tylko dla zespołu",
     "add": "Tag",
     "edit": "Edytuj tagi",
-    "search": "Szukaj tagów",
-    "noneAdmin": "Nie ma jeszcze tagów. Utwórz je w ustawieniach.",
-    "noneTeam": "Nie ma jeszcze tagów. Tworzy je administrator tablicy.",
+    "search": "Szukaj lub utwórz tag",
+    "noneAdmin": "Nie ma jeszcze tagów. Wpisz nazwę i utwórz pierwszy.",
+    "noneTeam": "Nie ma jeszcze tagów. Wpisz nazwę i utwórz pierwszy.",
     "noMatch": "Brak tagu o tej nazwie.",
     "manage": "Zarządzaj tagami",
     "tooMany": "Zgłoszenie może mieć maksymalnie {n} tagów.",
     "filter": "Tag",
     "all": "Wszystkie tagi",
     "noneForTag": "Nic nie ma tagu „{tag}”",
-    "noneForTagText": "Wybierz inny tag albo pokaż wszystko."
+    "noneForTagText": "Wybierz inny tag albo pokaż wszystko.",
+    "create": "Utwórz tag „{name}”",
+    "createHint": "Nowy tag zobaczy tylko zespół.",
+    "created": "Tag „{name}” utworzony i dodany."
   },
   "translate": {
     "action": "Przetłumacz",

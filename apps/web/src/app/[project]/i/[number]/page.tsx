@@ -452,7 +452,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               )}
               <TeamBlock title={t("tags")}>
                 {itemTagList.length > 0 && <TagList tags={itemTagList} />}
-                <TagPicker key={itemTagList.map((x) => x.id).join()} slug={slug} itemId={item.id} all={team.allTags} selected={itemTagList.map((x) => x.id)} admin={user?.role === "admin"} />
+                <TagPicker slug={slug} itemId={item.id} all={team.allTags} selected={itemTagList.map((x) => x.id)} admin={user?.role === "admin"} />
               </TeamBlock>
               {(team.github || links.some((l) => l.provider === "github")) && (
                 <TeamBlock title="GitHub">

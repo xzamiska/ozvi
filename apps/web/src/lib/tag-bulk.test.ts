@@ -1,0 +1,116 @@
+import { createDb, schema, withProject, withSystem } from "@ozvi/db";
+import { presets } from "@ozvi/theme";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+/**
+ * Tag actions the team runs from a list, against the real DB with the request context mocked:
+ * creating a tag from the picker, and adding/removing one tag on many items from the bulk bar.
+ * Covers the role gate (team only) and project scoping (another project's tags and items don't exist).
+ */
+
+process.env.OZVI_SESSION_SECRET ??= "test-session-secret-0123456789abcdef";
+process.env.OZVI_SECRET_KEY ??= "test-secret-key-0123456789abcdef-xyz";
+
+type User = typeof schema.users.$inferSelect;
+type Project = typeof schema.projects.$inferSelect;
+const me = vi.hoisted(() => ({ project: undefined as unknown, user: null as unknown }));
+
+vi.mock("./project", async (orig) => ({
+  ...(await orig<typeof import("./project")>()),
+  getCtx: async () => {
+    const user = me.user as User | null;
+    return { project: me.project, user, isTeam: user?.role === "team" || user?.role === "admin", plan: "self", locale: "sk", theme: undefined };
+  },
+}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined, set: () => {} }) }));
+vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw Object.assign(new Error("NEXT_REDIRECT"), { url }); }, notFound: () => { throw new Error("NEXT_NOT_FOUND"); } }));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (k: string, v?: Record<string, unknown>) => (v ? `${k} ${JSON.stringify(v)}` : k),
+}));
+
+const db = createDb(process.env.DATABASE_URL);
+const up = await db.execute(sql`select 1 from tags limit 0`).then(() => true, () => false);
+const run = Date.now().toString(36);
+
+const { createTagFromPicker } = await import("./tag-actions");
+const { createItemFor } = await import("./items");
+const tags = await import("./tags");
+
+describe.skipIf(!up)("team tagging from the list", () => {
+  let a: Project, b: Project;
+  let team: User, member: User, otherTeam: User;
+  let items: string[] = [];
+  let otherItem: string;
+
+  const as = (project: Project, user: User | null) => { me.project = project; me.user = user; };
+  const tagNames = async (project: Project, itemId: string) =>
+    ((await withProject(db, project.id, (tx) => tags.tagsByItem(tx, [itemId], true))).get(itemId) ?? []).map((t) => t.name);
+  const form = (sel: string[], fields: Record<string, string>) => {
+    const f = new FormData();
+    for (const s of sel) f.append("sel", s);
+    for (const [k, v] of Object.entries(fields)) f.set(k, v);
+    return f;
+  };
+
+  beforeAll(async () => {
+    await withSystem(db, async (tx) => {
+      const [w] = await tx.insert(schema.workspaces).values({ slug: `tagbulk-${run}`, name: "Tag bulk" }).returning();
+      [a, b] = (await tx.insert(schema.projects).values([
+        { workspaceId: w!.id, slug: `tagbulk-a-${run}`, name: "A", theme: presets.ozvi },
+        { workspaceId: w!.id, slug: `tagbulk-b-${run}`, name: "B", theme: presets.ozvi },
+      ]).returning()) as [Project, Project];
+      [team, member] = (await tx.insert(schema.users).values([
+        { projectId: a.id, externalId: "t", name: "Tím", email: "t@x.sk", role: "team" },
+        { projectId: a.id, externalId: "m", name: "Člen", email: "m@x.sk" },
+      ]).returning()) as [User, User];
+      [otherTeam] = (await tx.insert(schema.users).values([{ projectId: b.id, externalId: "t", name: "Tím B", email: "tb@x.sk", role: "team" }]).returning()) as [User];
+    });
+    const numbers = [
+      await createItemFor(a, member, { kind: "bug", title: "Faktúra sa neuloží", body: "", context: null, files: [] }),
+      await createItemFor(a, member, { kind: "bug", title: "Export padá", body: "", context: null, files: [] }),
+      await createItemFor(a, member, { kind: "idea", title: "Tmavý režim", body: "", context: null, files: [] }),
+    ];
+    items = await withProject(db, a.id, async (tx) => Promise.all(numbers.map(async (n) => (await tx.query.items.findFirst({ where: eq(schema.items.number, n) }))!.id)));
+    const nb = await createItemFor(b, otherTeam, { kind: "bug", title: "Iný projekt", body: "", context: null, files: [] });
+    otherItem = (await withProject(db, b.id, (tx) => tx.query.items.findFirst({ where: eq(schema.items.number, nb) })))!.id;
+  });
+  afterAll(async () => {
+    await withSystem(db, (tx) => tx.delete(schema.workspaces).where(eq(schema.workspaces.slug, `tagbulk-${run}`)));
+  });
+
+  it("the team creates a tag from the picker: team-only, put on the item; duplicates and members refused", async () => {
+    as(a, team);
+    const r = await createTagFromPicker(a.slug, items[0]!, "  Platby  ");
+    expect(r.error).toBeUndefined();
+    expect(r.tag).toMatchObject({ name: "Platby", public: false, color: "neutral" });
+    expect(r.tags?.map((t) => t.name)).toEqual(["Platby"]);
+    expect(await tagNames(a, items[0]!)).toEqual(["Platby"]);
+    // Same name in another case: already exists, nothing created.
+    expect((await createTagFromPicker(a.slug, items[1]!, "platby")).error).toMatch(/už existuje/);
+    expect(await tagNames(a, items[1]!)).toEqual([]);
+    // A customer can't create tags.
+    as(a, member);
+    expect((await createTagFromPicker(a.slug, items[1]!, "Spam")).error).toBe("teamOnly");
+    as(a, null);
+    expect((await createTagFromPicker(a.slug, items[1]!, "Spam")).error).toBe("teamOnly");
+    const names = (await withProject(db, a.id, (tx) => tags.listTags(tx, true))).map((t) => t.name);
+    expect(names).not.toContain("Spam");
+  });
+
+  it("creating from the picker can't reach another project's item, and a full item keeps no half-made tag", async () => {
+    as(a, team);
+    expect((await createTagFromPicker(a.slug, otherItem, "Cudzí")).error).toBe("itemMissing");
+    expect((await withProject(db, a.id, (tx) => tags.listTags(tx, true))).map((t) => t.name)).not.toContain("Cudzí");
+    // Fill item 3 up to the limit, then try to create one more: refused and rolled back.
+    const filler = await withProject(db, a.id, async (tx) => {
+      const out = [];
+      for (let i = 0; i < 8; i++) out.push(await tags.createTag(tx, a, { name: `Plný ${i}`, color: "neutral", public: true }));
+      return out;
+    });
+    await withProject(db, a.id, async (tx) => tags.setItemTags(tx, a, team, (await tx.query.items.findFirst({ where: eq(schema.items.id, items[2]!) }))!, filler.map((t) => t.id)));
+    expect((await createTagFromPicker(a.slug, items[2]!, "Deviaty")).error).toBeTruthy();
+    expect((await withProject(db, a.id, (tx) => tags.listTags(tx, true))).map((t) => t.name)).not.toContain("Deviaty");
+  });
+});
