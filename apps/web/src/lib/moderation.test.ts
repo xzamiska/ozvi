@@ -3,7 +3,7 @@ import { presets } from "@ozvi/theme";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  canDeleteComment, canEditComment, canEditPost, canSeePost, COMMENT_EDIT_WINDOW_MS, countLinks, looksLikeSpam, pendingReason, sameTitle,
+  canDeleteComment, canEditComment, canEditPost, canSeePost, COMMENT_EDIT_WINDOW_MS, countLinks, looksLikeSpam, moderationName, pendingReason, sameTitle,
 } from "./moderation-rules";
 
 process.env.OZVI_SESSION_SECRET ??= "test-session-secret-0123456789abcdef";
@@ -15,6 +15,15 @@ const other = { id: "o", role: "member" };
 const team = { id: "t", role: "team" };
 const admin = { id: "a", role: "admin" };
 const blocked = { id: "m", role: "member", blockedAt: new Date() };
+
+describe("who a moderation action names", () => {
+  it("the display name, else the e-mail; the generic word only without both", () => {
+    expect(moderationName("Jana", "jana@x.sk", "Používateľ")).toBe("Jana");
+    expect(moderationName(null, "jana@x.sk", "Používateľ")).toBe("jana@x.sk");
+    expect(moderationName("  ", "jana@x.sk", "Používateľ")).toBe("jana@x.sk");
+    expect(moderationName(null, null, "Používateľ")).toBe("Používateľ");
+  });
+});
 
 describe("post edit rules", () => {
   const idea = { kind: "idea" as const, authorId: "m", status: "open", mergedIntoId: null, deletedAt: null };

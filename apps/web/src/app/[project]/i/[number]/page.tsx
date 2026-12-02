@@ -24,7 +24,7 @@ import { listProofs, readProof, visibleProof } from "@/lib/proof";
 import { Button } from "@/components/ui/button";
 import { VoteButton } from "@/components/VoteButton";
 import { CommentContent, ItemEditForm, ItemEditScope, ItemMenu, QueueActions, RestoreButton, WhenViewing } from "@/components/Moderation";
-import { canDeleteComment, canEditComment, canEditPost, isBlocked } from "@/lib/moderation-rules";
+import { canDeleteComment, canEditComment, canEditPost, isBlocked, moderationName } from "@/lib/moderation-rules";
 import { aiAvailable } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { ago, browserLabel } from "@/lib/format";
@@ -210,8 +210,9 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   const teamReplied = live.some((c) => !c.internal && (c.role === "team" || c.role === "admin"));
   const canEdit = canEditPost(item, user, teamReplied);
   const blocked = isBlocked(user);
-  const person = (id: string | null, name: string | null, role: string | null, isBlockedNow: boolean) =>
-    isTeam && id && id !== user?.id && role === "member" ? { id, name: name ?? b("user"), blocked: isBlockedNow } : null;
+  // Block dialog and toast name the person: display name, else the e-mail (never just "User", QA 2026-11-20).
+  const person = (id: string | null, name: string | null, email: string | null, role: string | null, isBlockedNow: boolean) =>
+    isTeam && id && id !== user?.id && role === "member" ? { id, name: moderationName(name, email, b("user")), blocked: isBlockedNow } : null;
 
   const events: JourneyEvent[] = [
     { type: "status", at: item.createdAt, status: ROUTE[item.kind][0]!, who: byline },
@@ -256,7 +257,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                 {!deleted && (
                   <span className="-my-1.5 ml-auto">
                     <ItemMenu slug={slug} itemId={item.id} kind={item.kind} canEdit={canEdit} team={isTeam}
-                      author={person(item.authorId, authorName, authorRole, authorBlocked)} listHref={`/${slug}/${bug ? "bugs" : "ideas"}`} />
+                      author={person(item.authorId, authorName, authorEmail, authorRole, authorBlocked)} listHref={`/${slug}/${bug ? "bugs" : "ideas"}`} />
                   </span>
                 )}
               </div>
@@ -390,7 +391,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       <CommentContent slug={slug} id={c.id} body={c.body} html={renderMarkdown(c.body, { slug, origin })} team={isTeam}
                         pending={c.pending ? (isTeam ? "team" : "author") : null}
                         canEdit={!deleted && canEditComment(c, user)} canDelete={!deleted && canDeleteComment(c, user)}
-                        author={person(c.authorId, c.name, c.role, !!c.blockedAt)}
+                        author={person(c.authorId, c.name, c.email, c.role, !!c.blockedAt)}
                         header={
                       <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
                         <strong className="font-semibold">{shown(c.authorId, c.name, c.email) ?? (teamMember ? b("teamMember") : b("user"))}</strong>
