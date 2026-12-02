@@ -124,6 +124,11 @@ test.describe("console overview and plan limits", () => {
     await expect(free).toContainText("1 projekt");
     await expect(free).toContainText("200 e-mailov mesačne");
     await expect(free).toContainText("Adresa na ozvi.io");
+    // The badge on Free is what the plan lacks, not a perk: a dash, not a tick; paid plans list its absence as the perk.
+    const badge = free.locator("li").filter({ hasText: "Na boarde je odznak „Ozvi“" });
+    await expect(badge.locator("svg.lucide-minus")).toHaveCount(1);
+    await expect(badge.locator("svg.lucide-check")).toHaveCount(0);
+    await expect(page.locator('[aria-labelledby="plan-pro"]')).toContainText("Board bez odznaku „Ozvi“");
     await expect(page.locator('[aria-labelledby="plan-pro"]')).toContainText("3 projekty");
     await expect(page.locator('[aria-labelledby="plan-studio"]')).toContainText("Neobmedzené projekty");
     // Prices are yearly by default, quarterly on the switch.
@@ -258,7 +263,10 @@ test.describe("console overview and plan limits", () => {
     const { ws } = await freeWorkspace(page);
     await setPaidPlan(ws, "pro");
     await page.goto(`/app/w/${ws}/plan`);
-    await page.getByRole("button", { name: "Zrušiť predplatné" }).click();
+    // Going to Free is the same action under the same name, on the Free card too (not "Prejsť na Free").
+    await expect(page.locator('[aria-labelledby="plan-free"]').getByRole("button", { name: "Zrušiť predplatné" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Prejsť na Free" })).toHaveCount(0);
+    await page.getByRole("region", { name: "Vaše predplatné" }).getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.waitForURL(/done=canceled/);
     await expect(page.getByText("Predplatné je zrušené", { exact: true })).toBeVisible();

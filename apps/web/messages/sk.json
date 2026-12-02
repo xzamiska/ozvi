@@ -1448,6 +1448,7 @@
       "newProject": "Nový projekt",
       "created": "Projekt {name} je založený.",
       "createdNext": "Ďalší krok: v nastaveniach prepojte prihlásenie a widget vo vašej aplikácii. Z boardu sa sem vrátite cez „Moje projekty“ v hlavičke.",
+      "createdWorkspace": "Podľa neho sme pomenovali aj váš priestor „{ws}“. Ak chcete iný názov (napríklad meno firmy), zmeňte ho v <link>nastaveniach priestoru</link>.",
       "setUp": "Nastaviť projekt",
       "openBoard": "Otvoriť board",
       "addName": "Doplňte svoje meno. Tím a používatelia ho uvidia pri vašich odpovediach namiesto e-mailu.",
@@ -1731,8 +1732,8 @@
       "fStorage": "{size} na prílohy",
       "fDomain": "Vlastná doména",
       "fOzviAddress": "Adresa na ozvi.io",
-      "fBadge": "Odznak „Ozvi“ na boarde",
-      "fNoBadge": "Bez odznaku",
+      "fBadge": "Na boarde je odznak „Ozvi“",
+      "fNoBadge": "Board bez odznaku „Ozvi“",
       "fAi": "AI duplicity a súhrny",
       "everyPlan": "MCP, GitHub, webhooky a SSO sú vo všetkých plánoch.",
       "memberNote": "Plán a platby mení vlastník priestoru.",
@@ -4124,7 +4125,7 @@
     "link": "Subdodávatelia"
   },
   "privacyKit": {
-    "title": "Spätná väzba k {name} (Ozvi)",
+    "title": "Spätná väzba k aplikácii {name} (Ozvi)",
     "sections": {
       "purpose": "Účel a právny základ",
       "data": "Aké údaje spracúvame",
@@ -4134,9 +4135,9 @@
       "storage": "Cookies a úložisko prehliadača"
     },
     "purpose": {
-      "intro": "Na zber spätnej väzby k {name} používame službu Ozvi: môžete nahlásiť chybu, navrhnúť nápad, hlasovať a komentovať a my vám dáme vedieť, keď sa zmení niečo, na čom ste sa podieľali.",
+      "intro": "Na zber spätnej väzby k aplikácii {name} používame službu Ozvi: môžete nahlásiť chybu, navrhnúť nápad, hlasovať a komentovať a my vám dáme vedieť, keď sa zmení niečo, na čom ste sa podieľali.",
       "bugs": "Hlásenia chýb: plnenie zmluvy, na základe ktorej našu službu používate (čl. 6 ods. 1 písm. b) GDPR).",
-      "ideas": "Nápady, hlasy, komentáre a e-mailové upozornenia: náš oprávnený záujem zlepšovať {name} podľa potrieb používateľov (čl. 6 ods. 1 písm. f) GDPR).",
+      "ideas": "Nápady, hlasy, komentáre a e-mailové upozornenia: náš oprávnený záujem zlepšovať aplikáciu {name} podľa potrieb používateľov (čl. 6 ods. 1 písm. f) GDPR).",
       "review": "[Navrhovaný právny základ: pred zverejnením ho porovnajte so svojím spracúvaním a túto poznámku odstráňte.]",
       "ai": "Niektoré funkcie využívajú umelú inteligenciu: {features}. Výsledok je vždy len návrh, ktorý skontroluje človek z nášho tímu; o vás automatizovane nerozhodujeme.",
       "aiSummaries": "zhrnutia diskusií pre náš tím",
@@ -4146,7 +4147,7 @@
     },
     "data": {
       "intro": "Podľa toho, čo používate, spracúvame:",
-      "sso": "vašu identitu z účtu v {name}: identifikátor používateľa, e-mailovú adresu, meno a profilový obrázok a, ak ich naša aplikácia odovzdá, údaje o vašom účte (napríklad plán alebo firmu), ktoré vidí len náš tím;",
+      "sso": "vašu identitu z účtu v aplikácii {name}: identifikátor používateľa, e-mailovú adresu, meno a profilový obrázok a, ak ich naša aplikácia odovzdá, údaje o vašom účte (napríklad plán alebo firmu), ktoré vidí len náš tím;",
       "oidc": "vašu identitu z našej prihlasovacej služby ({issuer}): identifikátor používateľa, e-mailovú adresu a meno;",
       "email": "vašu e-mailovú adresu a meno, ak sa na board prihlásite jednorazovým kódom z e-mailu;",
       "content": "čo nám pošlete: hlásenia chýb, nápady, komentáre, hlasy a prílohy;",
@@ -4211,7 +4212,7 @@
     },
     "storage": {
       "intro": "Widget spätnej väzby v našej aplikácii a board používajú len položky uvedené nižšie. Sú potrebné na funkcie, ktoré používate; nejde o sledovacie ani reklamné cookies.",
-      "whereWidget": "Widget v {name}",
+      "whereWidget": "Widget v aplikácii {name}",
       "whereBoard": "Board ({host})",
       "whereBoardTeam": "Board ({host}), len náš tím",
       "head": {

@@ -47,3 +47,8 @@ breaking: false
 - Widget a vložená roadmapa ukazujú stav nápadu rovnakými značkami ako board (napríklad Plánované je krúžok s bodkou, Vydané plný krúžok s fajkou), takže stav sa všade číta rovnako.
 - Poďakovanie za hlásenie vo widgete ukazuje celú trasu hlásenia ako board, vrátane poslednej zastávky „Overené“.
 - V ukážke na ozvi.io/demo na telefóne už tlačidlo widgetu neprekrýva ukážku boardu ani posledné tlačidlo v paneli „Toto by dostal tím“.
+- Po zmene e-mailu účtu ukazuje menu v hlavičke konzoly hneď novú adresu, nie starú.
+- Keď prvý projekt založí aj nový priestor, konzola povie, že priestor dostal meno podľa projektu, a odkáže na nastavenia priestoru, kde ho premenujete.
+- V Pláne a využití už odznak Ozvi na pláne Free nevyzerá ako výhoda: Free má pri ňom pomlčku namiesto fajky a platené plány uvádzajú, že board je bez odznaku.
+- Prechod na Free sa v Pláne a využití volá všade rovnako, „Zrušiť predplatné“: na tlačidle, v potvrdení, v hláške aj v e-maile.
+- Dlhý názov projektu sa v menu konzoly na telefóne skráti namiesto toho, aby pretiekol cez okraj. Celý názov ukáže prejdenie myšou.

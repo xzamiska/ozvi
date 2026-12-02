@@ -11,6 +11,10 @@ test.describe("console sign-in and first project", () => {
     await expect(page).toHaveURL(/\/app\/new/);
     const slug = uniq("proj").toLowerCase();
     await createProject(page, "E2E projekt", slug);
+    // The first project also founded the workspace, named after it: the banner says so and links to rename it.
+    const banner = page.getByRole("status").filter({ hasText: "Projekt E2E projekt je založený." });
+    await expect(banner).toContainText("Podľa neho sme pomenovali aj váš priestor „E2E projekt“.");
+    await expect(banner.getByRole("link", { name: "nastaveniach priestoru" })).toHaveAttribute("href", /\/app\/w\/[0-9a-f-]{36}\/settings$/);
     await page.getByRole("link", { name: "Otvoriť board" }).first().click();
     await expect(page).toHaveURL(new RegExp(`/${slug}(/ideas)?$`));
     await expect(page.getByRole("heading", { level: 1, name: "Nápady" })).toBeVisible();
@@ -90,5 +94,28 @@ test.describe("console sign-in and first project", () => {
     await expect(hint).toContainText(`V tomto priestore už je projekt „Dvojča“ (e2e.localhost:3410/${first})`);
     await page.getByLabel("Názov aplikácie").fill("Dvojča 2");
     await expect(hint).toHaveCount(0);
+  });
+
+  test("a long project name is cut off in the phone drawer, with the full name on hover", async ({ page }) => {
+    await consoleLogin(page, email("longname"));
+    const name = "Veľmi dlhý názov projektu, ktorý sa do menu nezmestí";
+    await createProject(page, name, uniq("long").toLowerCase());
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Menu" }).click();
+    const drawer = page.getByRole("dialog", { name: "Menu konzoly" });
+    const link = drawer.getByRole("link", { name: new RegExp(name) });
+    await expect(link).toHaveAttribute("title", name);
+    const [box, inner] = [await drawer.boundingBox(), await link.boundingBox()];
+    expect(inner!.x + inner!.width).toBeLessThanOrEqual(box!.x + box!.width);
+    // Nothing in the drawer scrolls sideways.
+    expect(await drawer.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  });
+
+  test("the look presets are named in the console's language", async ({ page }) => {
+    await consoleLogin(page, email("presets-en"));
+    await page.goto("/app/new?hl=en");
+    const look = page.getByRole("group", { name: "Look" });
+    for (const name of ["Ozvi", "Graphite", "Forest", "Plum"]) await expect(look.getByText(name, { exact: true })).toBeVisible();
+    await expect(look.getByText("Grafit", { exact: true })).toHaveCount(0);
   });
 });

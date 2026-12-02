@@ -23,7 +23,8 @@ describe("comparison pages", () => {
         const c = compareContent(id, l);
         const html = renderToStaticMarkup((await ComparePage({ id, locale: l })) as ReactElement);
         expect(html).toContain(">" + c.h1 + "</h1>");
-        expect(html).toContain(l === "sk" ? "Údaje o konkurencii k novembru 2026" : "Competitor details as of November 2026");
+        // Dated once per page (under the table), not in the hero, the caption and the sources again.
+        expect(html.split(l === "sk" ? "Údaje o konkurencii k novembru 2026" : "Competitor details as of November 2026")).toHaveLength(2);
         const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]!);
         expect(ld["@type"]).toBe("FAQPage");
         expect(ld.mainEntity).toHaveLength(c.faq.length);

@@ -64,6 +64,10 @@ export default async function Overview({ params, searchParams }: { params: Promi
             <div className="grid gap-0.5">
               <p className="text-[14.5px] font-semibold">{t("created", { name: fresh.name })}</p>
               <p className="text-[13.5px] text-muted-foreground">{t("createdNext")}</p>
+              {/* The first project also founded the workspace, named after it: say so, and where to rename it. */}
+              {owner && ws.projects.length === 1 && ws.name === fresh.name && (
+                <p className="text-[13.5px] text-muted-foreground">{t.rich("createdWorkspace", { ws: ws.name, link: (chunks) => <Link href={`/app/w/${ws.id}/settings`} className="oz-link">{chunks}</Link> })}</p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm"><a href={`/app/open/${fresh.slug}?to=admin`}>{t("setUp")}</a></Button>
