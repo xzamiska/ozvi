@@ -440,11 +440,11 @@ test.describe("board settings: sign-in, domain, people", () => {
     await sso.getByRole("button", { name: "Zapnúť SSO" }).click();
     const box = sso.getByRole("status").filter({ hasText: "Skopírujte si ho teraz" });
     await expect(box).toContainText("SSO je zapnuté. Skopírujte si ho teraz, druhýkrát ho neuvidíte.");
-    await expect(box).toContainText("Ukážeme ho len teraz, uložte si ho.");
     const first = (await box.locator("code").first().textContent())!.trim();
     expect(first.length).toBeGreaterThan(20);
+    // "You won't see it again" is said once, in the box: not again under the secret nor in the status line (QA P3).
+    await expect(sso.getByText(/druhýkrát ho neuvidíte|Ukážeme ho len teraz|nevieme znova zobraziť/)).toHaveCount(1);
     // Regression (f38770f): without a reload the block already says SSO is on and offers rotation, not "Zapnúť SSO".
-    await expect(sso.getByText("Secret ukladáme len zašifrovaný, preto ho nevieme znova zobraziť.")).toBeVisible();
     await expect(sso.getByRole("button", { name: "Vygenerovať nový secret…" })).toBeVisible();
     await expect(sso.getByRole("button", { name: "Zapnúť SSO" })).toHaveCount(0);
     await expect(page.locator("#start")).toContainText("Hotovo");

@@ -487,7 +487,6 @@
         "newActive": "Nový secret je aktívny.",
         "setA": "Nastavte ho v aplikácii ako",
         "oldGone": " Starý secret prestal platiť.",
-        "onlyNow": " Ukážeme ho len teraz, uložte si ho.",
         "rotate": "Vygenerovať nový secret…",
         "rotateTitle": "Vygenerovať nový SSO secret?",
         "rotateText": "Starý secret prestane platiť hneď. Kým nový nenastavíte v aplikácii ako OZVI_SSO_SECRET, prihlásenie z aplikácie nebude fungovať.",

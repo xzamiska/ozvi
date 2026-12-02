@@ -487,7 +487,6 @@
         "newActive": "The new secret is active.",
         "setA": "Set it in your app as",
         "oldGone": " The old secret no longer works.",
-        "onlyNow": " We only show it now, so save it.",
         "rotate": "Generate a new secret…",
         "rotateTitle": "Generate a new SSO secret?",
         "rotateText": "The old secret stops working right away. Until you set the new one in your app as OZVI_SSO_SECRET, sign-in from your app won’t work.",

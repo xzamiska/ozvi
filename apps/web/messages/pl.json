@@ -487,7 +487,6 @@
         "newActive": "Nowy sekret jest aktywny.",
         "setA": "Ustaw go w swojej aplikacji jako",
         "oldGone": " Stary sekret już nie działa.",
-        "onlyNow": " Pokazujemy go tylko teraz, więc go zapisz.",
         "rotate": "Wygeneruj nowy sekret…",
         "rotateTitle": "Wygenerować nowy sekret SSO?",
         "rotateText": "Stary sekret natychmiast przestanie działać. Dopóki nie ustawisz nowego w aplikacji jako OZVI_SSO_SECRET, logowanie z twojej aplikacji nie będzie działać.",

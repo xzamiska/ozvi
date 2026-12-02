@@ -176,15 +176,17 @@ export function SecretForm({ slug, hasSecret }: { slug: string; hasSecret: boole
   }, {});
   return (
     <div className="grid gap-4">
-      <p className="text-[14px]">
-        {hasSecret
-          ? <><span className="font-semibold text-success">{t("on")}</span> <span className="text-muted-foreground">{t("onText")}</span></>
-          : <span className="text-muted-foreground">{t("off")}</span>}
-      </p>
-      {state.secret && (
+      {/* "Shown only now" is said once, in the box with the fresh secret; the status line would repeat it. */}
+      {state.secret ? (
         <SecretBox title={state.replaced ? t("newActive") : t("on")} secret={state.secret}>
-          {t("setA")} <code className="font-mono">OZVI_SSO_SECRET</code>.{state.replaced ? t("oldGone") : t("onlyNow")}
+          {t("setA")} <code className="font-mono">OZVI_SSO_SECRET</code>.{state.replaced ? t("oldGone") : null}
         </SecretBox>
+      ) : (
+        <p className="text-[14px]">
+          {hasSecret
+            ? <><span className="font-semibold text-success">{t("on")}</span> <span className="text-muted-foreground">{t("onText")}</span></>
+            : <span className="text-muted-foreground">{t("off")}</span>}
+        </p>
       )}
       {!state.secret && <Result error={state.error} />}
       {hasSecret ? (

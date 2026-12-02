@@ -487,7 +487,6 @@
         "newActive": "Az új titkos kulcs aktív.",
         "setA": "Állítsd be az alkalmazásodban ezen a néven:",
         "oldGone": " A régi titkos kulcs már nem működik.",
-        "onlyNow": " Csak most mutatjuk meg, ezért mentsd el.",
         "rotate": "Új titkos kulcs generálása…",
         "rotateTitle": "Új SSO-titkos kulcsot generálsz?",
         "rotateText": "A régi titkos kulcs azonnal megszűnik működni. Amíg az újat be nem állítod az alkalmazásodban OZVI_SSO_SECRET néven, az alkalmazásodból történő bejelentkezés nem fog működni.",
