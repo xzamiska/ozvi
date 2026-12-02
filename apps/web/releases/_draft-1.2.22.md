@@ -5,6 +5,7 @@ breaking: false
 ### Pre všetkých
 - Známe chyby: keď chyba trápi viac ľudí, tím ju v časti „Pre tím“ zverejní pod vlastným názvom a s krátkou poznámkou (napríklad ako ju zatiaľ obísť). Zákazníci ju uvidia v Chybách a pri písaní hlásenia, kliknú „Mám ten istý problém“ a ich hlásenie sa rovno pripojí. Keď chybu opravíte, dostanú e-mail všetci pripojení. Zákazníci nikdy nevidia pôvodné hlásenie, jeho prílohy ani technické údaje, len text, ktorý tím napísal. Funguje to aj vo widgete: keď zákazník v aplikácii píše, čo nefunguje, ponúkne mu známe chyby s podobným názvom a jeho hlásenie aj so screenshotom sa pripojí jedným klikom.
 - AI preklady lepšie trafia význam krátkych textov: model vie, na ktorom boarde príspevok je, a pri komentári aj nápad, na ktorý odpovedá. „Áno, prosím“ pod nápadom „Export faktúr do CSV“ sa tak preloží v správnom zmysle.
+- Zákazníci aj tím si v „Moje údaje“ nastavia meno, ktoré ostatní vidia pri ich nápadoch, komentároch a v histórii. Ak meno posiela vaša aplikácia cez SSO, platí jej meno a v „Moje údaje“ sa nedá prepísať. Bez mena ostatní vidia „Používateľ“, nikdy e-mailovú adresu.
 
 ### Opravy
 - Text napísaný do formulára nového nápadu ešte pred úplným načítaním stránky sa už nestratí.

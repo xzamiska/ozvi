@@ -4,6 +4,7 @@ import { Ban, Check, Hourglass, Lock, MessagesSquare, Trash2 } from "lucide-reac
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { avatarSeed, publicName, shownName } from "@/lib/display-name";
 import { CommentForm } from "@/components/CommentForm";
 import { ConfirmFix } from "@/components/ConfirmFix";
 import { Gallery } from "@/components/Gallery";
@@ -190,8 +191,9 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   // Ideas Ozvi filed from customer feedback have no person as author (the customers are voters, team-only).
   const system = isSystemItem(item);
   // Without a name: the team sees the e-mail (it has it anyway), the author sees "You", everyone else "User".
+  // (lib/display-name.ts) An e-mail-like stored name counts as none for customers.
   const shown = (id: string | null, name: string | null, email: string | null) =>
-    name ?? (isTeam && email ? email : id && id === user?.id ? b("you") : null);
+    shownName({ id, name, email }, { id: user?.id, team: isTeam }, b("you"));
   const byline = system ? b("fromCustomers") : shown(item.authorId, authorName, authorEmail);
   const ctx = (item.context ?? {}) as Record<string, string>;
   const seen = isTeam ? similarSeenOf(item) : null;
@@ -209,7 +211,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
 
   const events: JourneyEvent[] = [
     { type: "status", at: item.createdAt, status: ROUTE[item.kind][0]!, who: byline },
-    ...history.map((h): JourneyEvent => ({ type: "status", at: h.at, status: h.to, version: h.version, who: h.who, sub: h.sub ? subName.get(h.sub) : null,
+    ...history.map((h): JourneyEvent => ({ type: "status", at: h.at, status: h.to, version: h.version, who: isTeam ? h.who : publicName(h.who), sub: h.sub ? subName.get(h.sub) : null,
       proof: visibleProof(readProof(h.proof), item.kind, isTeam), reopened: isReopenedByReporter(h, item) })),
     // A merged duplicate ends in "Merged into #n" (not the closed status the merge stored); another
     // reporter's bug keeps the original's number private.
@@ -220,7 +222,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
     : item.status !== ROUTE[item.kind][0] && history.at(-1)?.to !== item.status
       ? [{ type: "status", at: item.updatedAt, status: item.status, version: item.fixedInVersion } as JourneyEvent] : []),
     ...live.filter((c) => !c.internal && (c.role === "team" || c.role === "admin"))
-      .map((c): JourneyEvent => ({ type: "reply", at: c.createdAt, who: c.name, commentId: c.id })),
+      .map((c): JourneyEvent => ({ type: "reply", at: c.createdAt, who: shown(c.authorId, c.name, c.email) ?? b("teamMember"), commentId: c.id })),
     ...(isTeam ? links.map((l): JourneyEvent => ({ type: "link", at: l.createdAt, provider: l.provider, ref: l.ref, url: l.url, state: l.state })) : []),
     ...releases.map((r): JourneyEvent => ({ type: "release", at: r.at!, title: r.title, href: changelogEntryUrl(`/${slug}`, r.id) })),
   ];
@@ -260,7 +262,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               <div className="mt-3 flex items-center gap-2 text-[13.5px] text-muted-foreground">
                 {system
                   ? <span className="inline-grid size-6 shrink-0 place-items-center rounded-full border bg-muted text-muted-foreground" aria-hidden><MessagesSquare className="size-3.5" /></span>
-                  : <Avatar name={authorName ?? authorEmail} url={authorAvatar} size={24} />}
+                  : <Avatar name={avatarSeed({ name: authorName, email: authorEmail }, isTeam)} url={authorAvatar} size={24} />}
                 <span className="font-medium text-foreground">{byline ?? b("user")}</span>
                 <time dateTime={item.createdAt.toISOString()} title={item.createdAt.toLocaleString(tag)}>{ago(item.createdAt, locale)}</time>
                 {item.editedAt && <Edited at={item.editedAt} label={m("edited")} tag={tag} />}
@@ -378,8 +380,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                 }
                 return (
                   <li key={c.id} id={`c-${c.id}`} className="grid scroll-mt-24 grid-cols-[32px_1fr] gap-3">
-                    {/* Same initial and hue as the header avatar (name, else e-mail); the e-mail itself is never shown. */}
-                    <Avatar name={c.name ?? c.email} url={c.avatarUrl} size={32} />
+                    {/* Same initial and hue as the header avatar; drawn from the e-mail only for the team. */}
+                    <Avatar name={avatarSeed(c, isTeam)} url={c.avatarUrl} size={32} />
                     <div className={cn("min-w-0 rounded-xl border bg-surface px-4 py-3", (c.internal || c.pending) && "border-dashed bg-st-ack/6", teamMember && !c.internal && "border-brand-line")}>
                       <CommentContent slug={slug} id={c.id} body={c.body} html={renderMarkdown(c.body, { slug, origin })} team={isTeam}
                         pending={c.pending ? (isTeam ? "team" : "author") : null}
@@ -388,7 +390,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                         header={
                       <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
                         <strong className="font-semibold">{shown(c.authorId, c.name, c.email) ?? (teamMember ? b("teamMember") : b("user"))}</strong>
-                        {teamMember && c.name && <span className="rounded-sm bg-brand-soft px-1.5 py-px text-[11.5px] font-semibold text-brand-text">{t("teamBadge")}</span>}
+                        {teamMember && publicName(c.name) && <span className="rounded-sm bg-brand-soft px-1.5 py-px text-[11.5px] font-semibold text-brand-text">{t("teamBadge")}</span>}
                         {c.internal && <span className="inline-flex items-center gap-1 rounded-sm bg-st-ack/12 px-1.5 py-px text-[11.5px] font-semibold text-st-ack"><Lock className="size-3" />{t("internal")}</span>}
                         {c.pending && <span className="inline-flex items-center gap-1 rounded-sm bg-st-ack/12 px-1.5 py-px text-[11.5px] font-semibold text-st-ack"><Hourglass className="size-3" aria-hidden />{b("pendingBadge")}</span>}
                         <time className="text-muted-foreground" dateTime={c.createdAt.toISOString()} title={c.createdAt.toLocaleString(tag)}>{ago(c.createdAt, locale)}</time>

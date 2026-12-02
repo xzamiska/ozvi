@@ -7,7 +7,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "next-intl";
-import { deleteWholeProject, eraseMyData, type PrivacyState } from "@/lib/privacy-actions";
+import { deleteWholeProject, eraseMyData, saveBoardName, type NameState, type PrivacyState } from "@/lib/privacy-actions";
+import { NAME_MAX } from "@/lib/display-name";
 import { Result } from "./settings";
 
 export function EraseMeForm({ slug }: { slug: string }) {
@@ -63,5 +64,28 @@ export function DeleteProjectForm({ slug }: { slug: string }) {
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** "My data" → the name others see on the board ("Uložiť meno"). Empty clears it. */
+export function BoardNameForm({ slug, name }: { slug: string; name: string }) {
+  const [state, action, pending] = useActionState<NameState, FormData>((p, f) => saveBoardName(slug, p, f), {});
+  const t = useTranslations("board.me");
+  // Controlled and reset to the saved name when it arrives (the server tidies spaces), without a remount
+  // that would drop the "saved" message.
+  const [value, setValue] = useState(name);
+  const [saved, setSaved] = useState(name);
+  if (saved !== name) { setSaved(name); setValue(name); }
+  return (
+    <form action={action} className="grid gap-3">
+      <div className="grid gap-1.5">
+        <Label htmlFor="board-name" className="text-[14px] font-medium">{t("nameLabel")}</Label>
+        <Input id="board-name" name="name" value={value} onChange={(e) => setValue(e.target.value)} maxLength={NAME_MAX}
+          autoComplete="name" placeholder={t("namePlaceholder")} aria-describedby="board-name-hint" className="h-10 bg-surface sm:max-w-sm" />
+        <p id="board-name-hint" className="text-[13px] text-muted-foreground">{t("nameHint", { max: NAME_MAX })}</p>
+      </div>
+      <Result error={state.error} ok={state.ok} />
+      <div><Button type="submit" disabled={pending} aria-busy={pending || undefined}>{pending ? t("nameSaving") : t("nameSave")}</Button></div>
+    </form>
   );
 }

@@ -13,6 +13,7 @@ import { deleteProject, eraseMe } from "./privacy";
 import { cookieName } from "./session";
 import { getTranslations } from "next-intl/server";
 import { boardUserIsOwner } from "./workspace";
+import { checkBoardName, NAME_MAX } from "./display-name";
 
 export interface PrivacyState { error?: string }
 
@@ -64,4 +65,27 @@ export async function setTeamMail(slug: string, form: FormData) {
       .where(and(eq(schema.emails.userId, user.id), eq(schema.emails.status, "deferred")));
   });
   revalidatePath(`/${slug}/me`);
+}
+
+export interface NameState { error?: string; ok?: string }
+
+/**
+ * "My data" → "Uložiť meno": the name others see at this person's ideas and comments. The text is untrusted
+ * (checkBoardName). A name the host app (or the Ozvi console) sends wins and is not editable here: it would be
+ * overwritten at the next sign-in (rules in lib/display-name.ts). Blocked people keep their current name.
+ */
+export async function saveBoardName(slug: string, _: NameState, form: FormData): Promise<NameState> {
+  const { project, user, locale } = await getCtx(slug);
+  const t = await getTranslations({ locale, namespace: "board.me" });
+  if (!user) return { error: (await getTranslations({ locale, namespace: "errors" }))("signInAgain") };
+  if (user.nameFromApp) return { error: t("nameError.fromApp", { app: project.name }) };
+  if (user.blockedAt) return { error: t("nameError.blocked") };
+  const checked = checkBoardName(form.get("name"));
+  if (!checked.ok) return { error: t(`nameError.${checked.error}`, { max: NAME_MAX }) };
+  const [saved] = await withProject(db, project.id, (tx) => tx.update(schema.users).set({ name: checked.name })
+    .where(and(eq(schema.users.id, user.id), eq(schema.users.nameFromApp, false))).returning({ id: schema.users.id }));
+  // Raced with a sign-in that brought the app's name.
+  if (!saved) return { error: t("nameError.fromApp", { app: project.name }) };
+  revalidatePath(`/${slug}`, "layout");
+  return { ok: t(checked.name ? "nameSaved" : "nameCleared") };
 }

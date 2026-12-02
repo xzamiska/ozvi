@@ -10,6 +10,7 @@ import { ago } from "@/lib/format";
 import { markdownExcerpt } from "@/lib/markdown";
 import { VoteButton, type VoteMode } from "./VoteButton";
 import { TranslatedTitle } from "./ozvi/Translate";
+import { publicName } from "@/lib/display-name";
 
 export interface Row {
   id: string; number: number; kind: "bug" | "idea"; title: string; body: string; status: string;
@@ -102,7 +103,7 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
           )}
           {row.pending && <span className="inline-flex shrink-0 items-center gap-1 font-medium text-st-ack"><Hourglass className="size-3.5" aria-hidden />{t("pendingBadge")}</span>}
           {!!row.pendingComments && <span className="inline-flex shrink-0 items-center gap-1 font-medium text-st-ack"><Hourglass className="size-3.5" aria-hidden />{t("pendingComments", { n: row.pendingComments })}</span>}
-          <span className="min-w-0 truncate max-sm:hidden">{row.system ? t("fromCustomers") : row.authorName ?? row.authorEmail ?? t("user")}</span>
+          <span className="min-w-0 truncate max-sm:hidden">{row.system ? t("fromCustomers") : publicName(row.authorName) ?? row.authorEmail ?? t("user")}</span>
           <time className="shrink-0" dateTime={row.createdAt.toISOString()}>{ago(row.createdAt, locale)}</time>
           {row.comments > 0 && (
             <span className="inline-flex shrink-0 items-center gap-1" aria-label={t("comments", { n: row.comments })}>
