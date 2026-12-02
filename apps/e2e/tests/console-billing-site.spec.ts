@@ -707,6 +707,27 @@ test.describe("public site", () => {
     expect(card.y).toBeGreaterThan(app.y + app.height);
   });
 
+  // QA 2026-11-20 (P3): on a phone the widget's launcher sat on top of the demo board overlay and over the team preview's last button.
+  test("/demo on a phone: the widget launcher covers neither the team preview nor the board @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/demo");
+    const launcher = page.locator("ozvi-widget").locator("button.launch");
+    await expect(launcher).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const card = (await page.locator("[data-demo-inspector] aside").boundingBox())!;
+    const fab = (await launcher.boundingBox())!;
+    expect(card.y + card.height, "team preview ends above the launcher").toBeLessThanOrEqual(fab.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("ozvi-demo-open", { detail: { path: "/ideas" } })));
+    const board = page.getByRole("dialog", { name: "Ukážka boardu" });
+    await expect(board).toBeVisible();
+    // What is painted where the launcher sits is the board, not the widget.
+    const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('[role="dialog"][aria-modal="true"]'), [fab.x + fab.width / 2, fab.y + fab.height / 2]);
+    expect(onTop).toBe(true);
+    await expect(board.getByRole("button", { name: "Zavrieť ukážku" })).toBeInViewport();
+  });
+
   test("Slovak-only legal pages say so in the reader's language; Slovak readers get no note", async ({ page }) => {
     await page.goto("/terms");
     await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();

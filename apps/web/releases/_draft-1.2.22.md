@@ -46,3 +46,4 @@ breaking: false
 - Pri zakladaní projektu konzola upozorní, ak už v priestore je projekt s rovnakým menom (založiť ho môžete, líšia sa adresou).
 - Widget a vložená roadmapa ukazujú stav nápadu rovnakými značkami ako board (napríklad Plánované je krúžok s bodkou, Vydané plný krúžok s fajkou), takže stav sa všade číta rovnako.
 - Poďakovanie za hlásenie vo widgete ukazuje celú trasu hlásenia ako board, vrátane poslednej zastávky „Overené“.
+- V ukážke na ozvi.io/demo na telefóne už tlačidlo widgetu neprekrýva ukážku boardu ani posledné tlačidlo v paneli „Toto by dostal tím“.

@@ -61,8 +61,9 @@ export async function PublicDemo({ locale }: { locale: Locale }) {
       </header>
       {/* minmax(0,1fr) on phones too: an implicit column grows to the widest content (the host app card) and overflows.
           The team preview sits on the LEFT on wide screens (below the app on phones): the widget and its panel live
-          bottom-right, and its "thank you" panel used to cover the preview right when it fills in. */}
-      <main id="main" tabIndex={-1} className="oz-frame grid grid-cols-[minmax(0,1fr)] gap-8 py-10 lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start">
+          bottom-right, and its "thank you" panel used to cover the preview right when it fills in. On phones the bottom
+          padding keeps the widget's launcher (bottom right, 64 px) off the preview's last button. */}
+      <main id="main" tabIndex={-1} className="oz-frame grid grid-cols-[minmax(0,1fr)] gap-8 pt-10 pb-28 lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:pb-10">
         <div className="min-w-0">
           <h1 className="max-w-[22ch] text-[34px] leading-tight font-semibold tracking-[-0.035em]">{t("title")}</h1>
           <ol className="mt-4 grid max-w-[60ch] gap-1.5 text-[15px] leading-relaxed text-muted-foreground">
