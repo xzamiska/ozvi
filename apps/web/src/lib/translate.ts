@@ -247,11 +247,25 @@ export async function translateFor(db: Db, opts: {
     }));
   }
   if (fresh.length) {
-    await withProject(db, project.id, (tx) => tx.insert(ct).values(fresh.map((f) => ({
-      projectId: project.id, subject: f.subject, subjectId: f.id, sourceHash: f.hash, targetLocale: target,
-      sourceLocale: f.sourceLocale, title: f.title, body: f.body, model: f.model,
-    }))).onConflictDoNothing());
-    result.translations.push(...fresh.map(({ hash: _h, ...t }) => t));
+    // The model call takes seconds: the post may have been deleted, hidden or edited meanwhile. Lock the posts
+    // (a delete waits for this transaction, then removes what it stored) and keep only what is still readable in
+    // the version that was translated.
+    const kept = await withProject(db, project.id, async (tx) => {
+      const ids = (s: Subject) => fresh.filter((f) => f.subject === s).map((f) => f.id);
+      if (ids("item").length) await tx.select({ id: items.id }).from(items).where(inArray(items.id, ids("item"))).for("share");
+      if (ids("comment").length) await tx.select({ id: comments.id }).from(comments).where(inArray(comments.id, ids("comment"))).for("share");
+      if (ids("changelog").length) await tx.select({ id: changelogEntries.id }).from(changelogEntries).where(inArray(changelogEntries.id, ids("changelog"))).for("share");
+      const now = new Map((await readableSources(tx, project, viewer, fresh)).map((s) => [s.id, sourceHash(s.title, s.body)]));
+      const keep = fresh.filter((f) => now.get(f.id) === f.hash);
+      if (keep.length) {
+        await tx.insert(ct).values(keep.map((f) => ({
+          projectId: project.id, subject: f.subject, subjectId: f.id, sourceHash: f.hash, targetLocale: target,
+          sourceLocale: f.sourceLocale, title: f.title, body: f.body, model: f.model,
+        }))).onConflictDoNothing();
+      }
+      return keep;
+    });
+    result.translations.push(...kept.map(({ hash: _h, ...t }) => t));
   }
   return result;
 }
