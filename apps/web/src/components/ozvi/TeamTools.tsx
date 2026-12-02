@@ -121,7 +121,7 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
           <div className="grid gap-1">
             <Label htmlFor="status-note" className="text-[13px]">{t("note")}</Label>
             <Textarea id="status-note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={5000} className="min-h-14 text-[13.5px]" />
-            <p className="text-[12px] text-muted-foreground">{mail ? t("noteHint") : t("noteNoMail")}</p>
+            <p className="text-[12px] text-muted-foreground">{t(mail ? "noteHint" : "noteNoMail", { kind })}</p>
           </div>
         </div>
       )}
