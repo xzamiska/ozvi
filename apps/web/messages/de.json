@@ -88,6 +88,7 @@
       "appPlaceholder": "z. B. Terminbuch",
       "address": "Adresse des Boards",
       "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
+      "sameName": "In diesem Arbeitsbereich gibt es bereits ein Projekt „{name}“ ({address}). Sie können fortfahren, die Adresse unterscheidet beide.",
       "boardAt": "Das Board wird erreichbar sein unter ",
       "workspace": "Workspace",
       "look": "Aussehen",

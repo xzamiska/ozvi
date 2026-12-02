@@ -88,6 +88,7 @@
       "appPlaceholder": "Np. Rezerwacje",
       "address": "Adres tablicy",
       "slugHint": "Małe litery, cyfry i łączniki.",
+      "sameName": "W tej przestrzeni jest już projekt „{name}” ({address}). Możesz kontynuować, rozróżnisz je po adresie.",
       "boardAt": "Tablica będzie dostępna pod adresem ",
       "workspace": "Przestrzeń robocza",
       "look": "Wygląd",

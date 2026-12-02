@@ -88,6 +88,7 @@
       "appPlaceholder": "Pl. Foglaló",
       "address": "Tábla címe",
       "slugHint": "Kisbetűk, számjegyek és kötőjelek.",
+      "sameName": "Ebben a munkaterületben már van „{name}” nevű projekt ({address}). Folytathatja, a cím alapján megkülönböztethetők.",
       "boardAt": "A tábla címe: ",
       "workspace": "Munkaterület",
       "look": "Megjelenés",

@@ -43,3 +43,4 @@ breaking: false
 - Doručovanie v konzole ukazuje aj pozvánky do priestoru a prihlasovacie kódy (komu a kedy odišli, nikdy samotný kód ani odkaz). Pri konzolových kódoch len pre členov a pozvaných ľudí priestoru.
 - Upozornenia, že priestor minul 80 % alebo celý mesačný limit e-mailov či prekladov, sú tiež v Doručovaní, a zlyhané e-maily priestoru sa rátajú do čísla pri Doručovaní.
 - Preklad komentára, ktorý niekto zmazal práve počas prekladania, sa už neuloží.
+- Pri zakladaní projektu konzola upozorní, ak už v priestore je projekt s rovnakým menom (založiť ho môžete, líšia sa adresou).

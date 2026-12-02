@@ -79,4 +79,16 @@ test.describe("console sign-in and first project", () => {
     expect(alert!.y).toBeLessThan(looks!.y);
     await expect(page).toHaveURL(/\/app\/new/);
   });
+
+  test("a second project with the same name in the workspace is pointed out, not refused", async ({ page }) => {
+    await consoleLogin(page, email("twins"));
+    const first = uniq("twin").toLowerCase();
+    await createProject(page, "Dvojča", first);
+    await page.goto("/app/new");
+    await page.getByLabel("Názov aplikácie").fill("dvojca");
+    const hint = page.locator("form").getByRole("status").filter({ hasText: "V tomto priestore už je projekt" });
+    await expect(hint).toContainText(`V tomto priestore už je projekt „Dvojča“ (e2e.localhost:3410/${first})`);
+    await page.getByLabel("Názov aplikácie").fill("Dvojča 2");
+    await expect(hint).toHaveCount(0);
+  });
 });

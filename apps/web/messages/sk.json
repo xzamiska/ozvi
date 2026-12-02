@@ -88,6 +88,7 @@
       "appPlaceholder": "Napr. Rezervačka",
       "address": "Adresa boardu",
       "slugHint": "Malé písmená, číslice a pomlčky.",
+      "sameName": "V tomto priestore už je projekt „{name}“ ({address}). Môžete pokračovať, oba budete rozlišovať podľa adresy.",
       "boardAt": "Board bude na adrese ",
       "workspace": "Priestor",
       "look": "Vzhľad",

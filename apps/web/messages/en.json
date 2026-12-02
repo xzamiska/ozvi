@@ -88,6 +88,7 @@
       "appPlaceholder": "e.g. Bookly",
       "address": "Board address",
       "slugHint": "Lowercase letters, digits and hyphens.",
+      "sameName": "This workspace already has a project called “{name}” ({address}). You can go ahead; the address tells them apart.",
       "boardAt": "The board will live at ",
       "workspace": "Workspace",
       "look": "Look",
