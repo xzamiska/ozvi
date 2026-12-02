@@ -480,8 +480,13 @@ test.describe("public board", () => {
 
     const excerpt = page.getByText("Popis, ktorý husté riadky skryjú.").first();
     await expect(excerpt).toBeVisible();
-    await page.getByRole("button", { name: "Husté riadky" }).click();
-    await expect(page.getByRole("button", { name: "Husté riadky" })).toHaveAttribute("aria-pressed", "true");
+    const dense = page.getByRole("button", { name: "Husté riadky" });
+    await expect(dense).toHaveAttribute("aria-pressed", "false");
+    const offLook = await dense.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await dense.click();
+    await expect(dense).toHaveAttribute("aria-pressed", "true");
+    // The pressed state is visible, not only announced (QA P3): the button fills in.
+    expect(await dense.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(offLook);
     await expect(excerpt).toBeHidden();
     await page.reload();
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeHidden();
