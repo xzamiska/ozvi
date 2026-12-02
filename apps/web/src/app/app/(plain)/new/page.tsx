@@ -26,7 +26,9 @@ export default async function NewProject({ searchParams }: { searchParams: Promi
       ? [[x.id, { text: s("planLimit", { plan: c(`planName.${plan}`), projects: c("plan.fProjects", { count: limit }) }), href: `/app/w/${x.id}/plan`, label: s("toPlan") }]]
       : [];
   }));
-  const swatches = Object.entries(presets).map(([id, p]) => ({ id, name: p.name, accent: p.colors.accent, canvas: p.colors.canvas, ink: p.colors.ink }));
+  // Preset names are words (Grafit = graphite, Les = forest), so they are translated like the theme editor does.
+  const pn = await getTranslations("admin.theme");
+  const swatches = Object.entries(presets).map(([id, p]) => ({ id, name: pn.has(`presetNames.${id}`) ? pn(`presetNames.${id}` as never) : p.name, accent: p.colors.accent, canvas: p.colors.canvas, ink: p.colors.ink }));
   return (
     <Page measure="max-w-[760px]">
       <PageHead

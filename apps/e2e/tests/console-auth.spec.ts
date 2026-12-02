@@ -91,4 +91,12 @@ test.describe("console sign-in and first project", () => {
     await page.getByLabel("Názov aplikácie").fill("Dvojča 2");
     await expect(hint).toHaveCount(0);
   });
+
+  test("the look presets are named in the console's language", async ({ page }) => {
+    await consoleLogin(page, email("presets-en"));
+    await page.goto("/app/new?hl=en");
+    const look = page.getByRole("group", { name: "Look" });
+    for (const name of ["Ozvi", "Graphite", "Forest", "Plum"]) await expect(look.getByText(name, { exact: true })).toBeVisible();
+    await expect(look.getByText("Grafit", { exact: true })).toHaveCount(0);
+  });
 });
