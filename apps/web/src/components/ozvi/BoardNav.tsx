@@ -3,11 +3,40 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { fadeClass, useScrollCue } from "./ScrollCue";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+
+/**
+ * The section a page belongs to when its path does not say so: an item detail (/i/12) is an idea or a
+ * bug, so its parent tab (Ideas / Bugs) stays active (QA 2026-11-20: the nav lost its active tab there).
+ * The page renders <BoardSection>, the nav in the layout reads it; a tiny store because the layout
+ * cannot see the page's data.
+ */
+let section: string | null = null;
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
+function setSection(next: string | null) {
+  if (section === next) return;
+  section = next;
+  for (const fn of listeners) fn();
+}
+
+/** Marks the current page as part of a board section ("ideas", "bugs", …) for the nav's active tab. */
+export function BoardSection({ name }: { name: string }) {
+  useEffect(() => { setSection(name); return () => setSection(null); }, [name]);
+  return null;
+}
+
+/** Whether a tab is the current one: its own path, the new-report form of its kind, or the page's declared section. */
+export function isActiveTab(tab: { href: string; match: string[]; newKind: boolean }, at: { path: string; slug: string; kind: string | null; section: string | null }): boolean {
+  const { path, slug, kind } = at;
+  if (tab.match.some((m) => path === m || path.startsWith(`${m}/`))) return true;
+  if (path === `/${slug}/new`) return kind === "bug" ? tab.href === `/${slug}/bugs` : tab.newKind;
+  return at.section !== null && tab.href === `/${slug}/${at.section}`;
+}
 
 /** Board sections. Underline tabs; on phones the row scrolls sideways under the brand. */
 export function BoardNav({ slug, className, unanswered = null, inbox = null, sections }: {
@@ -28,8 +57,8 @@ export function BoardNav({ slug, className, unanswered = null, inbox = null, sec
   const nav = useRef<HTMLElement>(null);
   const edges = useScrollCue(nav, path);
   const fade = fadeClass(edges);
-  // The new-report form belongs to the section it files into.
-  const onNew = path === `/${slug}/new`;
+  // The page's declared section (item detail), null on the server and on pages that do not declare one.
+  const current = useSyncExternalStore(subscribe, () => section, () => null);
   const items = [
     ...(sections.includes("ideas") ? [{ href: `/${slug}/ideas`, label: t("ideas"), match: [`/${slug}/ideas`], newKind: true }] : []),
     ...(sections.includes("roadmap") ? [{ href: `/${slug}/roadmap`, label: t("roadmap"), match: [`/${slug}/roadmap`], newKind: false }] : []),
@@ -64,8 +93,7 @@ export function BoardNav({ slug, className, unanswered = null, inbox = null, sec
     <div className={cn("relative -mb-px min-w-0", className)}>
     <nav ref={nav} aria-label="Board" data-more={edges.right || undefined} className={cn("flex h-full items-stretch gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", fade)}>
       {items.map((it) => {
-        const active = it.match.some((m) => path === m || path.startsWith(`${m}/`))
-          || (onNew && (kind === "bug" ? it.href === `/${slug}/bugs` : it.newKind));
+        const active = isActiveTab(it, { path, slug, kind, section: current });
         return (
           <Link
             key={it.href}

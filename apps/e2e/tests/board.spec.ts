@@ -20,6 +20,7 @@ test.describe("public board", () => {
     // Detail page: number, status, author, body, vote button.
     await ann.page.goto(`/${b.slug}/i/${n1}`);
     await expect(ann.page.getByText(`Nápad #${n1}`)).toBeVisible();
+    await expect(ann.page.getByRole("navigation", { name: "Board" }).getByRole("link", { name: "Nápady" })).toHaveAttribute("aria-current", "page");
     await expect(ann.page.getByText("Potrebujem dáta v Exceli.")).toBeVisible();
     await expect(ann.page.getByText(ann.name).first()).toBeVisible();
 
@@ -768,6 +769,10 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/bugs`);
     await expect(page.getByRole("link", { name: title })).toBeVisible();
     await moveTo(page, b.slug, n, "Potvrdené");
+    // The detail keeps its parent tab active in the board nav (QA 2026-11-20).
+    const nav = page.getByRole("navigation", { name: "Board" });
+    await expect(nav.getByRole("link", { name: "Chyby" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Nápady" })).not.toHaveAttribute("aria-current", "page");
     await expect(page.getByText("Autor hlásenia dostane e-mail.")).toBeVisible();
     expect((await lastMail(ann.email, { subject: /^Potvrdené:/ })).Subject).toBe(`Potvrdené: ${title}`);
     await moveTo(page, b.slug, n, "Opravené", "2.1.0");

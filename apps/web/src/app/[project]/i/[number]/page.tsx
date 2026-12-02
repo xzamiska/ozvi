@@ -14,6 +14,7 @@ import { contextFor, timeline, type Capture } from "@/lib/bug-context";
 import { isReopenedByReporter } from "@/lib/domain";
 import { Journey, type JourneyEvent } from "@/components/ozvi/Journey";
 import { EmptyState, Page } from "@/components/ozvi/page";
+import { BoardSection } from "@/components/ozvi/BoardNav";
 import { StatusTag } from "@/components/ozvi/route";
 import { VotersExport } from "@/components/ExportMenu";
 import { AiSummaryBox, AssigneeControl, GithubBox, MergeBox, RouteControl, UnmergeBox } from "@/components/ozvi/TeamTools";
@@ -241,6 +242,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
 
   return (
     <Page>
+      <BoardSection name={bug ? "bugs" : "ideas"} />
       <Link href={bug ? `/${slug}/bugs` : `/${slug}/ideas`} className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
         <span aria-hidden>←</span>{bug ? b("nav.bugs") : b("nav.ideas")}
       </Link>
