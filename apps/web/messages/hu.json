@@ -830,6 +830,8 @@
       "unansweredCount": "{n, plural, one {# bejelentés vár} other {# bejelentés vár}}",
       "inbox": "Új",
       "inboxHint": "Mi történt a legutóbbi látogatása óta",
+      "more": "További részek",
+      "moreNew": "További részek, valami új vár",
       "inboxCount": "{n, plural, other {# bejegyzés újdonsággal}}"
     },
     "account": {

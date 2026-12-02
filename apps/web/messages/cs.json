@@ -830,6 +830,8 @@
       "unansweredCount": "{n, plural, one {# hlášení čeká} few {# hlášení čekají} other {# hlášení čeká}}",
       "inbox": "Nové",
       "inboxHint": "Co se stalo od vaší poslední návštěvy",
+      "more": "Další sekce",
+      "moreNew": "Další sekce, něco nového čeká",
       "inboxCount": "{n, plural, one {# záznam s novinkami} few {# záznamy s novinkami} other {# záznamů s novinkami}}"
     },
     "account": {

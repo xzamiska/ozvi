@@ -427,8 +427,16 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/ideas`);
     const nav = page.getByRole("navigation", { name: "Board" });
     await expect(nav).toHaveAttribute("data-more", "true");
+    // The unread badge of "Nové" sits past the edge: the "more" button carries a dot and scrolls to it.
+    const more = page.getByRole("button", { name: "Ďalšie sekcie, niečo nové čaká" });
+    await expect(more).toBeVisible();
+    await more.click();
+    await expect(nav.getByLabel(/s novinkami$/)).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/unanswered`);
     await expect(nav.getByRole("link", { name: /Bez odpovede/ })).toBeInViewport({ ratio: 1 });
+    // A filter row that scrolls keeps the current segment in view.
+    await page.goto(`/${b.slug}/bugs?s=all`);
+    await expect(page.getByRole("group", { name: "Stav" }).locator('[aria-current="true"]')).toBeInViewport({ ratio: 1 });
     await page.goto(`/${b.slug}/bugs?s=all`);
     // Every filter and the sort are on screen (the row used to scroll sideways with no cue); the search hint is not cut.
     const main = page.getByRole("main");

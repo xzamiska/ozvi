@@ -830,6 +830,8 @@
       "unansweredCount": "{n, plural, one {# report waiting} other {# reports waiting}}",
       "inbox": "New",
       "inboxHint": "What happened since you last looked",
+      "more": "More sections",
+      "moreNew": "More sections, something new is waiting",
       "inboxCount": "{n, plural, one {# item with news} other {# items with news}}"
     },
     "account": {

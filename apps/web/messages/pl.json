@@ -830,6 +830,8 @@
       "unansweredCount": "{n, plural, one {# zgłoszenie czeka} few {# zgłoszenia czekają} many {# zgłoszeń czeka} other {# zgłoszenia czeka}}",
       "inbox": "Nowe",
       "inboxHint": "Co się wydarzyło od Twojej ostatniej wizyty",
+      "more": "Więcej sekcji",
+      "moreNew": "Więcej sekcji, coś nowego czeka",
       "inboxCount": "{n, plural, one {# wpis z nowościami} few {# wpisy z nowościami} other {# wpisów z nowościami}}"
     },
     "account": {

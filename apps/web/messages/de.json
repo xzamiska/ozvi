@@ -830,6 +830,8 @@
       "unansweredCount": "{n, plural, one {# Meldung wartet} other {# Meldungen warten}}",
       "inbox": "Neu",
       "inboxHint": "Was seit Ihrem letzten Besuch passiert ist",
+      "more": "Weitere Bereiche",
+      "moreNew": "Weitere Bereiche, etwas Neues wartet",
       "inboxCount": "{n, plural, one {# Eintrag mit Neuigkeiten} other {# Einträge mit Neuigkeiten}}"
     },
     "account": {
