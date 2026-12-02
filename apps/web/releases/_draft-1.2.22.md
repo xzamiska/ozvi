@@ -37,3 +37,7 @@ breaking: false
 - „Vezmem si to“ v detaile hlásenia už nevyzerá ako obyčajný text, je to tlačidlo ako ostatné akcie tímu.
 - Lišta hromadných úprav používa rovnaké rozbaľovacie výbery ako zvyšok boardu a na telefóne zaberie dva riadky namiesto štyroch.
 - „Moje údaje“ pre tím jasnejšie: „Všetky e-maily“ je hlavný vypínač, „Tímové upozornenia“ hovoria, čo chodí navyše členom tímu. Denný súhrn uvádza aj časové pásmo („o 8:00 (stredoeurópsky čas)“) a nastavenia sa ukladajú výrazným tlačidlom „Uložiť upozornenia“.
+- Zmazanie projektu aj priestoru sa potvrdzuje rovnako: v okne napíšete názov, ktorý je zobrazený tučným písmom. Projekt sa už nepotvrdzuje adresou boardu.
+- Poďakovanie za platbu a potvrdenie zmeny plánu sa v Pláne a využití ukážu len raz. Po obnovení stránky alebo pri ďalšej návšteve sa už neopakujú.
+- Vlastníci priestoru dostanú e-mail, keď platba za plán neprejde, keď sa predplatné zruší (aj s dátumom, dokedy plán platí) a keď priestor prejde na plán Free. Tieto e-maily uvidíte aj v Doručovaní.
+- Doručovanie v konzole ukazuje aj pozvánky do priestoru a prihlasovacie kódy (komu a kedy odišli, nikdy samotný kód ani odkaz). Pri konzolových kódoch len pre členov a pozvaných ľudí priestoru.

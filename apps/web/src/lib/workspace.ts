@@ -10,6 +10,7 @@ import { db } from "./db";
 import { ozviMailTheme, renderMail } from "./email/render";
 import { publicUrl } from "./email/url";
 import { sendNow } from "./email/worker";
+import { sendAndLog } from "./email/account-mail";
 import { deleteProject } from "./privacy";
 
 /**
@@ -98,7 +99,8 @@ export async function invite(account: Account, workspaceId: string, email: strin
     paragraphs: [t(role === "owner" ? "mail.inviteBodyOwner" : "mail.inviteBodyMember", { who, ws: ws.name }), t("mail.inviteValidity")],
     cta: { label: t("mail.inviteCta"), href: url },
   }, ozviMailTheme(), "Ozvi", null, locale);
-  const sent = await sendNow({ to: email, fromName: "Ozvi", subject: mail.subject, html: mail.html, text: mail.text, kind: "invite" });
+  // Logged for the Delivery log without its body: the link in it signs the invitee in.
+  const sent = await sendAndLog(db, { to: email, fromName: "Ozvi", subject: mail.subject, html: mail.html, text: mail.text, kind: "invite", workspaceId });
   if (!sent && process.env.NODE_ENV !== "production") console.log(`[ozvi] invite for ${email}: ${url}`);
   return sent;
 }

@@ -245,6 +245,12 @@ test.describe("console overview and plan limits", () => {
     await expect(page.getByText("Ďakujeme za platbu")).toBeVisible();
     await expect(page.locator('[aria-labelledby="plan-pro"]')).toHaveAttribute("aria-current", "true");
     await expect(page.getByRole("meter", { name: "Projekty" })).toHaveAttribute("aria-valuemax", "3");
+    // The thank-you shows once: the address drops ?paid=1 while the banner stays, a refresh does not repeat it.
+    await expect(page).toHaveURL(new RegExp(`/app/w/${ws}/plan$`));
+    await expect(page.getByText("Ďakujeme za platbu")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Plán a využitie" })).toBeVisible();
+    await expect(page.getByText("Ďakujeme za platbu")).toHaveCount(0);
   });
 
   // Dev billing answers cancel/resume/plan changes with the same subscription id (lib/creem.ts devSubscription).
@@ -256,6 +262,11 @@ test.describe("console overview and plan limits", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.waitForURL(/done=canceled/);
     await expect(page.getByText("Predplatné je zrušené", { exact: true })).toBeVisible();
+    // A "done" banner is one-time too: gone from the address, not shown again after a refresh.
+    await expect(page).not.toHaveURL(/done=/);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Obnoviť predplatné" })).toBeVisible();
+    await expect(page.getByText("Predplatné je zrušené", { exact: true })).toHaveCount(0);
     await expect.poll(async () => (await wsRow(ws))?.planStatus).toBe("scheduled_cancel");
     await page.getByRole("button", { name: "Obnoviť predplatné" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Obnoviť predplatné" }).click();
@@ -340,15 +351,23 @@ test.describe("workspace settings", () => {
     await setPaidPlan(ws, "pro");
     await page.goto(`/app/w/${ws}/settings`);
     await expect(page.getByText("Priestor má platené predplatné. Najprv ho zrušte v časti Plán a využitie; po skončení obdobia priestor zmažete.")).toBeVisible();
-    await expect(page.locator("#ws-confirm")).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Zmazať priestor natrvalo" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Zmazať priestor…" })).toBeDisabled();
 
     await db.update(schema.workspaces).set({ plan: "free", planStatus: "expired" }).where(eq(schema.workspaces.id, ws));
     await page.reload();
-    const btn = page.getByRole("button", { name: "Zmazať priestor natrvalo" });
-    await page.locator("#ws-confirm").fill("Konzola");
+    // The same dialog as deleting a project: title with the name, the name in bold, "Nechať tak" closes it.
+    await page.getByRole("button", { name: "Zmazať priestor…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Natrvalo zmazať priestor Konzola E2E?" });
+    await expect(dialog.locator("strong")).toHaveText("Konzola E2E");
+    const btn = dialog.getByRole("button", { name: "Natrvalo zmazať priestor" });
+    const field = dialog.getByLabel("Na potvrdenie napíšte názov priestoru");
     await expect(btn).toBeDisabled();
-    await page.locator("#ws-confirm").fill("Konzola E2E");
+    await field.fill("Konzola");
+    await expect(btn).toBeDisabled();
+    await dialog.getByRole("button", { name: "Nechať tak" }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole("button", { name: "Zmazať priestor…" }).click();
+    await field.fill("Konzola E2E");
     await expect(btn).toBeEnabled();
     await btn.click();
     // No workspace left → the console asks for a new first project.

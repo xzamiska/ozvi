@@ -239,6 +239,25 @@
       "translationsWhat": "Preklady, ktoré už vznikli, sa zobrazujú ďalej. Nové príspevky sa po vyčerpaní ukážu v origináli, kým sa počet 1. dňa v mesiaci neobnoví.",
       "upgrade": "Ak to tak bude pravidelne, vyšší plán má viac. Zmena plánu sa prejaví hneď.",
       "cta": "Pozrieť plán a využitie"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: platba za plán {plan} neprešla",
+      "failedHeading": "Platba za plán {plan} neprešla",
+      "failedBody": "Platobná brána nedokázala strhnúť platbu za plán {plan} v priestore {ws}. Plán zatiaľ beží ďalej a brána platbu skúsi znova.",
+      "failedWhat": "Skontrolujte alebo vymeňte kartu v Pláne a využití cez tlačidlo Faktúry a karta. Ak sa platbu nepodarí strhnúť, priestor prejde na plán Free.",
+      "failedCta": "Aktualizovať kartu",
+      "cancelledSubject": "{ws}: predplatné plánu {plan} je zrušené",
+      "cancelledHeading": "Predplatné je zrušené",
+      "cancelledBody": "Predplatné plánu {plan} v priestore {ws} je zrušené. Plán platí do {date}, potom priestor prejde na Free a ďalšia platba sa už nestrhne.",
+      "cancelledBodyNoDate": "Predplatné plánu {plan} v priestore {ws} je zrušené. Plán platí do konca zaplateného obdobia, potom priestor prejde na Free a ďalšia platba sa už nestrhne.",
+      "cancelledWhat": "Rozmysleli ste si to? Kým obdobie neskončí, predplatné obnovíte v Pláne a využití a nič sa nezmení.",
+      "cancelledCta": "Pozrieť plán",
+      "endedSubject": "{ws}: priestor prešiel na plán Free",
+      "endedHeading": "Priestor je na pláne Free",
+      "endedBody": "Predplatné plánu {plan} v priestore {ws} skončilo a priestor odteraz beží na pláne Free. Projekty, nápady, hlásenia ani ľudia sa nemažú.",
+      "endedWhat": "Platia limity plánu Free: menej e-mailov a miesta na prílohy a adresa na Ozvi namiesto vlastnej domény. Plán {plan} si môžete kedykoľvek znova zaplatiť v Pláne a využití.",
+      "endedCta": "Vybrať plán",
+      "owners": "Tento e-mail dostávajú všetci vlastníci priestoru {ws}."
     }
   },
   "admin": {
@@ -1585,7 +1604,7 @@
     },
     "delivery": {
       "title": "Doručovanie",
-      "lede": "Čo Ozvi poslalo za vaše projekty: e-maily používateľom a tímu a volania webhookov. Keď niekto tvrdí, že mu nič neprišlo, pozrite sem.",
+      "lede": "Čo Ozvi poslalo za vaše projekty a priestor: e-maily používateľom a tímu, pozvánky, prihlasovacie kódy, správy o platbách a volania webhookov. Keď niekto tvrdí, že mu nič neprišlo, pozrite sem.",
       "kind": "Druh",
       "emails": "E-maily",
       "webhooks": "Webhooky",
@@ -1621,8 +1640,11 @@
         "changelog": "Novinka",
         "team_digest": "Týždenný súhrn",
         "digest": "Súhrn",
-        "login": "Prihlásenie",
-        "invite": "Pozvánka"
+        "login": "Prihlasovací kód",
+        "invite": "Pozvánka",
+        "billing_payment_failed": "Neúspešná platba",
+        "billing_cancelled": "Zrušené predplatné",
+        "billing_ended": "Prechod na Free"
       },
       "mail": {
         "sent": "Odoslaný",
@@ -1641,7 +1663,9 @@
       "mailLede": "Presne to, čo dostal príjemca.",
       "error": "Chyba",
       "asHtml": "Ako e-mail",
-      "asText": "Textová verzia"
+      "asText": "Textová verzia",
+      "wholeWorkspace": "Priestor",
+      "noBody": "Obsah tohto e-mailu neukladáme, lebo obsahuje prihlasovací kód alebo odkaz. Vidíte len, komu a kedy odišiel."
     },
     "people": {
       "title": "Tím",
@@ -1799,12 +1823,15 @@
       "deleteText": "Natrvalo zmaže priestor so všetkými projektmi: nápady, hlásenia chýb, komentáre, prílohy, ľudí a pozvánky. Členovia stratia prístup. Vrátiť sa to nedá.",
       "deleteBlocked": "Priestor má platené predplatné. Najprv ho zrušte v časti Plán a využitie; po skončení obdobia priestor zmažete.",
       "deleteConfirm": "Na potvrdenie napíšte názov priestoru:",
-      "deleteButton": "Zmazať priestor natrvalo",
+      "deleteButton": "Natrvalo zmazať priestor",
       "deleting": "Mažem…",
       "deleteTypeName": "Napíšte presný názov priestoru.",
       "deleted": "Priestor je zmazaný.",
       "left": "Z priestoru ste odišli. Jeho projekty v konzole už neuvidíte.",
-      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku."
+      "noAccess": "K tomu priestoru už nemáte prístup. Ak ho potrebujete, požiadajte jeho vlastníka o novú pozvánku.",
+      "deleteOpen": "Zmazať priestor…",
+      "deleteTitle": "Natrvalo zmazať priestor {name}?",
+      "deleteKeep": "Nechať tak"
     }
   },
   "release": {
@@ -2042,7 +2069,7 @@
     "eraseConfirm": "Potvrďte, že chcete údaje naozaj zmazať.",
     "eraseAdmin": "Admin projektu sa nemôže zmazať sám. Najprv odovzdajte rolu inému adminovi.",
     "deleteAdminOnly": "Projekt môže zmazať len admin.",
-    "deleteConfirm": "Na potvrdenie napíšte presne „{slug}“.",
+    "deleteConfirm": "Na potvrdenie napíšte presný názov projektu „{name}“.",
     "blocked": "Na tomto boarde teraz nemôžete pridávať príspevky ani hlasovať.",
     "voteBudget": "Na tento hlas vám nezostáva dosť hlasov (zostáva {n}). Odoberte hlas z iného nápadu alebo zvoľte nižšiu dôležitosť.",
     "adminOnly": "Toto môže urobiť len admin boardu.",
@@ -2266,9 +2293,9 @@
       "deleting": "Mažem…",
       "erase": "Zmazať moje údaje",
       "deleteOpen": "Zmazať projekt…",
-      "deleteTitle": "Natrvalo zmazať projekt {slug}?",
+      "deleteTitle": "Natrvalo zmazať projekt {name}?",
       "deleteText": "Zmaže board, všetky nápady, hlásenia, komentáre, hlasy, prílohy a nastavenia. Widget v aplikácii prestane fungovať. Vrátiť sa to nedá, preto si najprv stiahnite export.",
-      "typeToConfirm": "Na potvrdenie napíšte",
+      "typeToConfirm": "Na potvrdenie napíšte názov projektu:",
       "delete": "Natrvalo zmazať projekt"
     },
     "update": {

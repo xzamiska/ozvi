@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { PLAN_LIMITS, PRICES, schema, type PaidPlan, type Interval, type PlanName } from "@ozvi/db";
 import { eq } from "drizzle-orm";
 import { logActivity } from "./activity";
+import { billingNotice, queueBillingNotice } from "./billing-mail";
 import type { Locale } from "@/i18n/locales";
 import { translator, type AppMessages } from "@/i18n/messages";
 import { db } from "./db";
@@ -226,16 +227,23 @@ export async function applyCreemEvent(cfg: CreemConfig, ev: Event, actor = "Cree
   // subscription.expired carries the status as it was; expiry itself means the paid period is over.
   const status = ev.eventType === "subscription.expired" ? "expired" : ev.eventType === "subscription.paid" ? "active" : sub.status;
   const plan = planAfter(status, paid);
-  await db.update(schema.workspaces).set({
-    plan,
-    planStatus: status,
-    planPeriodEnd: sub.current_period_end_date ? new Date(sub.current_period_end_date) : ws.planPeriodEnd,
-    planInterval: intervalForProduct(cfg, idOf(sub.product)) ?? ws.planInterval,
-    creemSubscriptionId: sub.id,
-    planSource: "creem", planUntil: null,
-    creemCustomerId: idOf(sub.customer) ?? ws.creemCustomerId,
-    ...(at && !Number.isNaN(at.getTime()) && { creemEventAt: at }),
-  }).where(eq(schema.workspaces.id, ws.id));
+  const notice = billingNotice(ws, { plan, status });
+  const periodEnd = sub.current_period_end_date ? new Date(sub.current_period_end_date) : ws.planPeriodEnd;
+  // The owners' e-mail goes in the same transaction as the change (ADR-0007): no change, no e-mail.
+  await db.transaction(async (tx) => {
+    await tx.update(schema.workspaces).set({
+      plan,
+      planStatus: status,
+      planPeriodEnd: periodEnd,
+      planInterval: intervalForProduct(cfg, idOf(sub.product)) ?? ws.planInterval,
+      creemSubscriptionId: sub.id,
+      planSource: "creem", planUntil: null,
+      creemCustomerId: idOf(sub.customer) ?? ws.creemCustomerId,
+      ...(at && !Number.isNaN(at.getTime()) && { creemEventAt: at }),
+    }).where(eq(schema.workspaces.id, ws.id));
+    // "ended" names the plan that was paid for; the others the plan that keeps running.
+    if (notice) await queueBillingNotice(tx, notice, ws, notice === "ended" ? ws.plan : plan, periodEnd, ev.id);
+  });
   if (plan !== ws.plan || status !== ws.planStatus) {
     await logActivity({ workspaceId: ws.id, actor, action: "plan.changed", detail: `${ws.plan} → ${plan} (${status})` });
   }

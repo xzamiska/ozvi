@@ -239,6 +239,25 @@
       "translationsWhat": "Translations made so far keep showing. New posts are shown in their original language until the allowance resets on the 1st of the month.",
       "upgrade": "If this happens regularly, a higher plan includes more. A plan change takes effect right away.",
       "cta": "See plan and usage"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: the payment for {plan} did not go through",
+      "failedHeading": "The payment for {plan} did not go through",
+      "failedBody": "The payment gateway could not charge the {plan} plan of the {ws} workspace. The plan keeps running for now and the gateway will try again.",
+      "failedWhat": "Check or replace your card in Plan & usage with the Invoices and card button. If the payment cannot be collected, the workspace moves to the Free plan.",
+      "failedCta": "Update card",
+      "cancelledSubject": "{ws}: the {plan} subscription is cancelled",
+      "cancelledHeading": "Subscription cancelled",
+      "cancelledBody": "The {plan} subscription of the {ws} workspace is cancelled. The plan lasts until {date}, then the workspace moves to Free and you will not be charged again.",
+      "cancelledBodyNoDate": "The {plan} subscription of the {ws} workspace is cancelled. The plan lasts until the end of the paid period, then the workspace moves to Free and you will not be charged again.",
+      "cancelledWhat": "Changed your mind? Until the period ends, you can resume the subscription in Plan & usage and nothing changes.",
+      "cancelledCta": "View plan",
+      "endedSubject": "{ws}: the workspace is now on the Free plan",
+      "endedHeading": "The workspace is on Free",
+      "endedBody": "The {plan} subscription of the {ws} workspace has ended and the workspace now runs on the Free plan. No projects, ideas, reports or people are deleted.",
+      "endedWhat": "The Free plan's limits apply: fewer e-mails, less space for attachments, and an Ozvi address instead of your own domain. You can pay for {plan} again any time in Plan & usage.",
+      "endedCta": "Choose a plan",
+      "owners": "Every owner of the {ws} workspace gets this e-mail."
     }
   },
   "admin": {
@@ -1585,7 +1604,7 @@
     },
     "delivery": {
       "title": "Delivery",
-      "lede": "What Ozvi sent for your projects: e-mails to users and the team, and webhook calls. When someone says nothing arrived, look here.",
+      "lede": "What Ozvi sent for your projects and workspace: e-mails to users and the team, invitations, sign-in codes, payment notices, and webhook calls. When someone says nothing arrived, look here.",
       "kind": "Type",
       "emails": "E-mails",
       "webhooks": "Webhooks",
@@ -1621,8 +1640,11 @@
         "changelog": "Changelog entry",
         "team_digest": "Weekly digest",
         "digest": "Summary",
-        "login": "Sign-in",
-        "invite": "Invitation"
+        "login": "Sign-in code",
+        "invite": "Invitation",
+        "billing_payment_failed": "Failed payment",
+        "billing_cancelled": "Subscription cancelled",
+        "billing_ended": "Moved to Free"
       },
       "mail": {
         "sent": "Sent",
@@ -1641,7 +1663,9 @@
       "mailLede": "Exactly what the recipient got.",
       "error": "Error",
       "asHtml": "As e-mail",
-      "asText": "Plain text"
+      "asText": "Plain text",
+      "wholeWorkspace": "Workspace",
+      "noBody": "We do not keep the content of this e-mail because it contains a sign-in code or link. You only see who it went to and when."
     },
     "people": {
       "title": "Team",
@@ -1799,12 +1823,15 @@
       "deleteText": "Permanently deletes the workspace with every project: ideas, bug reports, comments, attachments, people and invites. Members lose access. This cannot be undone.",
       "deleteBlocked": "The workspace has a paid subscription. Cancel it under Plan and usage first; once the period ends you can delete the workspace.",
       "deleteConfirm": "To confirm, type the workspace name:",
-      "deleteButton": "Delete workspace permanently",
+      "deleteButton": "Permanently delete workspace",
       "deleting": "Deleting…",
       "deleteTypeName": "Type the exact workspace name.",
       "deleted": "The workspace is deleted.",
       "left": "You left the workspace. Its projects no longer show in your console.",
-      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation."
+      "noAccess": "You no longer have access to that workspace. If you need it, ask its owner for a new invitation.",
+      "deleteOpen": "Delete workspace…",
+      "deleteTitle": "Permanently delete workspace {name}?",
+      "deleteKeep": "Keep it"
     }
   },
   "release": {
@@ -2042,7 +2069,7 @@
     "eraseConfirm": "Confirm that you really want to delete your data.",
     "eraseAdmin": "A project admin can’t delete themselves. Hand the admin role to someone else first.",
     "deleteAdminOnly": "Only an admin can delete the project.",
-    "deleteConfirm": "To confirm, type exactly “{slug}”.",
+    "deleteConfirm": "To confirm, type the exact project name “{name}”.",
     "blocked": "You can't post or vote on this board at the moment.",
     "voteBudget": "You don't have enough votes left for this ({n} left). Remove a vote from another idea or pick a lower importance.",
     "adminOnly": "Only a board admin can do this.",
@@ -2266,9 +2293,9 @@
       "deleting": "Deleting…",
       "erase": "Delete my data",
       "deleteOpen": "Delete project…",
-      "deleteTitle": "Permanently delete project {slug}?",
+      "deleteTitle": "Permanently delete project {name}?",
       "deleteText": "Deletes the board, all ideas, reports, comments, votes, attachments and settings. The widget in your app stops working. This can’t be undone, so download an export first.",
-      "typeToConfirm": "To confirm, type",
+      "typeToConfirm": "To confirm, type the project name:",
       "delete": "Permanently delete project"
     },
     "update": {

@@ -31,6 +31,25 @@ const roleOf = async (ws: string, mail: string) => {
 };
 
 test.describe("team and invitations", () => {
+  test("Delivery log lists the invitation (without its link) and the invitee's sign-in code (without the code)", async ({ page, browser }) => {
+    const owner = email("owner"), member = email("member");
+    const ws = await ownerWithWorkspace(page, owner);
+    await invite(page, ws, member);
+    // The invitee asks for a console sign-in code: it belongs to their account, shown here because they are invited.
+    const ctx = await browser.newContext({ locale: "sk-SK" });
+    await consoleLogin(await ctx.newPage(), member);
+    await ctx.close();
+
+    await page.goto(`/app/w/${ws}/delivery`);
+    const rows = page.locator("table tbody").filter({ hasText: member });
+    await expect(rows.filter({ hasText: "Pozvánka do priestoru" })).toContainText("Pozvánka");
+    await expect(rows.filter({ hasText: "Prihlasovací kód" })).toContainText("Odoslaný");
+    await expect(rows.filter({ hasText: "Prihlasovací kód" })).not.toContainText(/\d{6}/);
+    await rows.filter({ hasText: "Pozvánka do priestoru" }).getByRole("link").click();
+    await expect(page.getByText("Obsah tohto e-mailu neukladáme")).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+  });
+
   test("member invitation: e-mail → confirm page → member with member rights; link works once", async ({ page }) => {
     const owner = email("owner"), member = email("member");
     const ws = await ownerWithWorkspace(page, owner);

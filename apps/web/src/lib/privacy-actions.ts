@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { logActivity, who } from "./activity";
 import { db } from "./db";
 import { getCtx } from "./project";
+import { typedMatches } from "./confirm-text";
 import { isPace } from "./email/pace";
 import { deleteProject, eraseMe } from "./privacy";
 import { cookieName } from "./session";
@@ -34,7 +35,7 @@ export async function deleteWholeProject(slug: string, _: PrivacyState, form: Fo
   if (user?.role !== "admin") return { error: t("deleteAdminOnly") };
   // Deleting a whole project (and its audit trail) is the workspace owner's call, not any board admin's.
   if (!(await boardUserIsOwner(project, user))) return { error: t("deleteOwnerOnly") };
-  if (String(form.get("confirm") ?? "").trim() !== project.slug) return { error: t("deleteConfirm", { slug: project.slug }) };
+  if (!typedMatches(String(form.get("confirm") ?? ""), project.name)) return { error: t("deleteConfirm", { name: project.name }) };
   await deleteProject(project);
   // Without projectId: the project's own rows (and their activity) are gone, this one stays with the workspace.
   await logActivity({ workspaceId: project.workspaceId, actor: who(user), action: "project.deleted", detail: `${project.name} (/${project.slug})` });

@@ -239,6 +239,25 @@
       "translationsWhat": "Istniejące tłumaczenia nadal się wyświetlają. Nowe wpisy są pokazywane w oryginale, dopóki pula nie odnowi się 1. dnia miesiąca.",
       "upgrade": "Jeśli to się powtarza, wyższy plan obejmuje więcej. Zmiana planu działa od razu.",
       "cta": "Zobacz plan i wykorzystanie"
+    },
+    "billingMail": {
+      "failedSubject": "{ws}: płatność za plan {plan} nie przeszła",
+      "failedHeading": "Płatność za plan {plan} nie przeszła",
+      "failedBody": "Bramka płatnicza nie mogła pobrać płatności za plan {plan} w przestrzeni {ws}. Plan na razie działa dalej, a bramka spróbuje ponownie.",
+      "failedWhat": "Sprawdź lub wymień kartę w sekcji Plan i wykorzystanie przyciskiem Faktury i karta. Jeśli płatności nie uda się pobrać, przestrzeń przejdzie na plan Free.",
+      "failedCta": "Zaktualizuj kartę",
+      "cancelledSubject": "{ws}: subskrypcja planu {plan} jest anulowana",
+      "cancelledHeading": "Subskrypcja anulowana",
+      "cancelledBody": "Subskrypcja planu {plan} w przestrzeni {ws} jest anulowana. Plan obowiązuje do {date}, potem przestrzeń przejdzie na Free i kolejna płatność nie zostanie pobrana.",
+      "cancelledBodyNoDate": "Subskrypcja planu {plan} w przestrzeni {ws} jest anulowana. Plan obowiązuje do końca opłaconego okresu, potem przestrzeń przejdzie na Free i kolejna płatność nie zostanie pobrana.",
+      "cancelledWhat": "Zmieniłeś zdanie? Dopóki okres się nie skończy, wznowisz subskrypcję w sekcji Plan i wykorzystanie i nic się nie zmieni.",
+      "cancelledCta": "Zobacz plan",
+      "endedSubject": "{ws}: przestrzeń przeszła na plan Free",
+      "endedHeading": "Przestrzeń jest na planie Free",
+      "endedBody": "Subskrypcja planu {plan} w przestrzeni {ws} się skończyła i przestrzeń działa teraz na planie Free. Projekty, pomysły, zgłoszenia ani osoby nie są usuwane.",
+      "endedWhat": "Obowiązują limity planu Free: mniej e-maili i miejsca na załączniki oraz adres w Ozvi zamiast własnej domeny. Plan {plan} możesz w każdej chwili opłacić ponownie w sekcji Plan i wykorzystanie.",
+      "endedCta": "Wybierz plan",
+      "owners": "Ten e-mail dostają wszyscy właściciele przestrzeni {ws}."
     }
   },
   "admin": {
@@ -1585,7 +1604,7 @@
     },
     "delivery": {
       "title": "Dostarczanie",
-      "lede": "Co Ozvi wysłało w twoich projektach: e-maile do użytkowników i zespołu oraz wywołania webhooków. Gdy ktoś mówi, że nic nie dotarło, zajrzyj tutaj.",
+      "lede": "Co Ozvi wysłało w twoich projektach i przestrzeni: e-maile do użytkowników i zespołu, zaproszenia, kody logowania, powiadomienia o płatnościach oraz wywołania webhooków. Gdy ktoś mówi, że nic nie dotarło, zajrzyj tutaj.",
       "kind": "Typ",
       "emails": "E-maile",
       "webhooks": "Webhooki",
@@ -1621,8 +1640,11 @@
         "changelog": "Wpis w Nowościach",
         "team_digest": "Podsumowanie tygodniowe",
         "digest": "Podsumowanie",
-        "login": "Logowanie",
-        "invite": "Zaproszenie"
+        "login": "Kod logowania",
+        "invite": "Zaproszenie",
+        "billing_payment_failed": "Nieudana płatność",
+        "billing_cancelled": "Anulowana subskrypcja",
+        "billing_ended": "Przejście na Free"
       },
       "mail": {
         "sent": "Wysłano",
@@ -1641,7 +1663,9 @@
       "mailLede": "Dokładnie to, co dostał odbiorca.",
       "error": "Błąd",
       "asHtml": "Jako e-mail",
-      "asText": "Wersja tekstowa"
+      "asText": "Wersja tekstowa",
+      "wholeWorkspace": "Przestrzeń",
+      "noBody": "Nie przechowujemy treści tego e-maila, bo zawiera kod logowania lub link. Widzisz tylko, do kogo i kiedy został wysłany."
     },
     "people": {
       "title": "Zespół",
@@ -1799,12 +1823,15 @@
       "deleteText": "Trwale usuwa przestrzeń ze wszystkimi projektami: pomysłami, zgłoszeniami błędów, komentarzami, załącznikami, osobami i zaproszeniami. Członkowie stracą dostęp. Nie da się tego cofnąć.",
       "deleteBlocked": "Przestrzeń ma płatną subskrypcję. Najpierw ją anuluj w sekcji Plan i wykorzystanie; po zakończeniu okresu usuniesz przestrzeń.",
       "deleteConfirm": "Aby potwierdzić, wpisz nazwę przestrzeni:",
-      "deleteButton": "Usuń przestrzeń na stałe",
+      "deleteButton": "Trwale usuń przestrzeń",
       "deleting": "Usuwam…",
       "deleteTypeName": "Wpisz dokładną nazwę przestrzeni.",
       "deleted": "Przestrzeń została usunięta.",
       "left": "Opuszczono przestrzeń. Jej projekty nie są już widoczne w konsoli.",
-      "noAccess": "Nie masz już dostępu do tej przestrzeni. Jeśli jej potrzebujesz, poproś właściciela o nowe zaproszenie."
+      "noAccess": "Nie masz już dostępu do tej przestrzeni. Jeśli jej potrzebujesz, poproś właściciela o nowe zaproszenie.",
+      "deleteOpen": "Usuń przestrzeń…",
+      "deleteTitle": "Trwale usunąć przestrzeń {name}?",
+      "deleteKeep": "Zostaw"
     }
   },
   "release": {
@@ -2042,7 +2069,7 @@
     "eraseConfirm": "Potwierdź, że naprawdę chcesz usunąć swoje dane.",
     "eraseAdmin": "Administrator projektu nie może usunąć samego siebie. Najpierw przekaż rolę administratora komuś innemu.",
     "deleteAdminOnly": "Projekt może usunąć tylko administrator.",
-    "deleteConfirm": "Aby potwierdzić, wpisz dokładnie „{slug}”.",
+    "deleteConfirm": "Aby potwierdzić, wpisz dokładną nazwę projektu „{name}”.",
     "blocked": "Obecnie nie możesz publikować ani głosować na tej tablicy.",
     "voteBudget": "Nie masz na to wystarczająco dużo głosów (zostało: {n}). Cofnij głos z innego pomysłu albo wybierz niższą ważność.",
     "adminOnly": "Może to zrobić tylko administrator tablicy.",
@@ -2266,9 +2293,9 @@
       "deleting": "Usuwanie…",
       "erase": "Usuń moje dane",
       "deleteOpen": "Usuń projekt…",
-      "deleteTitle": "Trwale usunąć projekt {slug}?",
+      "deleteTitle": "Trwale usunąć projekt {name}?",
       "deleteText": "Usuwa tablicę, wszystkie pomysły, zgłoszenia, komentarze, głosy, załączniki i ustawienia. Widżet w twojej aplikacji przestanie działać. Tej operacji nie można cofnąć, więc najpierw pobierz eksport.",
-      "typeToConfirm": "Aby potwierdzić, wpisz",
+      "typeToConfirm": "Aby potwierdzić, wpisz nazwę projektu:",
       "delete": "Trwale usuń projekt"
     },
     "update": {

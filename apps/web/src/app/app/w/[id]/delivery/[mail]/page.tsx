@@ -40,14 +40,17 @@ export default async function MailDetail({ params, searchParams }: { params: Pro
       <dl className="mb-6 rounded-xl border bg-surface px-4 py-1">
         <div className={row}><dt className="text-muted-foreground">{t("to")}</dt><dd className="break-all">{m.to}</dd></div>
         <div className={row}><dt className="text-muted-foreground">{t("when")}</dt><dd>{when}</dd></div>
-        <div className={row}><dt className="text-muted-foreground">{t("project")}</dt><dd>{m.project}</dd></div>
+        <div className={row}><dt className="text-muted-foreground">{t("project")}</dt><dd>{m.project ?? t("wholeWorkspace")}</dd></div>
         <div className={row}><dt className="text-muted-foreground">{t("status")}</dt><dd>{t.has(`mail.${m.status}` as never) ? t(`mail.${m.status}` as never) : m.status}{m.attempts > 1 ? ` · ${t("attempt", { n: m.attempts })}` : ""}</dd></div>
         {m.lastError && <div className={row}><dt className="text-muted-foreground">{t("error")}</dt><dd className="font-mono text-[12.5px] break-words text-destructive">{m.lastError}</dd></div>}
       </dl>
+      {/* Sign-in codes and invitations are logged without their body (it holds a code or a link). */}
+      {!m.html && !m.text ? <p className="rounded-xl border bg-surface p-4 text-[14px] text-muted-foreground">{t("noBody")}</p> : <>
       <div className="mb-3 flex gap-1">{tab("html", t("asHtml"))}{tab("text", t("asText"))}</div>
       {view === "html" && m.html
         ? <iframe title={m.subject} srcDoc={m.html} sandbox="allow-popups allow-popups-to-escape-sandbox" className="h-[70vh] w-full rounded-xl border bg-white" />
         : <pre className="max-h-[70vh] overflow-auto rounded-xl border bg-surface p-4 font-mono text-[13px] leading-relaxed whitespace-pre-wrap">{m.text}</pre>}
+      </>}
     </div>
   );
 }

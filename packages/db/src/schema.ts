@@ -425,6 +425,39 @@ export const emails = pgTable("emails", {
 ]);
 
 /**
+ * The outbox (ADR-0007) for mail that belongs to a workspace or an account rather than to one board's notifications:
+ * billing notices to a workspace's owners (queued, sent by the worker with retries), and invitations and sign-in codes
+ * (sent at once, only logged here so the console's Delivery log shows them). Never counted against the plan's e-mail
+ * quota and never digested: a failed payment notice must not wait for tomorrow's summary.
+ * Mails with a secret (sign-in codes and links, invitation links) are stored without their body, and a sign-in code's
+ * subject without the code: everyone in the workspace can read the Delivery log.
+ */
+export const accountEmails = pgTable("account_emails", {
+  id: id(),
+  /** The workspace the mail is about; null for an account's own console sign-in (the log scopes those by recipient). */
+  workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+  /** The board, for a board's sign-in code (labels the row in the log). Not a tenant row: no RLS (packages/db rls.test.ts). */
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  to: text("to").notNull(),
+  kind: text("kind").notNull(),
+  subject: text("subject").notNull(),
+  html: text("html").notNull().default(""),
+  text: text("text").notNull().default(""),
+  status: emailStatus("status").notNull().default("queued"),
+  attempts: smallint("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  sendAfter: timestamp("send_after", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  /** One mail per cause and recipient (e.g. "creem:<event id>:<account id>"): a repeated webhook inserts nothing. */
+  dedupeKey: text("dedupe_key").unique(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("account_emails_queue").on(t.status, t.sendAfter),
+  index("account_emails_workspace").on(t.workspaceId, t.createdAt),
+  index("account_emails_to").on(t.to, t.createdAt),
+]);
+
+/**
  * Personal access tokens for MCP and the REST API. Only the SHA-256 hash is stored; the token
  * itself (ozvi_pat_…) is shown once. Effective rights = min(token scope, the owner's current role).
  */

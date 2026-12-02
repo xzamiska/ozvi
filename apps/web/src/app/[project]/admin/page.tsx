@@ -441,7 +441,7 @@ app.get("/api/ozvi-token", requireLogin, (req, res) => {
                 <p className="text-[14.5px] font-semibold text-destructive">{t("data.delete")}</p>
                 <p className={hint}>{t("data.deleteText")}</p>
               </div>
-              <DeleteProjectForm slug={slug} />
+              <DeleteProjectForm slug={slug} name={project.name} />
             </div>
           </SettingsSection>
         </div>
