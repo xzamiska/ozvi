@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkles, UserRound, X } from "lucide-react";
+import { CircleCheck, CircleDot, CircleSlash, Sparkles, UserRound, X } from "lucide-react";
+import type { LinkState } from "@/lib/link-state";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -175,7 +176,7 @@ export function AssigneeControl({ slug, itemId, assignee, me, team }: {
 
 export function GithubBox({ slug, itemId, links, enabled }: {
   slug: string; itemId: string; enabled: boolean;
-  links: { id: string; ref: string; url: string; title: string | null; state: string }[];
+  links: { id: string; ref: string; url: string; title: string | null; state: LinkState }[];
 }) {
   const [state, action, pending] = useActionState((p: ActState, f: FormData) => githubLink(slug, itemId, p, f), {});
   const [unlinking, start] = useTransition();
@@ -184,17 +185,25 @@ export function GithubBox({ slug, itemId, links, enabled }: {
     <div className="grid gap-3">
       {links.length > 0 && (
         <ul className="grid gap-1.5">
-          {links.map((l) => (
-            <li key={l.id} className="flex min-w-0 items-center gap-2 text-[13.5px]">
-              <span className={cn("size-2 shrink-0 rounded-full", l.state === "closed" ? "bg-st-done" : "bg-st-work")} aria-hidden />
-              <a href={l.url} target="_blank" rel="noreferrer" className="min-w-0 max-w-[65%] truncate font-semibold hover:underline" title={l.ref}>{l.ref}</a>
-              <span className="min-w-0 flex-1 truncate text-muted-foreground">{l.title}</span>
-              <Button variant="ghost" size="icon-xs" aria-label={t("unlink", { ref: l.ref })} disabled={unlinking}
-                onClick={() => start(async () => { await githubUnlink(slug, l.id); toast(t("unlinked", { ref: l.ref })); })}>
-                <X />
-              </Button>
-            </li>
-          ))}
+          {links.map((l) => {
+            // The state in words and by shape, not by a coloured dot alone: what is linked and where it stands.
+            const Icon = l.state === "done" ? CircleCheck : l.state === "notPlanned" ? CircleSlash : CircleDot;
+            return (
+              <li key={l.id} className="grid min-w-0 grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-2 text-[13.5px]">
+                <Icon aria-hidden className={cn("mt-0.5 size-4", l.state === "done" ? "text-st-done" : l.state === "notPlanned" ? "text-muted-foreground" : "text-st-work")} />
+                <div className="min-w-0">
+                  <a href={l.url} target="_blank" rel="noreferrer" className="block truncate font-semibold hover:underline" title={l.ref}>{l.ref}</a>
+                  <p className="truncate text-[13px] text-muted-foreground" title={l.title ?? undefined}>
+                    {t(l.state === "done" ? "issueDone" : l.state === "notPlanned" ? "issueNotPlanned" : "issueOpen")}{l.title && <> · {l.title}</>}
+                  </p>
+                </div>
+                <Button variant="ghost" size="icon-xs" aria-label={t("unlink", { ref: l.ref })} disabled={unlinking}
+                  onClick={() => start(async () => { await githubUnlink(slug, l.id); toast(t("unlinked", { ref: l.ref })); })}>
+                  <X />
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {enabled && (

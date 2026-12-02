@@ -10,6 +10,7 @@ const SHOWN = 6;
 /**
  * Team-only: who wants this (voters + author) with company, plan and MRR from the host app's SSO
  * traits, and the sum ("4 companies · 1 240 € MRR"). Rendered only for team viewers by the page.
+ * How to send the traits is said once, under SSO in the admin, not on every item without them.
  */
 export function Customers({ kind, people, demand, locale, votes }: {
   kind: "bug" | "idea"; people: Wanter[]; demand: Demand; locale: Locale;
@@ -19,7 +20,6 @@ export function Customers({ kind, people, demand, locale, votes }: {
   const tv = useTranslations("forms.vote");
   const tag = LOCALE_TAG[locale];
   const money = demand.mrr.map((m) => formatMoney(m.cents, m.currency, tag)).join(" + ");
-  const anyTraits = people.some((p) => p.company || p.plan || p.mrr !== null);
   const who = demand.companies > 0
     ? (kind === "idea" ? t("wantCompanies", { n: demand.companies }) : t("affectsCompanies", { n: demand.companies }))
     : (kind === "idea" ? t("wantPeople", { n: demand.people }) : t("affectsPeople", { n: demand.people }));
@@ -60,7 +60,6 @@ export function Customers({ kind, people, demand, locale, votes }: {
           </p>
         )}
       </div>
-      {!anyTraits && <p className="text-[13px] text-muted-foreground">{t("noTraitsHint")}</p>}
       <ul className="divide-y border-t">{people.slice(0, SHOWN).map(row)}</ul>
       {people.length > SHOWN && (
         <details className="group">

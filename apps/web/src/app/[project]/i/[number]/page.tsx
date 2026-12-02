@@ -31,6 +31,7 @@ import { aiAvailable } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { ago, browserLabel } from "@/lib/format";
 import { getGithub } from "@/lib/github";
+import { linkState } from "@/lib/link-state";
 import { getLinear } from "@/lib/linear";
 import { getJira } from "@/lib/jira";
 import { TrackerBox } from "@/components/TrackerForms";
@@ -466,7 +467,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               {(team.github || links.some((l) => l.provider === "github")) && (
                 <TeamBlock title="GitHub">
                   <GithubBox slug={slug} itemId={item.id} enabled={team.github}
-                    links={links.filter((l) => l.provider === "github").map((l) => ({ id: l.id, ref: l.ref, url: l.url, title: l.title, state: l.state }))} />
+                    links={links.filter((l) => l.provider === "github").map((l) => ({ id: l.id, ref: l.ref, url: l.url, title: l.title, state: linkState(l.state, l.closedAt) }))} />
                 </TeamBlock>
               )}
               {(["linear", "jira"] as const).map((p) => (team[p] || links.some((l) => l.provider === p)) && (

@@ -13,7 +13,7 @@ export const LOCALE_NAME: Record<Locale, string> = { sk: "Slovenčina", cs: "Če
 /** BCP 47 tags for Intl formatters and <html lang>. */
 export const LOCALE_TAG: Record<Locale, string> = { sk: "sk-SK", cs: "cs-CZ", en: "en-GB", pl: "pl-PL", hu: "hu-HU", de: "de-DE" };
 
-/** Cookie the console and boards remember an explicit choice in (next-intl's name, as in Billiwo). */
+/** Cookie the console and boards remember an explicit choice in (next-intl's name, as in our other apps). */
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 export function isLocale(v: unknown): v is Locale {

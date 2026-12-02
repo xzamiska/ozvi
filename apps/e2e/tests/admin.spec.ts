@@ -369,7 +369,11 @@ test.describe("board settings: tags and statuses", () => {
     await st.getByPlaceholder("Navrhnuté", { exact: true }).fill("Na zváženie");
     const plannedRow = st.locator("ol > li").filter({ hasText: "Plánované" });
     await plannedRow.getByRole("button", { name: "Pridať podstav" }).click();
-    await plannedRow.getByPlaceholder("napríklad V testovaní").fill("V testovaní");
+    // The new sub-status's name field takes the focus, and its example fits the stop it sits under.
+    const subName = plannedRow.getByRole("textbox", { name: "Názov podstavu (SK)" });
+    await expect(subName).toBeFocused();
+    await expect(subName).toHaveAttribute("placeholder", "napríklad Na budúci štvrťrok");
+    await page.keyboard.type("V testovaní");
     await st.getByRole("button", { name: "Uložiť stavy" }).click();
     await expect(page.getByText("Stavy sú uložené.")).toBeVisible();
 
@@ -435,16 +439,18 @@ test.describe("board settings: sign-in, domain, people", () => {
     const { slug } = await ownerAdmin(page);
     const sso = page.locator("#sso");
     await expect(sso).toContainText("SSO zatiaľ nie je zapnuté.");
+    // How to send customer data for "Kto to chce" is explained here, once, not on every item.
+    await expect(sso.getByText(/Do traits pošlite aj company, plan a mrr/)).toBeVisible();
     expect((await request.get(`/${slug}/sso?token=x`, { maxRedirects: 0 })).status()).toBe(400);
 
     await sso.getByRole("button", { name: "Zapnúť SSO" }).click();
     const box = sso.getByRole("status").filter({ hasText: "Skopírujte si ho teraz" });
     await expect(box).toContainText("SSO je zapnuté. Skopírujte si ho teraz, druhýkrát ho neuvidíte.");
-    await expect(box).toContainText("Ukážeme ho len teraz, uložte si ho.");
     const first = (await box.locator("code").first().textContent())!.trim();
     expect(first.length).toBeGreaterThan(20);
+    // "You won't see it again" is said once, in the box: not again under the secret nor in the status line (QA P3).
+    await expect(sso.getByText(/druhýkrát ho neuvidíte|Ukážeme ho len teraz|nevieme znova zobraziť/)).toHaveCount(1);
     // Regression (f38770f): without a reload the block already says SSO is on and offers rotation, not "Zapnúť SSO".
-    await expect(sso.getByText("Secret ukladáme len zašifrovaný, preto ho nevieme znova zobraziť.")).toBeVisible();
     await expect(sso.getByRole("button", { name: "Vygenerovať nový secret…" })).toBeVisible();
     await expect(sso.getByRole("button", { name: "Zapnúť SSO" })).toHaveCount(0);
     await expect(page.locator("#start")).toContainText("Hotovo");
@@ -724,7 +730,7 @@ test.describe("board settings: import, data, deletion", () => {
   test("CSV import: preview, import, items on the board, undo removes them", async ({ page, browser }, info) => {
     const { slug } = await ownerAdmin(page);
     const tag = uniq("csv");
-    const csv = `Názov;Popis;Štítky\nImport A ${tag};Prvý riadok;Import\nImport B ${tag};Druhý riadok;Import\n;bez názvu;\n`;
+    const csv = `Názov;Popis;Štítky;Stav\nImport A ${tag};Prvý riadok;Import;čakajúce\nImport B ${tag};Druhý riadok;Import;\n;bez názvu;;\n`;
     const file = info.outputPath("napady.csv");
     writeFileSync(file, csv);
 
@@ -734,6 +740,10 @@ test.describe("board settings: import, data, deletion", () => {
     await expect(preview).toContainText("3 riadky v súbore");
     await expect(preview).toContainText(`Import A ${tag}`);
     await expect(imp).toContainText("Chýba názov");
+    // Where each row goes is said in one line, and an unknown status reads as the file's word, not as a sub-status (QA P3).
+    await expect(preview).toContainText("Všetky riadky pôjdu do nápadov, ako ste zvolili vyššie.");
+    await expect(preview).toContainText("Stav, ktorý nepoznáme, dostane prvú zastávku");
+    await expect(preview.getByRole("listitem").filter({ hasText: `Import A ${tag}` })).toContainText("Do nápadov · Navrhnuté (v súbore „čakajúce“)");
     // Nothing is stored by the preview.
     const v = await anonymous(browser);
     await v.page.goto(`/${slug}/ideas`);

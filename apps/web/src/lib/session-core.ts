@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Session = signed cookie scoped to one project path (/billiwo), so several projects on one
+ * Session = signed cookie scoped to one project path (/acme), so several projects on one
  * host never share a login. Payload is tiny on purpose: user id, project id, expiry.
  */
 
@@ -43,7 +43,7 @@ export function decodeSession(value: string | undefined, now = Date.now()): Sess
 
 /**
  * Only same-project relative paths; blocks //evil.com, backslash tricks and dot segments that leave the board
- * (/billiwo/../app, also percent-encoded as %2e%2e). The path is resolved like a browser would and must stay
+ * (/acme/../app, also percent-encoded as %2e%2e). The path is resolved like a browser would and must stay
  * under /<slug>/; the resolved form is returned.
  */
 export function safeReturn(slug: string, ret: string | null | undefined): string {

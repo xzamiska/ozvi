@@ -12,7 +12,7 @@ import { readToken, tokenKey, writeToken } from "./seen";
 const ls = () => { try { return localStorage; } catch { return null; } };
 
 /**
- * <ozvi-widget project="billiwo" token-url="/api/ozvi-token" app-version="2.15.0"></ozvi-widget>
+ * <ozvi-widget project="acme" token-url="/api/ozvi-token" app-version="2.15.0"></ozvi-widget>
  *
  * Attributes
  *   project      project slug (required)

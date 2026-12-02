@@ -32,9 +32,9 @@ Edge Caddy, staging and live on one VM, on-demand certificates for `<project>.oz
 3. The plan changes **only** from a verified webhook. A plan change during an active subscription goes through the customer portal (no second subscription).
 4. When a subscription expires: the workspace drops to Free, custom domains are removed (they have to be verified again after an upgrade), projects and data are not deleted — only new ones over the limit cannot be created.
 
-## Migrating an existing self-host project to the cloud (e.g. Billiwo)
+## Migrating an existing self-host project to the cloud
 
-1. In the cloud, create an account and a project with the same slug (`billiwo`).
-2. Import from Fider the same way as for self-host (`import:fider --project billiwo`) — run it against the cloud DB from the operator container.
-3. Settings → Custom domain `feedback.billiwo.com` → CNAME to `OZVI_CNAME_TARGET` → Verify domain.
+1. In the cloud, create an account and a project with the same slug (`acme`).
+2. Import from Fider the same way as for self-host (`import:fider --project acme`) — run it against the cloud DB from the operator container.
+3. Settings → Custom domain `feedback.example.com` → CNAME to `OZVI_CNAME_TARGET` → Verify domain.
 4. In the app, replace `OZVI_URL` and `OZVI_SSO_SECRET` (a new secret from Settings).

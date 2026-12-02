@@ -11,7 +11,7 @@ Docs: [ozvi.io/docs/widget](https://ozvi.io/docs/widget). Signing people in from
 
 ```html
 <script src="https://feedback.example.com/widget.js" defer></script>
-<ozvi-widget project="billiwo" token-url="/api/ozvi-token" app-version="2.14.0"></ozvi-widget>
+<ozvi-widget project="acme" token-url="/api/ozvi-token" app-version="2.14.0"></ozvi-widget>
 ```
 
 - Entry points: "Report a bug" (private, auto-context + masked screenshot), "Suggest an idea" (top ideas, search, voting
@@ -77,9 +77,9 @@ for approval; the widget says so and `submitted.pending` is set.
 ## Inline roadmap and changelog
 
 ```html
-<ozvi-roadmap project="billiwo" limit="5"></ozvi-roadmap>
-<ozvi-changelog project="billiwo" limit="3"></ozvi-changelog>
-<ozvi-changelog project="billiwo" mode="badge" align="end"></ozvi-changelog>
+<ozvi-roadmap project="acme" limit="5"></ozvi-roadmap>
+<ozvi-changelog project="acme" limit="3"></ozvi-changelog>
+<ozvi-changelog project="acme" mode="badge" align="end"></ozvi-changelog>
 ```
 
 They need `widget.js` on the page (it defines the tags and loads `widget-embeds.js` when one appears). Shadow DOM,

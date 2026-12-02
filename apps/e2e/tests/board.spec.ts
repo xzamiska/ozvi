@@ -42,10 +42,19 @@ test.describe("public board", () => {
     await ben.page.reload();
     await expect(ben.page.getByRole("listitem").filter({ hasText: "Aj mne by to pomohlo." })).toContainText(ben.name);
 
+    // Team: "Kto to chce" without customer data does not tell on every item how to send it (said once, under SSO in the admin).
+    await page.goto(`/${b.slug}/i/${n1}`);
+    await expect(page.getByRole("region", { name: "Kto to chce" })).toBeVisible();
+    await expect(page.getByText(/company, plan a mrr/)).toHaveCount(0);
+
     // List: most wanted first; newest first on request.
     const rows = (p: typeof page) => p.getByRole("main").locator("ul").first().getByRole("link").filter({ hasText: /Export do CSV|Tmavý režim/ });
     await page.goto(`/${b.slug}/ideas`);
     await expect(rows(page)).toHaveText([t1, t2]);
+    // The header speaks to the team as the team, to customers as customers (QA P3).
+    await expect(page.getByText("Nápady od používateľov a hlasy za ne.")).toBeVisible();
+    await ben.page.goto(`/${b.slug}/ideas`);
+    await expect(ben.page.getByText("Navrhnite, čo by vám pomohlo, alebo zahlasujte za nápady iných.")).toBeVisible();
     await page.getByRole("group", { name: "Poradie" }).getByRole("link", { name: /Najnovšie/ }).click();
     await expect(page).toHaveURL(/sort=new/);
     await expect(rows(page)).toHaveText([t2, t1]);
@@ -405,6 +414,8 @@ test.describe("public board", () => {
 
     await page.getByRole("button", { name: "Označiť ako prečítané" }).click();
     await expect(page.getByText("Nič nové")).toBeVisible();
+    // Says what happened (all read), not that nothing happened since the last visit (QA P3).
+    await expect(page.getByText(/^Všetko je prečítané\./)).toBeVisible();
     await expect(tab.getByLabel(/s novinkami/)).toHaveCount(0);
 
     // Anna comments: back in the inbox with what happened; my own comment would not count.
@@ -480,8 +491,13 @@ test.describe("public board", () => {
 
     const excerpt = page.getByText("Popis, ktorý husté riadky skryjú.").first();
     await expect(excerpt).toBeVisible();
-    await page.getByRole("button", { name: "Husté riadky" }).click();
-    await expect(page.getByRole("button", { name: "Husté riadky" })).toHaveAttribute("aria-pressed", "true");
+    const dense = page.getByRole("button", { name: "Husté riadky" });
+    await expect(dense).toHaveAttribute("aria-pressed", "false");
+    const offLook = await dense.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await dense.click();
+    await expect(dense).toHaveAttribute("aria-pressed", "true");
+    // The pressed state is visible, not only announced (QA P3): the button fills in.
+    expect(await dense.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(offLook);
     await expect(excerpt).toBeHidden();
     await page.reload();
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeHidden();

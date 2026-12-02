@@ -113,8 +113,8 @@ function NavBody({ ws, all, projects, account, cloud, attention }: ShellProps) {
                     active && "bg-wash text-foreground")}>
                   <Icon className="size-4 shrink-0" aria-hidden />
                   <span className="flex-1">{label}</span>
-                  {count ? <span className="rounded-full bg-destructive/12 px-1.5 text-[11.5px] leading-[18px] font-semibold text-destructive tabular-nums" aria-label={t("failures", { count })}>{count}</span> : null}
-                  {dot && <span className="size-2 rounded-full bg-destructive" aria-label={t("attention")} />}
+                  {count ? <span role="img" className="rounded-full bg-destructive/12 px-1.5 text-[11.5px] leading-[18px] font-semibold text-destructive tabular-nums" aria-label={t("failures", { count })}>{count}</span> : null}
+                  {dot && <span role="img" className="size-2 rounded-full bg-destructive" aria-label={t("attention")} />}
                 </Link>
               </li>
             );

@@ -6,7 +6,7 @@ import { db } from "./db";
 import { devSimulation } from "./dev-flags";
 
 /**
- * Custom domains (feedback.billiwo.com) and cloud subdomains (<slug>.ozvi.io).
+ * Custom domains (feedback.example.com) and cloud subdomains (<slug>.ozvi.io).
  * The reverse proxy (Caddy on-demand TLS) asks /api/domains/ask before issuing a certificate,
  * so only verified domains ever get one. Routing happens in src/proxy.ts.
  */

@@ -1,6 +1,6 @@
 "use client";
 
-import { Rows3, Rows4 } from "lucide-react";
+import { Check, Rows3 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { DENSE_KEY } from "@/lib/storage-keys";
@@ -52,9 +52,10 @@ export function ListTools({ count }: { count: number }) {
           className="size-4 cursor-pointer accent-[var(--oz-accent)]" />
         {t("selectAll", { n: count })}
       </label>
+      {/* A toggle that shows its state: pressed = filled background, stronger border and a check mark (not colour alone). */}
       <button type="button" aria-pressed={dense} onClick={toggleDense}
-        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2 font-medium whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:text-foreground">
-        {dense ? <Rows4 aria-hidden className="size-4" /> : <Rows3 aria-hidden className="size-4" />}{t("dense")}
+        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2.5 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:border-line-strong aria-pressed:bg-wash aria-pressed:text-foreground">
+        {dense ? <Check aria-hidden className="size-4" /> : <Rows3 aria-hidden className="size-4" />}{t("dense")}
       </button>
     </div>
   );

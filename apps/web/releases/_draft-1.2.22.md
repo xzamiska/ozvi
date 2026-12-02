@@ -57,3 +57,6 @@ breaking: false
 - Panel duplicít už pod zlúčenými záznamami nepíše „Nenašli sme nič podobné“, ale „Ďalšie podobné sme nenašli“.
 - Prihlásenie kódom: nesprávny kód ostane v poli označený, takže preklep opravíte bez prepisovania celého kódu. Dlhá e-mailová adresa sa na telefóne zalomí a nerozbije rozloženie.
 - Návštevník bez prihlásenia sa v Chybách dozvie, ako chybu nahlásiť: prihlásením, alebo z aplikácie, ak board prihlásenie e-mailom nemá.
+- Náhľad importu jednou vetou povie, kam riadky pôjdu (do nápadov či chýb a podľa čoho) a čo sa stane s neznámym stavom. Pri príspevku stojí „Do nápadov“ alebo „Do chýb“ a pôvodný stav zo súboru je označený ako „v súbore“, nie ako podstav.
+- Prepínač „Husté riadky“ nad zoznamom tímu je viditeľne zapnutý: má podfarbené pozadie, rámik a fajku.
+- Prepojené GitHub issue v detaile hlásenia slovami povie, ako na tom je („Issue je otvorené“, „zatvorené ako hotové“ alebo „zatvorené bez riešenia“), nielen farebnou bodkou.

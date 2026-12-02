@@ -46,10 +46,10 @@ export function SettingsForm({ slug, name, loginUrl, origins, ideasPublic, email
       <SwitchRow id="s-email" name="emailLogin" defaultChecked={emailLogin}
         title={t("project.emailTitle")} text={t("project.emailText")} />
       <Field id="s-login" label={t("project.loginUrl")} optional hint={t("project.loginUrlHint")}>
-        <Input id="s-login" name="loginUrl" type="url" defaultValue={loginUrl} placeholder="https://app.billiwo.com/feedback-login" {...noFill} />
+        <Input id="s-login" name="loginUrl" type="url" defaultValue={loginUrl} placeholder="https://app.example.com/feedback-login" {...noFill} />
       </Field>
       <Field id="s-origins" label={t("project.origins")} hint={t("project.originsHint")}>
-        <Textarea id="s-origins" name="origins" rows={3} defaultValue={origins.join("\n")} placeholder="https://app.billiwo.com" spellCheck={false} className="font-mono text-[13px]" />
+        <Textarea id="s-origins" name="origins" rows={3} defaultValue={origins.join("\n")} placeholder="https://app.example.com" spellCheck={false} className="font-mono text-[13px]" />
       </Field>
       <div className="grid gap-3">
         <Result error={state.error} ok={state.ok} />
@@ -176,15 +176,17 @@ export function SecretForm({ slug, hasSecret }: { slug: string; hasSecret: boole
   }, {});
   return (
     <div className="grid gap-4">
-      <p className="text-[14px]">
-        {hasSecret
-          ? <><span className="font-semibold text-success">{t("on")}</span> <span className="text-muted-foreground">{t("onText")}</span></>
-          : <span className="text-muted-foreground">{t("off")}</span>}
-      </p>
-      {state.secret && (
+      {/* "Shown only now" is said once, in the box with the fresh secret; the status line would repeat it. */}
+      {state.secret ? (
         <SecretBox title={state.replaced ? t("newActive") : t("on")} secret={state.secret}>
-          {t("setA")} <code className="font-mono">OZVI_SSO_SECRET</code>.{state.replaced ? t("oldGone") : t("onlyNow")}
+          {t("setA")} <code className="font-mono">OZVI_SSO_SECRET</code>.{state.replaced ? t("oldGone") : null}
         </SecretBox>
+      ) : (
+        <p className="text-[14px]">
+          {hasSecret
+            ? <><span className="font-semibold text-success">{t("on")}</span> <span className="text-muted-foreground">{t("onText")}</span></>
+            : <span className="text-muted-foreground">{t("off")}</span>}
+        </p>
       )}
       {!state.secret && <Result error={state.error} />}
       {hasSecret ? (

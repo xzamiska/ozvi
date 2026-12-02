@@ -4,7 +4,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * Tenancy: workspace (who pays) → project (one board + widget, e.g. "Billiwo") → everything else.
+ * Tenancy: workspace (who pays) → project (one board + widget, e.g. "Acme") → everything else.
  * Every tenant table carries project_id so row-level security can be added with one policy shape (ADR-0004).
  */
 
@@ -55,7 +55,7 @@ export const workspaces = pgTable("workspaces", {
 export const projects = pgTable("projects", {
   id: id(),
   workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
-  /** Globally unique: URLs (/billiwo) and session cookies (ozvi_billiwo) are keyed by slug alone. */
+  /** Globally unique: URLs (/acme) and session cookies (ozvi_acme) are keyed by slug alone. */
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   /** Validated by @ozvi/theme before write. */
@@ -83,7 +83,7 @@ export const projects = pgTable("projects", {
   loginUrl: text("login_url"),
   /** SSO signing secret, AES-256-GCM encrypted with OZVI_SECRET_KEY (see crypto.ts). */
   ssoSecretEnc: text("sso_secret_enc"),
-  /** Origins allowed to call the widget API (CORS), e.g. https://app.billiwo.com */
+  /** Origins allowed to call the widget API (CORS), e.g. https://app.example.com */
   allowedOrigins: text("allowed_origins").array().notNull().default(sql`'{}'::text[]`),
   /** Last issued item number; bumped atomically with UPDATE … RETURNING. */
   itemSeq: integer("item_seq").notNull().default(0),

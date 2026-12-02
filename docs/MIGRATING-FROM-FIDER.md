@@ -9,17 +9,17 @@ Admin → Import → **Fider**, two options:
 - **Fider backup** — in Fider, Administration → Export → Backup (`backup.zip`, JSON per table). It contains everything, including e-mail addresses, sign-in identities (`user_providers`) and attachments stored in Fider's database. Up to 25 MB.
 - **Fider API** — the Fider address + an administrator's API key (My settings → API key). The key stays only in the server's memory during the import and is never stored. In the cloud the address goes through SSRF protection (`lib/net.ts`, no internal addresses, no redirects). The Fider API does not return attachments directly on posts (only on comments), and returns sign-in identities only if your Fider version sends them; for a complete transfer, use the backup.
 
-In the preview you choose the **tag that marks bugs** (`bug` by default) and the **sign-in from your app** (by default the only custom OAuth provider, whose name starts with `_`, e.g. `_billiwo`).
+In the preview you choose the **tag that marks bugs** (`bug` by default) and the **sign-in from your app** (by default the only custom OAuth provider, whose name starts with `_`, e.g. `_acme`).
 
 ## From the command line
 
 ```sh
 # The Fider database directly (as before), a backup, or the API (key in a variable, not in the command)
-DATABASE_URL=postgres://ozvi:…@host/ozvi pnpm --filter @ozvi/web import:fider --project billiwo \
+DATABASE_URL=postgres://ozvi:…@host/ozvi pnpm --filter @ozvi/web import:fider --project acme \
   --from postgres://fider:…@host/fider [--tenant feedback] --dry-run
-pnpm --filter @ozvi/web import:fider --project billiwo --backup backup.zip
-FIDER_API_KEY=… pnpm --filter @ozvi/web import:fider --project billiwo --api https://feedback.billiwo.com
-# options: --provider _billiwo, --bug-tag bug | --no-bugs, --dry-run
+pnpm --filter @ozvi/web import:fider --project acme --backup backup.zip
+FIDER_API_KEY=… pnpm --filter @ozvi/web import:fider --project acme --api https://feedback.example.com
+# options: --provider _acme, --bug-tag bug | --no-bugs, --dry-run
 ```
 
 The command records the run in the import history, so it can be undone from the admin.
@@ -45,7 +45,7 @@ The command records the run in the import history, so it can be undone from the 
 
 ## Old Fider links
 
-Links to Fider posts (in old e-mails, bookmarks, issues) keep working. When the board runs on Fider's original domain (Admin → Custom domain, e.g. `feedback.billiwo.com` with a CNAME to Ozvi), the address `/posts/<number>/<slug>` permanently (301) redirects to the same post, even if it got a new number during the import. A merged duplicate leads to the original. A post that was not imported (or was deleted in Fider) leads to the board's home page, not to a 404 error. Without a custom domain, the same works on `ozvi.io/<project>/posts/<number>`.
+Links to Fider posts (in old e-mails, bookmarks, issues) keep working. When the board runs on Fider's original domain (Admin → Custom domain, e.g. `feedback.example.com` with a CNAME to Ozvi), the address `/posts/<number>/<slug>` permanently (301) redirects to the same post, even if it got a new number during the import. A merged duplicate leads to the original. A post that was not imported (or was deleted in Fider) leads to the board's home page, not to a 404 error. Without a custom domain, the same works on `ozvi.io/<project>/posts/<number>`.
 
 The import remembers Fider numbers since version 1.2.15. For a board imported earlier, old links lead to the board's home page; if you want them exact, undo the import (Admin → Import) and run it again.
 
