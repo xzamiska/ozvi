@@ -434,9 +434,12 @@ test.describe("public board", () => {
     const bar = page.locator("form#bulk");
     await expect(bar).toBeVisible();
     const box = (await bar.boundingBox())!;
-    expect(box.height).toBeLessThan(page.viewportSize()!.height * 0.25); // it took about a third before
+    // Two lines: count, clear and the action; then the three choices side by side (it was ~150 px, a third before that).
+    expect(box.height).toBeLessThan(120);
     await expect(bar.getByRole("button", { name: "Zmeniť vybrané" })).toBeInViewport({ ratio: 1 });
-    await expect(bar.getByRole("combobox", { name: "Rieši" })).toBeInViewport({ ratio: 1 });
+    for (const name of ["Stav", "Rieši", "Štítok"]) await expect(bar.getByRole("combobox", { name })).toBeInViewport({ ratio: 1 });
+    const [status, who] = [(await bar.getByRole("combobox", { name: "Stav" }).boundingBox())!, (await bar.getByRole("combobox", { name: "Rieši" }).boundingBox())!];
+    expect(Math.abs(status.y - who.y)).toBeLessThan(2);
   });
 
   test("team lists: select all on the page, then none; dense rows hide excerpts and stay on after a reload", async ({ page, browser }) => {
@@ -481,8 +484,11 @@ test.describe("public board", () => {
     await page.getByRole("checkbox", { name: `Vybrať #${n2}` }).check();
     await expect(bar).toBeVisible();
     await expect(bar.getByRole("status")).toHaveText("2 vybrané");
-    await bar.getByRole("combobox", { name: "Stav" }).selectOption("confirmed");
-    await bar.getByRole("combobox", { name: "Rieši" }).selectOption({ index: 2 });
+    // The same custom selects as the rest of the board (no native <select>).
+    await bar.getByRole("combobox", { name: "Stav" }).click();
+    await page.getByRole("option", { name: "Potvrdené" }).click();
+    await bar.getByRole("combobox", { name: "Rieši" }).click();
+    await page.getByRole("option").nth(2).click(); // Bez zmeny, Nikto, then the first colleague
     await bar.getByRole("button", { name: "Zmeniť vybrané" }).click();
     await expect(page.getByText("Zmenené 2 záznamy")).toBeVisible();
     await expect(bar).toBeHidden();
@@ -506,7 +512,8 @@ test.describe("public board", () => {
     // With e-mails on, the reporter hears about the move.
     await page.goto(`/${b.slug}/bugs?s=all`);
     await page.getByRole("checkbox", { name: `Vybrať #${n3}` }).check();
-    await bar.getByRole("combobox", { name: "Stav" }).selectOption("in_progress");
+    await bar.getByRole("combobox", { name: "Stav" }).click();
+    await page.getByRole("option", { name: "Rozpracované" }).click();
     await bar.getByLabel("Poslať e-maily o zmene stavu").check();
     await bar.getByRole("button", { name: "Zmeniť vybrané" }).click();
     await lastMail(ann.email, { subject: new RegExp(`^Rozpracované: ${t3}`) });
@@ -514,6 +521,72 @@ test.describe("public board", () => {
     await ann.page.goto(`/${b.slug}/bugs`);
     await expect(ann.page.getByRole("checkbox", { name: /^Vybrať/ })).toHaveCount(0);
     await ann.ctx.close();
+  });
+
+  test("tags from the list: create in the picker, pick several without it closing; the chip stays quiet until hover; bulk add and remove", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const [t1, t2] = [uniq("Štítky A"), uniq("Štítky B")];
+    const n1 = await createItem(ann.page, b.slug, "bug", t1);
+    const n2 = await createItem(ann.page, b.slug, "bug", t2);
+    await ann.ctx.close();
+    const [platby, export_] = [uniq("Platby"), uniq("Export")];
+
+    await page.goto(`/${b.slug}/bugs?s=all`);
+    const row = (t: string) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name: t }) });
+    const chip = row(t1).getByRole("button", { name: "Štítok", exact: true });
+    // Not on every row: hidden until the row is hovered or focused (always shown on touch screens).
+    if (!test.info().project.use.hasTouch) {
+      await expect(chip).toHaveCSS("opacity", "0");
+      await row(t1).hover();
+      await expect(chip).toHaveCSS("opacity", "1");
+    }
+    await chip.click();
+    const picker = page.getByRole("dialog");
+    const search = picker.getByRole("textbox", { name: "Hľadať alebo vytvoriť štítok" });
+    await search.fill(platby);
+    await picker.getByRole("button", { name: `Vytvoriť štítok „${platby}“` }).click();
+    await expect(page.getByText(`Štítok „${platby}“ je vytvorený a pridaný.`)).toBeVisible();
+    // Still open: a second new tag with Enter, then both are ticked.
+    await expect(picker.getByRole("option", { name: platby })).toHaveAttribute("aria-selected", "true");
+    await search.fill(export_);
+    await search.press("Enter");
+    await expect(picker.getByRole("option", { name: export_ })).toHaveAttribute("aria-selected", "true");
+    // Unticking and ticking an existing tag keeps it open too.
+    await picker.getByRole("option", { name: platby }).getByRole("button").click();
+    await expect(picker.getByRole("option", { name: platby })).toHaveAttribute("aria-selected", "false");
+    await picker.getByRole("option", { name: platby }).getByRole("button").click();
+    await expect(picker.getByRole("option", { name: platby })).toHaveAttribute("aria-selected", "true");
+    await expect(picker).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(picker).toBeHidden();
+    await expect(row(t1)).toContainText(platby);
+    await expect(row(t1)).toContainText(export_);
+    // Created by the team: team-only until an admin makes it public.
+    const p = await projectRow(b.slug);
+    const made = await db.select().from(schema.tags).where(and(eq(schema.tags.projectId, p.id), eq(schema.tags.name, platby)));
+    expect(made[0]?.public).toBe(false);
+
+    // Bulk: add the tag to both (one already has it), then remove it from both.
+    await page.getByRole("checkbox", { name: `Vybrať #${n1}` }).check();
+    await page.getByRole("checkbox", { name: `Vybrať #${n2}` }).check();
+    const bar = page.locator("form#bulk");
+    await bar.getByRole("combobox", { name: "Štítok" }).click();
+    await page.getByRole("option", { name: `Pridať „${platby} · len pre tím“` }).click();
+    await bar.getByRole("button", { name: "Pridať štítok" }).click();
+    await expect(page.getByText(`Štítok „${platby}“ pridaný k 1 záznamu`)).toBeVisible();
+    await expect(bar).toBeHidden();
+    await expect(row(t2)).toContainText(platby);
+
+    await page.getByRole("checkbox", { name: `Vybrať #${n1}` }).check();
+    await page.getByRole("checkbox", { name: `Vybrať #${n2}` }).check();
+    await bar.getByRole("combobox", { name: "Štítok" }).click();
+    await page.getByRole("option", { name: `Odobrať „${platby} · len pre tím“` }).click();
+    await bar.getByRole("button", { name: "Odobrať štítok" }).click();
+    await expect(page.getByText(`Štítok „${platby}“ odobraný z 2 záznamov`)).toBeVisible();
+    await expect(row(t1)).not.toContainText(platby);
+    await expect(row(t2)).not.toContainText(platby);
+    await expect(row(t1)).toContainText(export_);
   });
 
   test("keyboard on team lists: j/k move, x selects, Enter opens, / searches, ? explains; never while typing", async ({ page, browser }) => {

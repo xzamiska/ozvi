@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {Changed # item} other {Changed # items}}",
       "you": "{who} (you)",
       "selectAll": "Select all on this page ({n})",
-      "dense": "Dense rows"
+      "dense": "Dense rows",
+      "tag": "Tag",
+      "addTag": "Add “{name}”",
+      "removeTag": "Remove “{name}”",
+      "applyAdd": "Add tag",
+      "applyRemove": "Remove tag",
+      "tagAdded": "{n, plural, =0 {All selected items already had “{name}”} one {Added “{name}” to # item} other {Added “{name}” to # items}}",
+      "tagRemoved": "{n, plural, =0 {None of the selected items had “{name}”} one {Removed “{name}” from # item} other {Removed “{name}” from # items}}",
+      "tagFull": "{n, plural, one {# item already has {max} tags and was left as it was. Remove one from it first.} other {# items already have {max} tags and were left as they were. Remove one from them first.}}"
     },
     "select": "Select #{n}",
     "keys": {

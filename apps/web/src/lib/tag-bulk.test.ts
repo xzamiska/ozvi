@@ -35,6 +35,7 @@ const up = await db.execute(sql`select 1 from tags limit 0`).then(() => true, ()
 const run = Date.now().toString(36);
 
 const { createTagFromPicker } = await import("./tag-actions");
+const { bulkUpdate } = await import("./actions");
 const { createItemFor } = await import("./items");
 const tags = await import("./tags");
 
@@ -112,5 +113,56 @@ describe.skipIf(!up)("team tagging from the list", () => {
     await withProject(db, a.id, async (tx) => tags.setItemTags(tx, a, team, (await tx.query.items.findFirst({ where: eq(schema.items.id, items[2]!) }))!, filler.map((t) => t.id)));
     expect((await createTagFromPicker(a.slug, items[2]!, "Deviaty")).error).toBeTruthy();
     expect((await withProject(db, a.id, (tx) => tags.listTags(tx, true))).map((t) => t.name)).not.toContain("Deviaty");
+  });
+
+  it("bulk: the team adds one tag to all selected items and removes it again; full items are skipped and counted", async () => {
+    as(a, team);
+    const [tag] = await withProject(db, a.id, async (tx) => [await tags.createTag(tx, a, { name: "Triáž", color: "amber", public: true })]);
+    const add = await bulkUpdate(a.slug, form(items, { tag: `add:${tag!.id}` }));
+    expect(add.error).toBeUndefined();
+    // Item 3 already carries the most tags allowed: skipped, not an error for the others.
+    expect(add.tagged).toEqual({ name: "Triáž", on: true, n: 2, full: 1 });
+    expect(add.changed).toBe(2);
+    expect(await tagNames(a, items[0]!)).toEqual(["Triáž", "Platby"]);
+    expect(await tagNames(a, items[1]!)).toEqual(["Triáž"]);
+    expect(await tagNames(a, items[2]!)).not.toContain("Triáž");
+    // Again: nothing to add.
+    expect((await bulkUpdate(a.slug, form(items, { tag: `add:${tag!.id}` }))).tagged).toMatchObject({ n: 0, full: 1 });
+
+    const rm = await bulkUpdate(a.slug, form(items.slice(0, 2), { tag: `remove:${tag!.id}` }));
+    expect(rm.tagged).toEqual({ name: "Triáž", on: false, n: 2, full: 0 });
+    expect(await tagNames(a, items[0]!)).toEqual(["Platby"]);
+    expect(await tagNames(a, items[1]!)).toEqual([]);
+
+    // Tag and status together: one batch, one Activity row naming both.
+    const both = await bulkUpdate(a.slug, form([items[0]!], { tag: `add:${tag!.id}`, status: "confirmed" }));
+    expect(both.changed).toBe(1);
+    const log = await withSystem(db, (tx) => tx.select().from(schema.activity).where(eq(schema.activity.projectId, a.id)));
+    expect(log.map((l) => l.detail).join("\n")).toMatch(/→ Potvrdené · \+Štítok: Triáž/);
+  });
+
+  it("bulk tagging is team-only and stays inside the project", async () => {
+    const [tagA] = await withProject(db, a.id, async (tx) => [await tags.createTag(tx, a, { name: "Len A", color: "neutral", public: true })]);
+    const [tagB] = await withProject(db, b.id, async (tx) => [await tags.createTag(tx, b, { name: "Len B", color: "neutral", public: true })]);
+    // A customer gets the team-only error, nothing changes.
+    as(a, member);
+    expect((await bulkUpdate(a.slug, form([items[1]!], { tag: `add:${tagA!.id}` }))).error).toBeTruthy();
+    expect(await tagNames(a, items[1]!)).toEqual([]);
+    // Another project's tag doesn't exist here: the batch fails before anything moves.
+    as(a, team);
+    const foreignTag = await bulkUpdate(a.slug, form([items[1]!], { tag: `add:${tagB!.id}`, status: "confirmed" }));
+    expect(foreignTag.error).toBeTruthy();
+    expect(await tagNames(a, items[1]!)).toEqual([]);
+    expect((await withProject(db, a.id, (tx) => tx.query.items.findFirst({ where: eq(schema.items.id, items[1]!) })))!.status).toBe("new");
+    // Another project's item in the selection is invisible (RLS): skipped, untouched.
+    const foreignItem = await bulkUpdate(a.slug, form([otherItem, items[1]!], { tag: `add:${tagA!.id}` }));
+    expect(foreignItem.tagged).toMatchObject({ n: 1 });
+    expect(await tagNames(b, otherItem)).toEqual([]);
+    // The other project's team can't use project A's tag on its own items either.
+    as(b, otherTeam);
+    expect((await bulkUpdate(b.slug, form([otherItem], { tag: `add:${tagA!.id}` }))).error).toBeTruthy();
+    expect(await tagNames(b, otherItem)).toEqual([]);
+    // A forged value is no change at all.
+    expect(await bulkUpdate(b.slug, form([otherItem], { tag: "add:nope" }))).toEqual({ changed: 0 });
   });
 });

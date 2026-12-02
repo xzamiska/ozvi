@@ -1279,7 +1279,15 @@
       "done": "{n, plural, other {# bejegyzés módosítva}}",
       "you": "{who} (Ön)",
       "selectAll": "Az oldal összes kijelölése ({n})",
-      "dense": "Sűrű sorok"
+      "dense": "Sűrű sorok",
+      "tag": "Címke",
+      "addTag": "„{name}” hozzáadása",
+      "removeTag": "„{name}” eltávolítása",
+      "applyAdd": "Címke hozzáadása",
+      "applyRemove": "Címke eltávolítása",
+      "tagAdded": "{n, plural, =0 {Minden kijelöltnek már megvolt a(z) „{name}” címke} other {A(z) „{name}” címke hozzáadva # bejegyzéshez}}",
+      "tagRemoved": "{n, plural, =0 {Egyik kijelöltnek sem volt „{name}” címkéje} other {A(z) „{name}” címke eltávolítva # bejegyzésről}}",
+      "tagFull": "{n, plural, other {# bejegyzésnek már {max} címkéje van, ezek változatlanok maradtak. Előbb távolítson el róluk egyet.}}"
     },
     "select": "#{n} kiválasztása",
     "keys": {

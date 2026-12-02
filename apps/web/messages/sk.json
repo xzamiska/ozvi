@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {Zmenený # záznam} few {Zmenené # záznamy} other {Zmenených # záznamov}}",
       "you": "{who} (vy)",
       "selectAll": "Vybrať všetky na stránke ({n})",
-      "dense": "Husté riadky"
+      "dense": "Husté riadky",
+      "tag": "Štítok",
+      "addTag": "Pridať „{name}“",
+      "removeTag": "Odobrať „{name}“",
+      "applyAdd": "Pridať štítok",
+      "applyRemove": "Odobrať štítok",
+      "tagAdded": "{n, plural, =0 {Štítok „{name}“ už mali všetky vybrané} one {Štítok „{name}“ pridaný k # záznamu} other {Štítok „{name}“ pridaný k # záznamom}}",
+      "tagRemoved": "{n, plural, =0 {Štítok „{name}“ nemal žiadny z vybraných} one {Štítok „{name}“ odobraný z # záznamu} other {Štítok „{name}“ odobraný z # záznamov}}",
+      "tagFull": "{n, plural, one {# záznam už má {max} štítkov, zostal bez zmeny. Najprv mu nejaký odoberte.} few {# záznamy už majú {max} štítkov, zostali bez zmeny. Najprv im nejaký odoberte.} other {# záznamov už má {max} štítkov, zostali bez zmeny. Najprv im nejaký odoberte.}}"
     },
     "select": "Vybrať #{n}",
     "keys": {

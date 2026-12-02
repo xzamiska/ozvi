@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {Zmieniono # wpis} few {Zmieniono # wpisy} other {Zmieniono # wpisów}}",
       "you": "{who} (Ty)",
       "selectAll": "Zaznacz wszystkie na stronie ({n})",
-      "dense": "Gęste wiersze"
+      "dense": "Gęste wiersze",
+      "tag": "Tag",
+      "addTag": "Dodaj „{name}”",
+      "removeTag": "Usuń „{name}”",
+      "applyAdd": "Dodaj tag",
+      "applyRemove": "Usuń tag",
+      "tagAdded": "{n, plural, =0 {Wszystkie wybrane już miały tag „{name}”} one {Dodano tag „{name}” do # wpisu} other {Dodano tag „{name}” do # wpisów}}",
+      "tagRemoved": "{n, plural, =0 {Żaden z wybranych nie miał tagu „{name}”} one {Usunięto tag „{name}” z # wpisu} other {Usunięto tag „{name}” z # wpisów}}",
+      "tagFull": "{n, plural, one {# wpis ma już {max} tagów i pozostał bez zmian. Najpierw usuń z niego któryś.} few {# wpisy mają już {max} tagów i pozostały bez zmian. Najpierw usuń z nich któryś.} other {# wpisów ma już {max} tagów i pozostały bez zmian. Najpierw usuń z nich któryś.}}"
     },
     "select": "Wybierz #{n}",
     "keys": {

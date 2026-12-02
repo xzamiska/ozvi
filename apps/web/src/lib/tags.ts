@@ -61,6 +61,27 @@ export async function setItemTags(tx: Tx, project: Project, actor: Pick<User, "r
   return (await tagsByItem(tx, [item.id], true)).get(item.id) ?? [];
 }
 
+/** Team: one tag of this project by id (RLS keeps other projects' tags out), or a "missing" error. */
+export async function tagById(tx: Tx, actor: Pick<User, "role">, tagId: string): Promise<Tag> {
+  if (!isTeamRole(actor.role)) throw fail((t) => t("tagsTeamOnly"));
+  const [row] = await tx.select(cols).from(tags).where(eq(tags.id, tagId));
+  if (!row) throw fail((t) => t("tagMissing"));
+  return asTag(row);
+}
+
+/**
+ * Team, bulk: put one tag on an item (`on`) or take it off, keeping its other tags. Returns whether the item
+ * changed, or "full" when it already carries the most tags allowed (the caller skips it and says so).
+ */
+export async function toggleItemTag(tx: Tx, project: Project, actor: Pick<User, "role"> & { name?: string | null }, item: Item, tagId: string, on: boolean): Promise<boolean | "full"> {
+  if (!isTeamRole(actor.role)) throw fail((t) => t("tagsTeamOnly"));
+  const current = (await tx.select({ id: itemTags.tagId }).from(itemTags).where(eq(itemTags.itemId, item.id))).map((r) => r.id);
+  if (current.includes(tagId) === on) return false;
+  if (on && current.length >= TAGS_PER_ITEM) return "full";
+  await setItemTags(tx, project, actor, item, on ? [...current, tagId] : current.filter((x) => x !== tagId));
+  return true;
+}
+
 /**
  * Team, from the tag picker: create a tag by name and put it on the item in one step. New tags are team-only
  * (an admin makes them public in settings), so nothing shows on the public board by accident.

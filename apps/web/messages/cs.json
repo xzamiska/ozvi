@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {Změněn # záznam} few {Změněny # záznamy} other {Změněno # záznamů}}",
       "you": "{who} (vy)",
       "selectAll": "Vybrat vše na stránce ({n})",
-      "dense": "Husté řádky"
+      "dense": "Husté řádky",
+      "tag": "Štítek",
+      "addTag": "Přidat „{name}“",
+      "removeTag": "Odebrat „{name}“",
+      "applyAdd": "Přidat štítek",
+      "applyRemove": "Odebrat štítek",
+      "tagAdded": "{n, plural, =0 {Štítek „{name}“ už měly všechny vybrané} one {Štítek „{name}“ přidán k # záznamu} other {Štítek „{name}“ přidán k # záznamům}}",
+      "tagRemoved": "{n, plural, =0 {Štítek „{name}“ neměl žádný z vybraných} one {Štítek „{name}“ odebrán z # záznamu} other {Štítek „{name}“ odebrán z # záznamů}}",
+      "tagFull": "{n, plural, one {# záznam už má {max} štítků, zůstal beze změny. Nejdřív mu nějaký odeberte.} few {# záznamy už mají {max} štítků, zůstaly beze změny. Nejdřív jim nějaký odeberte.} other {# záznamů už má {max} štítků, zůstaly beze změny. Nejdřív jim nějaký odeberte.}}"
     },
     "select": "Vybrat #{n}",
     "keys": {

@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {# Eintrag geändert} other {# Einträge geändert}}",
       "you": "{who} (Sie)",
       "selectAll": "Alle auf dieser Seite auswählen ({n})",
-      "dense": "Kompakte Zeilen"
+      "dense": "Kompakte Zeilen",
+      "tag": "Tag",
+      "addTag": "„{name}“ hinzufügen",
+      "removeTag": "„{name}“ entfernen",
+      "applyAdd": "Tag hinzufügen",
+      "applyRemove": "Tag entfernen",
+      "tagAdded": "{n, plural, =0 {Alle ausgewählten hatten „{name}“ schon} one {„{name}“ zu # Eintrag hinzugefügt} other {„{name}“ zu # Einträgen hinzugefügt}}",
+      "tagRemoved": "{n, plural, =0 {Keiner der ausgewählten hatte „{name}“} one {„{name}“ von # Eintrag entfernt} other {„{name}“ von # Einträgen entfernt}}",
+      "tagFull": "{n, plural, one {# Eintrag hat schon {max} Tags und blieb unverändert. Entfernen Sie dort zuerst einen.} other {# Einträge haben schon {max} Tags und blieben unverändert. Entfernen Sie dort zuerst einen.}}"
     },
     "select": "#{n} auswählen",
     "keys": {
