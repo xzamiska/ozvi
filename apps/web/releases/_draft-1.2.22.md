@@ -44,3 +44,4 @@ breaking: false
 - Upozornenia, že priestor minul 80 % alebo celý mesačný limit e-mailov či prekladov, sú tiež v Doručovaní, a zlyhané e-maily priestoru sa rátajú do čísla pri Doručovaní.
 - Preklad komentára, ktorý niekto zmazal práve počas prekladania, sa už neuloží.
 - Pri zakladaní projektu konzola upozorní, ak už v priestore je projekt s rovnakým menom (založiť ho môžete, líšia sa adresou).
+- Náhľad importu jednou vetou povie, kam riadky pôjdu (do nápadov či chýb a podľa čoho) a čo sa stane s neznámym stavom. Pri príspevku stojí „Do nápadov“ alebo „Do chýb“ a pôvodný stav zo súboru je označený ako „v súbore“, nie ako podstav.

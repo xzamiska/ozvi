@@ -730,7 +730,7 @@ test.describe("board settings: import, data, deletion", () => {
   test("CSV import: preview, import, items on the board, undo removes them", async ({ page, browser }, info) => {
     const { slug } = await ownerAdmin(page);
     const tag = uniq("csv");
-    const csv = `Názov;Popis;Štítky\nImport A ${tag};Prvý riadok;Import\nImport B ${tag};Druhý riadok;Import\n;bez názvu;\n`;
+    const csv = `Názov;Popis;Štítky;Stav\nImport A ${tag};Prvý riadok;Import;čakajúce\nImport B ${tag};Druhý riadok;Import;\n;bez názvu;;\n`;
     const file = info.outputPath("napady.csv");
     writeFileSync(file, csv);
 
@@ -740,6 +740,10 @@ test.describe("board settings: import, data, deletion", () => {
     await expect(preview).toContainText("3 riadky v súbore");
     await expect(preview).toContainText(`Import A ${tag}`);
     await expect(imp).toContainText("Chýba názov");
+    // Where each row goes is said in one line, and an unknown status reads as the file's word, not as a sub-status (QA P3).
+    await expect(preview).toContainText("Všetky riadky pôjdu do nápadov, ako ste zvolili vyššie.");
+    await expect(preview).toContainText("Stav, ktorý nepoznáme, dostane prvú zastávku");
+    await expect(preview.getByRole("listitem").filter({ hasText: `Import A ${tag}` })).toContainText("Do nápadov · Navrhnuté (v súbore „čakajúce“)");
     // Nothing is stored by the preview.
     const v = await anonymous(browser);
     await v.page.goto(`/${slug}/ideas`);
