@@ -7,6 +7,7 @@ breaking: false
 - AI preklady lepšie trafia význam krátkych textov: model vie, na ktorom boarde príspevok je, a pri komentári aj nápad, na ktorý odpovedá. „Áno, prosím“ pod nápadom „Export faktúr do CSV“ sa tak preloží v správnom zmysle.
 
 ### Opravy
+- Pri zmene stavu tím vidí, koľkým ľuďom pôjde e-mail a v akej roli („Dostanú ho 3 ľudia: autor a 2 komentujúci“), bez mien a adries. Hromadná zmena povie, koľko e-mailov odošle.
 - Text napísaný do formulára nového nápadu ešte pred úplným načítaním stránky sa už nestratí.
 - Rovnako názov aplikácie pri zakladaní nového projektu: ak ho stihnete napísať pred načítaním stránky, ostane a adresa boardu sa z neho doplní.
 - Pri hlasovaní podľa dôležitosti blok „Novinka“ ukazuje počet ľudí, ktorí dostanú e-mail, nie súčet ich bodov.

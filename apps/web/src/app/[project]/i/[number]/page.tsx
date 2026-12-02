@@ -52,6 +52,7 @@ import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/Markdown";
 import { projectOrigin } from "@/lib/email/url";
 import { renderMarkdown } from "@/lib/markdown";
+import { statusAudience } from "@/lib/email/notify";
 import { Gate, signInText } from "../../_gate";
 import { TranslateBar, TranslatedBody, TranslatedTitle, TranslationScope } from "@/components/ozvi/Translate";
 import { translationView } from "@/lib/translate-view";
@@ -143,6 +144,11 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
       customers: await itemDemand(tx, item, 50),
       similar: item.mergedIntoId ? [] : await findSimilar(tx, { text: item.title, excludeId: item.id, limit: 4, minScore: 0.45, where: [eq(items.kind, item.kind)],
         pivot: await titlePivot(tx, item.id, item.title) }).catch(() => []),
+      // Who a status move would e-mail (RouteControl says it before the move). Only a bug's "fixed" reaches more people.
+      audience: {
+        other: await statusAudience(tx, item, user!.id, ITEM_STATUSES[item.kind].find((s) => s !== item.status && s !== "fixed")!),
+        fixed: item.kind === "bug" && item.status !== "fixed" ? await statusAudience(tx, item, user!.id, "fixed") : null,
+      },
     } : null;
     // Post translation: only what this viewer can read here (the thread above is already filtered).
     const translation = item.deletedAt ? null : await translationView(tx, { project, plan, locale, slug, origin }, [
@@ -443,7 +449,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       {mergedInto && <Link className="oz-link" href={`/${slug}/i/${mergedInto.number}`}>{b("journey.merged", { n: mergedInto.number })}</Link>}
                     </p>
                   : <RouteControl key={`${item.status}-${item.subStatusId ?? ""}-${item.fixedInVersion ?? ""}`} slug={slug} itemId={item.id} kind={item.kind}
-                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} />}
+                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience} />}
               </TeamBlock>
               {item.mergedIntoId && mergedInto && (
                 <TeamBlock title={t("duplicates")}>

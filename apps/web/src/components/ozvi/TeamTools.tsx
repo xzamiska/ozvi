@@ -13,7 +13,8 @@ import { mergeInto, setAssignee, setStatus, unmergeItem } from "@/lib/actions";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { aiSummarizeItem } from "@/lib/changelog-actions";
 import { githubLink, githubUnlink, type ActState } from "@/lib/integration-actions";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { StatusAudience } from "@/lib/email/notify";
 import { routeText, type Kind } from "@/lib/route";
 import { cn } from "@/lib/utils";
 import { StatusMark } from "./route";
@@ -22,9 +23,11 @@ import { StatusMark } from "./route";
  * Moves the report along its route. Each stop is a row; custom sub-statuses sit indented under their
  * stop (choosing one also moves the report to that stop). The version field appears for "fixed".
  */
-export function RouteControl({ slug, itemId, kind, status, version, statuses, subs = [], sub = null }: {
+export function RouteControl({ slug, itemId, kind, status, version, statuses, subs = [], sub = null, audience }: {
   slug: string; itemId: string; kind: Kind; status: string; version: string | null; statuses: readonly string[];
   subs?: { id: string; stage: string; label: string }[]; sub?: string | null;
+  /** Who the status e-mail reaches (lib/email/notify statusAudience): any move, and a bug's move to "fixed". */
+  audience?: { other: StatusAudience; fixed: StatusAudience | null };
 }) {
   const [value, setValue] = useState(status);
   const [subValue, setSub] = useState<string | null>(sub);
@@ -39,6 +42,17 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
   const label = (s: string) => routeText(tr, "label", s);
   const subName = (id: string | null) => subs.find((x) => x.id === id)?.label;
   const target = subValue ? `${label(value)} · ${subName(subValue)}` : label(value);
+  const locale = useLocale();
+  const reach = audience && (value === "fixed" && audience.fixed ? audience.fixed : audience.other);
+  // "3 people: the author and 2 commenters" (roles, never names or addresses).
+  const reachText = reach && t("mailTo", {
+    n: reach.author + reach.commenters + reach.duplicates,
+    who: new Intl.ListFormat(locale, { type: "conjunction" }).format([
+      ...(reach.author ? [t("whoAuthor")] : []),
+      ...(reach.commenters ? [t("whoCommenters", { n: reach.commenters })] : []),
+      ...(reach.duplicates ? [t("whoDuplicates", { n: reach.duplicates, kind })] : []),
+    ]),
+  });
 
   const save = () => start(async () => {
     const f = new FormData();
@@ -100,7 +114,9 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
         <div className="grid gap-2 rounded-md border bg-wash/60 p-2.5 animate-in fade-in-0">
           <label className="flex items-start gap-2 text-[13.5px] font-medium">
             <Checkbox checked={mail} onCheckedChange={(v) => setMail(v === true)} className="mt-0.5" />
-            <span className="grid gap-0.5">{t("sendMail")}<span className="text-[12.5px] font-normal text-muted-foreground">{kind === "bug" ? t("mailBug") : t("mailIdea")}</span></span>
+            <span className="grid gap-0.5">{t("sendMail")}<span className="text-[12.5px] font-normal text-muted-foreground">{reachText
+              ? <span data-testid="mail-reach">{reachText}{kind === "idea" && ` ${t("mailVoters")}`}</span>
+              : kind === "bug" ? t("mailBug") : t("mailIdea")}</span></span>
           </label>
           <div className="grid gap-1">
             <Label htmlFor="status-note" className="text-[13px]">{t("note")}</Label>

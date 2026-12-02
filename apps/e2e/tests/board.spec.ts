@@ -225,6 +225,11 @@ test.describe("public board", () => {
     await carl.page.goto(`/${b.slug}/i/${n1}`);
     await addComment(carl.page, "Sledujem.");
 
+    // Before the move the team sees how many people get the e-mail and in what role (never names or addresses).
+    await page.goto(`/${b.slug}/i/${n1}`);
+    await page.getByRole("radiogroup", { name: "Stav" }).getByRole("radio", { name: /^Plánované/ }).click();
+    await expect(page.getByTestId("mail-reach")).toHaveText("Dostanú ho 2 ľudia: autor a 1 komentujúci. Hlasujúci sa to dozvedia zo zverejnenej novinky.");
+    await expect(page.getByTestId("mail-reach")).not.toContainText(ann.email);
     await moveTo(page, b.slug, n1, "Plánované");
     await expect(page.getByText("Autor a ľudia z diskusie dostanú e-mail. Hlasujúci sa to dozvedia zo zverejnenej novinky.")).toBeVisible();
     const mail = await lastMail(ann.email, { subject: /^Plánované:/ });
@@ -508,6 +513,8 @@ test.describe("public board", () => {
     await page.getByRole("checkbox", { name: `Vybrať #${n3}` }).check();
     await bar.getByRole("combobox", { name: "Stav" }).selectOption("in_progress");
     await bar.getByLabel("Poslať e-maily o zmene stavu").check();
+    // The bar says how many e-mails the change sends (the reporter of #n3).
+    await expect(bar.getByTestId("bulk-mail-count")).toHaveText("Odošle sa 1 e-mail.");
     await bar.getByRole("button", { name: "Zmeniť vybrané" }).click();
     await lastMail(ann.email, { subject: new RegExp(`^Rozpracované: ${t3}`) });
     // Customers get no checkboxes.

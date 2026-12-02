@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { bulkUpdate } from "@/lib/actions";
+import { bulkMailCount, bulkUpdate } from "@/lib/actions";
 import { routeText, type Kind } from "@/lib/route";
 import { stagesOf } from "@/lib/statuses";
 
@@ -65,10 +65,41 @@ export function BulkBar({ slug, kind, team, me }: { slug: string; kind: Kind; te
             </select>
           </label>
           <label className="col-span-2 flex items-center gap-2 text-[13.5px]"><input type="checkbox" name="notify" className="size-4 accent-[var(--oz-accent)]" />{t("notify")}</label>
+          <MailCount slug={slug} />
         </div>
       </form>
       {/* Room under the list so the bar never covers the last rows' checkboxes. */}
       <div aria-hidden hidden={count === 0} className="h-40 sm:h-20" />
     </>
   );
+}
+
+/**
+ * How many status e-mails the bulk change sends, said before "apply" (only while e-mails are on and a status
+ * is picked). Reads the bulk form itself, so it follows the ticks, the status and the e-mail box.
+ */
+function MailCount({ slug }: { slug: string }) {
+  const t = useTranslations("board.bulk");
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    let seq = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      const form = document.getElementById("bulk") as HTMLFormElement | null;
+      const data = form ? new FormData(form) : null;
+      const ids = data ? data.getAll("sel").map(String) : [];
+      const status = String(data?.get("status") ?? "");
+      const run = ++seq;
+      clearTimeout(timer);
+      if (!data || data.get("notify") !== "on" || !status || ids.length === 0) { setN(null); return; }
+      timer = setTimeout(() => {
+        bulkMailCount(slug, ids, status).then((c) => { if (run === seq) setN(c); }, () => { if (run === seq) setN(null); });
+      }, 200);
+    };
+    document.addEventListener("change", sync);
+    sync();
+    return () => { document.removeEventListener("change", sync); clearTimeout(timer); };
+  }, [slug]);
+  if (n === null) return null;
+  return <p className="col-span-2 text-[12.5px] text-muted-foreground" data-testid="bulk-mail-count" aria-live="polite">{t("mailCount", { n })}</p>;
 }

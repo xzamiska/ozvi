@@ -184,6 +184,36 @@ export async function notifyStatusChange(tx: Tx, project: Project, item: Item, a
   await enqueue(tx, project, "idea_status", recipients, (t, l) => ({ ...statusMails.idea(t, l, item, url, project, proof), ...said }), post);
 }
 
+/** Who a status move e-mails, by role (each person once): the preview before the team moves an item. */
+export interface StatusAudience { author: number; commenters: number; duplicates: number }
+export const audienceSize = (a: StatusAudience) => a.author + a.commenters + a.duplicates;
+
+/**
+ * The people notifyStatusChange would e-mail if `actorId` moved `item` to `to`: the author, public commenters,
+ * authors of duplicates merged into it (an idea's always; a bug's only when it becomes fixed). Without an e-mail
+ * or opted out = no mail, so not counted. Each person is counted once, under the first role that fits.
+ */
+export async function statusAudience(tx: Tx, item: Item, actorId: string, to: string): Promise<StatusAudience> {
+  const none = { author: 0, commenters: 0, duplicates: 0 };
+  if (item.deletedAt || to === item.status) return none;
+  const dupAuthors = (await tx.select({ id: items.authorId }).from(items)
+    .where(and(eq(items.mergedIntoId, item.id), isNotNull(items.authorId), isNull(items.deletedAt)))).map((d) => d.id!);
+  const ids = new Set(await followers(tx, item));
+  if (item.kind === "bug" && to === "fixed") for (const id of dupAuthors) ids.add(id);
+  ids.delete(actorId);
+  if (ids.size === 0) return none;
+  const mailable = await tx.select({ id: users.id }).from(users)
+    .where(and(inArray(users.id, [...ids]), isNotNull(users.email), eq(users.emailOptOut, false)));
+  const dups = new Set(dupAuthors);
+  const out = { ...none };
+  for (const { id } of mailable) {
+    if (id === item.authorId) out.author++;
+    else if (dups.has(id)) out.duplicates++;
+    else out.commenters++;
+  }
+  return out;
+}
+
 const quoteBase = (p: Project) => ({ origin: projectOrigin(p), slug: p.slug });
 
 /**
