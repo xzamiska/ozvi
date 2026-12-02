@@ -124,6 +124,11 @@ test.describe("console overview and plan limits", () => {
     await expect(free).toContainText("1 projekt");
     await expect(free).toContainText("200 e-mailov mesačne");
     await expect(free).toContainText("Adresa na ozvi.io");
+    // The badge on Free is what the plan lacks, not a perk: a dash, not a tick; paid plans list its absence as the perk.
+    const badge = free.locator("li").filter({ hasText: "Na boarde je odznak „Ozvi“" });
+    await expect(badge.locator("svg.lucide-minus")).toHaveCount(1);
+    await expect(badge.locator("svg.lucide-check")).toHaveCount(0);
+    await expect(page.locator('[aria-labelledby="plan-pro"]')).toContainText("Board bez odznaku „Ozvi“");
     await expect(page.locator('[aria-labelledby="plan-pro"]')).toContainText("3 projekty");
     await expect(page.locator('[aria-labelledby="plan-studio"]')).toContainText("Neobmedzené projekty");
     // Prices are yearly by default, quarterly on the switch.

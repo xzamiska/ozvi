@@ -1,5 +1,5 @@
 import { PLAN_LIMITS, PRICES, type Interval, type PaidPlan } from "@ozvi/db";
-import { AlertTriangle, CalendarClock, Check, CircleCheck, FileSignature, Mail } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, CircleCheck, FileSignature, Mail, Minus } from "lucide-react";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 import { notFound, redirect } from "next/navigation";
@@ -26,14 +26,15 @@ const ONE_TIME = ["paid", "done"];
 
 type PlanT = Awaited<ReturnType<typeof getTranslations<"console.plan">>>;
 
-const FEATURES = (p: "free" | PaidPlan, t: PlanT, locale: Locale) => {
+/** What each plan gives; a string is a perk (✓), `{ limit }` is what the plan lacks (–, e.g. Free shows the badge). */
+const FEATURES = (p: "free" | PaidPlan, t: PlanT, locale: Locale): (string | { limit: string })[] => {
   const l = PLAN_LIMITS[p];
   return [
     Number.isFinite(l.projects) ? t("fProjects", { count: l.projects }) : t("fProjectsUnlimited"),
     Number.isFinite(l.emailsPerMonth) ? t("fEmails", { n: num(l.emailsPerMonth, locale) }) : t("fEmailsUnlimited"),
     t("fStorage", { size: bytes(l.attachmentBytes, locale) }),
     l.customDomain ? t("fDomain") : t("fOzviAddress"),
-    l.badge ? t("fBadge") : t("fNoBadge"),
+    l.badge ? { limit: t("fBadge") } : t("fNoBadge"),
     ...(l.translationsPerMonth > 0 ? [Number.isFinite(l.translationsPerMonth) ? t("fTranslations", { n: num(l.translationsPerMonth, locale) }) : t("fTranslationsUnlimited")] : []),
     ...(l.ai ? [t("fAi")] : []),
   ];
@@ -198,9 +199,9 @@ export default async function Billing({ params, searchParams }: { params: Promis
                 </p>
               </div>
               <ul className="grid flex-1 content-start gap-2 text-[14px]">
-                {FEATURES(p, t, locale).map((f) => (
-                  <li key={f} className="grid grid-cols-[16px_1fr] gap-2.5"><Check className="mt-0.5 size-4 text-brand-text" aria-hidden />{f}</li>
-                ))}
+                {FEATURES(p, t, locale).map((f) => typeof f === "string"
+                  ? <li key={f} className="grid grid-cols-[16px_1fr] gap-2.5"><Check className="mt-0.5 size-4 text-brand-text" aria-hidden />{f}</li>
+                  : <li key={f.limit} className="grid grid-cols-[16px_1fr] gap-2.5 text-muted-foreground"><Minus className="mt-0.5 size-4" aria-hidden />{f.limit}</li>)}
               </ul>
               {!owner ? null
                 : current

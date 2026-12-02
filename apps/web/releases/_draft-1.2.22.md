@@ -46,3 +46,4 @@ breaking: false
 - Pri zakladaní projektu konzola upozorní, ak už v priestore je projekt s rovnakým menom (založiť ho môžete, líšia sa adresou).
 - Po zmene e-mailu účtu ukazuje menu v hlavičke konzoly hneď novú adresu, nie starú.
 - Keď prvý projekt založí aj nový priestor, konzola povie, že priestor dostal meno podľa projektu, a odkáže na nastavenia priestoru, kde ho premenujete.
+- V Pláne a využití už odznak Ozvi na pláne Free nevyzerá ako výhoda: Free má pri ňom pomlčku namiesto fajky a platené plány uvádzajú, že board je bez odznaku.
