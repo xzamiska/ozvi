@@ -179,6 +179,8 @@ export async function confirmEmailChangeAction(token: string) {
     if (e instanceof WorkspaceError) redirect("/app/account?e=taken");
     throw e;
   }
+  // The header's account menu (layout) shows the address too; without this it keeps the old one.
+  revalidatePath("/app", "layout");
   redirect("/app/account?changed=1");
 }
 
