@@ -38,7 +38,7 @@ function WorkspaceSwitcher({ current, all }: { current: NavWorkspace; all: NavWo
           {current.name.trim().charAt(0).toUpperCase() || "?"}
         </span>
         <span className="grid min-w-0 flex-1 leading-tight">
-          <span className="truncate text-[13.5px] font-semibold">{current.name}</span>
+          <span className="truncate text-[13.5px] font-semibold" title={current.name}>{current.name}</span>
           <span className="truncate text-[12px] text-muted-foreground">{t("workspace")} · {planName(current.plan)}</span>
         </span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -49,7 +49,7 @@ function WorkspaceSwitcher({ current, all }: { current: NavWorkspace; all: NavWo
         {all.map((w) => (
           <DropdownMenuItem key={w.id} asChild>
             <Link href={`/app/w/${w.id}`} className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate">{w.name}</span>
+              <span className="min-w-0 flex-1 truncate" title={w.name}>{w.name}</span>
               <span className="text-xs text-muted-foreground">{planName(w.plan)}</span>
               {w.id === current.id && <Check className="size-4" aria-label={t("current")} />}
             </Link>
@@ -121,15 +121,16 @@ function NavBody({ ws, all, projects, account, cloud, attention }: ShellProps) {
           })}
         </ul>
       </nav>
-      <div className="grid gap-1">
+      {/* minmax(0,1fr): a grid column otherwise grows to a long project name and pushes out of the phone drawer. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
         <div className="flex items-center justify-between px-2">
           <h2 className="text-[12px] font-medium text-muted-foreground">{t("projects")}</h2>
           <Link href={`/app/new?w=${ws.id}`} className="grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-wash hover:text-foreground" aria-label={t("newProject")}><Plus className="size-3.5" /></Link>
         </div>
-        <ul className="grid gap-px">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-px">
           {projects.map((p) => (
-            <li key={p.slug}>
-              <a href={`/app/open/${p.slug}`} className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-[13.5px] text-muted-foreground hover:bg-wash hover:text-foreground">
+            <li key={p.slug} className="min-w-0">
+              <a href={`/app/open/${p.slug}`} title={p.name} className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-[13.5px] text-muted-foreground hover:bg-wash hover:text-foreground">
                 {p.icon
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={p.icon} alt="" width={16} height={16} loading="lazy" className="size-4 shrink-0 rounded-[4px] object-contain" />
@@ -168,7 +169,7 @@ export function ConsoleShell(props: ShellProps & { children: React.ReactNode }) 
 
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-surface/90 px-4 backdrop-blur md:hidden">
         <Link href="/app" aria-label={t("home")}><OzviLogo markClassName="size-6" className="[&>span:last-child]:text-[18px]" /></Link>
-        <span className="min-w-0 flex-1 truncate border-l pl-3 text-[13.5px] font-medium">{nav.ws.name}</span>
+        <span className="min-w-0 flex-1 truncate border-l pl-3 text-[13.5px] font-medium" title={nav.ws.name}>{nav.ws.name}</span>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger className="relative grid size-9 place-items-center rounded-md border" aria-label={t("menu")}>
             <Menu className="size-4" />
