@@ -1,5 +1,5 @@
 import { PRICES } from "@ozvi/db";
-import { withLang } from "@/i18n/locale-route";
+import { legalHref, withLang } from "@/i18n/locale-route";
 import { parseTheme, presets, toCss } from "@ozvi/theme";
 import { ArrowRight, CalendarDays, Check, Minus, X } from "lucide-react";
 import type { Metadata } from "next";
@@ -216,8 +216,8 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
             <Link href={home} aria-label={ui.home}><OzviLogo markClassName="size-6" /></Link>
             <span>© {new Date().getFullYear()} Ozvi · {ui.footerNote}</span>
             <span className="flex flex-wrap gap-x-4 gap-y-1">
-              <Link href="/terms" className="hover:text-foreground">{locale === "sk" ? "Obchodné podmienky" : "Terms"}</Link>
-              <Link href="/privacy" className="hover:text-foreground">{locale === "sk" ? "Ochrana súkromia" : "Privacy"}</Link>
+              <Link href={legalHref("/terms", locale)} className="hover:text-foreground">{locale === "sk" ? "Obchodné podmienky" : "Terms"}</Link>
+              <Link href={legalHref("/privacy", locale)} className="hover:text-foreground">{locale === "sk" ? "Ochrana súkromia" : "Privacy"}</Link>
               <Link href="/docs/api" className="hover:text-foreground">{ui.docs}</Link>
             </span>
           </div>

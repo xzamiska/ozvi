@@ -688,6 +688,22 @@ test.describe("public site", () => {
     expect(card.y).toBeGreaterThan(app.y + app.height);
   });
 
+  test("Slovak-only legal pages say so in the reader's language; Slovak readers get no note", async ({ page }) => {
+    await page.goto("/terms");
+    await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();
+    await expect(page.getByRole("note").filter({ hasText: "k dispozícii len v slovenčine" })).toHaveCount(0);
+    // From the Czech landing's footer: the link carries the language (/cs/terms → /terms, remembered).
+    await page.goto("/cs");
+    await page.locator('footer a[href="/cs/terms"]').click();
+    await expect(page).toHaveURL(/\/terms$/);
+    await expect(page.getByRole("note").filter({ hasText: "Tento dokument je k dispozici jen ve slovenštině; závazné je slovenské znění." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();
+    for (const [p, text] of [["/en/privacy", "This document is available in Slovak only; the Slovak version is binding."], ["/de/dpa", "Dieses Dokument gibt es nur auf Slowakisch"]] as const) {
+      await page.goto(p);
+      await expect(page.getByRole("note").filter({ hasText: text })).toBeVisible();
+    }
+  });
+
   const PAGES = ["/docs", "/docs/widget", "/docs/api", "/docs/webhooks", "/docs/automation", "/blog", "/releases", "/terms", "/privacy", "/dpa", "/subprocessors",
     "/accessibility", "/vs/canny", "/vs/featurebase", "/vs/sentry", "/en/vs/canny", "/en/vs/sentry", "/alternativa-k-fideru", "/en/fider-alternative"];
   test("public pages load with a heading and no console errors", async ({ page }) => {
