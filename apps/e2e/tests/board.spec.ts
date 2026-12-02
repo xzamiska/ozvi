@@ -300,13 +300,13 @@ test.describe("public board", () => {
   test("team e-mails: a team member switches off new bug e-mails on My data; a new bug then e-mails nobody on the team", async ({ page, browser }) => {
     const b = await ownerBoard(page);
     await page.goto(`/${b.slug}/admin#people`);
-    await page.getByRole("link", { name: "Moje údaje → E-maily pre tím" }).click();
-    await expect(page.getByRole("heading", { name: "E-maily pre tím" })).toBeVisible();
+    await page.getByRole("link", { name: "Moje údaje → Tímové upozornenia" }).click();
+    await expect(page.getByRole("heading", { name: "Tímové upozornenia" })).toBeVisible();
     const box = page.getByRole("checkbox", { name: /Nové hlásenie chyby/ });
     await expect(box).toBeChecked();
     await box.click();
-    await page.getByRole("button", { name: "Uložiť" }).click();
-    await expect(page.getByText("Uložené")).toBeVisible();
+    await page.getByRole("button", { name: "Uložiť upozornenia" }).click();
+    await expect(page.getByText("Tímové upozornenia sú uložené")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("checkbox", { name: /Nové hlásenie chyby/ })).not.toBeChecked();
     await expect(page.getByRole("checkbox", { name: /Pondelňajší súhrn/ })).toBeChecked();
@@ -324,8 +324,8 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/me#emaily-timu`);
     await expect(page.getByRole("radio", { name: /Hneď/ })).toBeChecked();
     await page.getByRole("radio", { name: /Súhrn raz denne ráno/ }).click();
-    await page.getByRole("button", { name: "Uložiť" }).click();
-    await expect(page.getByText("Uložené")).toBeVisible();
+    await page.getByRole("button", { name: "Uložiť upozornenia" }).click();
+    await expect(page.getByText("Tímové upozornenia sú uložené")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("radio", { name: /Súhrn raz denne ráno/ })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: /Nové hlásenie chyby/ })).toBeChecked();
@@ -1044,6 +1044,16 @@ test.describe("public board", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Zmazať moje údaje" }).click();
     await expect(page.getByRole("dialog")).toContainText("Admin projektu sa nemôže zmazať sám.");
     await ann.ctx.close(); await ben.ctx.close();
+  });
+
+  test("Moje údaje for the team: the two e-mail sections say what they control, the daily summary names its time zone", async ({ page }) => {
+    const b = await ownerBoard(page);
+    await page.goto(`/${b.slug}/me`);
+    await expect(page.getByRole("heading", { name: "Všetky e-maily" })).toBeVisible();
+    await expect(page.getByText(/Hlavný vypínač/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tímové upozornenia" })).toBeVisible();
+    await expect(page.getByText("Jeden e-mail o 8:00 (stredoeurópsky čas) so všetkým od včerajšieho súhrnu.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Uložiť upozornenia" })).toBeVisible();
   });
 
   // The text says what eraseIn (lib/privacy.ts) does: every idea of the person stays on the board, without the author.

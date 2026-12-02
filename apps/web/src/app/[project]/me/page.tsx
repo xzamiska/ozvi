@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 import { setEmails, setTeamMail } from "@/lib/privacy-actions";
 import { TeamMailForm } from "@/components/TeamMailForm";
 import { boardTitle } from "@/lib/board-meta";
+import { dailySummaryAt } from "@/lib/email/pace";
 
 export const generateMetadata = boardTitle("board.me");
 
@@ -19,6 +20,7 @@ export default async function Me({ params }: { params: Promise<{ project: string
   if (!user) redirect(`/${slug}`);
   const t = await getTranslations("board.me");
   const tb = await getTranslations("board");
+  const team = user.role === "team" || user.role === "admin";
   return (
     <Page>
       <PageHead
@@ -35,7 +37,7 @@ export default async function Me({ params }: { params: Promise<{ project: string
             </div>
           </Panel>
         </SettingsSection>
-        <SettingsSection id="emaily" title={t("emails")} text={t("emailsText")}>
+        <SettingsSection id="emaily" title={team ? t("emailsTeam") : t("emails")} text={team ? t("emailsTeamText") : t("emailsText")}>
           <Panel className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
             <p className="text-[14.5px]">
               {!user.email ? <span className="text-muted-foreground">{t("noEmail")}</span>
@@ -49,9 +51,9 @@ export default async function Me({ params }: { params: Promise<{ project: string
             )}
           </Panel>
         </SettingsSection>
-        {(user.role === "team" || user.role === "admin") && user.email && (
+        {team && user.email && (
           <SettingsSection id="emaily-timu" title={t("teamMail")} text={t("teamMailText")}>
-            <TeamMailForm action={setTeamMail.bind(null, slug)} prefs={user.teamMail ?? {}} off={user.emailOptOut} />
+            <TeamMailForm action={setTeamMail.bind(null, slug)} prefs={user.teamMail ?? {}} off={user.emailOptOut} dailyAt={dailySummaryAt(locale)} />
           </SettingsSection>
         )}
         <SettingsSection id="stiahnut" title={t("download")} text={t("downloadText")}>

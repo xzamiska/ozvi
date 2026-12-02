@@ -343,7 +343,7 @@
       "hide": "hide",
       "since": "joined {when}",
       "note": "“Sign out everywhere” ends their sessions and revokes their API tokens immediately. If they sign in through your app again, access comes back; remove it for good in your app.",
-      "mail": "Everyone on the team gets an e-mail about each new report, idea and comment, plus the Monday digest. Each person chooses what they get in <link>My data → Team e-mails</link>."
+      "mail": "Everyone on the team gets an e-mail about each new report, idea and comment, plus the Monday digest. Each person chooses what they get in <link>My data → Team notifications</link>."
     },
     "integrations": {
       "text": "Connect GitHub, send notifications to chat or your own backend, and give AI assistants access.",
@@ -1141,6 +1141,8 @@
       "noName": "No name",
       "emails": "E-mails",
       "emailsText": "We e-mail you when someone replies to your idea or report, when its status changes, and when an idea you voted for ships.",
+      "emailsTeam": "All e-mails",
+      "emailsTeamText": "The main switch for e-mails from this feedback board. Turn it off and nothing reaches you: no replies to your posts, and none of the team notifications below.",
       "noEmail": "The app didn’t send us your e-mail address, so we don’t e-mail you.",
       "emailsOff": "E-mails are <b>off</b>. We send nothing to <addr>{email}</addr>.",
       "emailsOn": "E-mails go to <addr>{email}</addr>.",
@@ -1161,11 +1163,12 @@
       ],
       "exportFile": "my-data",
       "erased": "Your data has been deleted and you’re signed out. Your ideas stay on the board without your name.",
-      "teamMail": "Team e-mails",
-      "teamMailText": "What you get as a team member. Reports and discussions you took part in always reach you.",
+      "teamMail": "Team notifications",
+      "teamMailText": "What we e-mail you on top as a team member, and how often. Reports and discussions you took part in always reach you.",
       "teamMailAllOff": "Your e-mails are turned off above; until you turn them on, nothing from this list arrives.",
-      "teamMailSave": "Save",
-      "teamMailSaved": "Saved",
+      "teamMailSave": "Save notifications",
+      "teamMailSaving": "Saving…",
+      "teamMailSaved": "Team notifications saved",
       "teamMailItems": {
         "newBug": {
           "title": "New bug report",
@@ -1200,7 +1203,7 @@
         },
         "daily": {
           "title": "Daily summary in the morning",
-          "text": "One e-mail at 8:00 with everything since the last summary."
+          "text": "One e-mail at {time} ({zone}) with everything since the last summary."
         }
       }
     },

@@ -343,7 +343,7 @@
       "hide": "ausblenden",
       "since": "dabei seit {when}",
       "note": "„Überall abmelden“ beendet sofort alle Sitzungen der Person und widerruft ihre API-Tokens. Meldet sie sich erneut über Ihre App an, erhält sie wieder Zugriff; dauerhaft entziehen Sie ihn in Ihrer App.",
-      "mail": "Alle im Team erhalten eine E-Mail zu jeder neuen Meldung, Idee und jedem Kommentar sowie die Montagsübersicht. Was sie bekommen, stellt jede Person selbst ein unter <link>Meine Daten → Team-E-Mails</link>."
+      "mail": "Alle im Team erhalten eine E-Mail zu jeder neuen Meldung, Idee und jedem Kommentar sowie die Montagsübersicht. Was sie bekommen, stellt jede Person selbst ein unter <link>Meine Daten → Team-Benachrichtigungen</link>."
     },
     "integrations": {
       "text": "Verbinden Sie GitHub, senden Sie Benachrichtigungen in den Chat oder an Ihr eigenes Backend und geben Sie KI-Assistenten Zugriff.",
@@ -1141,6 +1141,8 @@
       "noName": "Kein Name",
       "emails": "E-Mails",
       "emailsText": "Wir schreiben Ihnen, wenn jemand auf Ihre Idee oder Meldung antwortet, wenn sich ihr Status ändert und wenn eine Idee umgesetzt wird, für die Sie abgestimmt haben.",
+      "emailsTeam": "Alle E-Mails",
+      "emailsTeamText": "Der Hauptschalter für E-Mails aus diesem Feedback-Board. Ausgeschaltet erreicht Sie nichts: keine Antworten auf Ihre Beiträge und keine der Team-Benachrichtigungen unten.",
       "noEmail": "Die App hat uns Ihre E-Mail-Adresse nicht übermittelt, daher senden wir Ihnen keine E-Mails.",
       "emailsOff": "E-Mails sind <b>ausgeschaltet</b>. An <addr>{email}</addr> senden wir nichts.",
       "emailsOn": "E-Mails gehen an <addr>{email}</addr>.",
@@ -1161,11 +1163,12 @@
       ],
       "exportFile": "meine-daten",
       "erased": "Ihre Daten wurden gelöscht und Sie sind abgemeldet. Ihre Ideen bleiben ohne Ihren Namen auf dem Board.",
-      "teamMail": "Team-E-Mails",
-      "teamMailText": "Was Sie als Teammitglied erhalten. Über Meldungen und Diskussionen, an denen Sie beteiligt sind, schreiben wir Ihnen immer.",
+      "teamMail": "Team-Benachrichtigungen",
+      "teamMailText": "Worüber wir Ihnen als Teammitglied zusätzlich schreiben und wie oft. Über Meldungen und Diskussionen, an denen Sie beteiligt sind, schreiben wir Ihnen immer.",
       "teamMailAllOff": "Ihre E-Mails sind oben ausgeschaltet; bis Sie sie einschalten, kommt nichts aus dieser Liste.",
-      "teamMailSave": "Speichern",
-      "teamMailSaved": "Gespeichert",
+      "teamMailSave": "Benachrichtigungen speichern",
+      "teamMailSaving": "Wird gespeichert…",
+      "teamMailSaved": "Team-Benachrichtigungen gespeichert",
       "teamMailItems": {
         "newBug": {
           "title": "Neue Fehlermeldung",
@@ -1200,7 +1203,7 @@
         },
         "daily": {
           "title": "Tägliche Zusammenfassung am Morgen",
-          "text": "Eine E-Mail um 8:00 mit allem seit der letzten Zusammenfassung."
+          "text": "Eine E-Mail um {time} ({zone}) mit allem seit der letzten Zusammenfassung."
         }
       }
     },

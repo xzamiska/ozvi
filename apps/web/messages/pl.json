@@ -343,7 +343,7 @@
       "hide": "ukryj",
       "since": "dołączono {when}",
       "note": "„Wyloguj wszędzie” natychmiast kończy sesje danej osoby i unieważnia jej tokeny API. Jeśli znów zaloguje się przez twoją aplikację, odzyska dostęp; na stałe odbierz go w swojej aplikacji.",
-      "mail": "Każdy w zespole dostaje e-mail o nowym zgłoszeniu, pomyśle i komentarzu oraz poniedziałkowe podsumowanie. Co dostaje, ustawia sam w <link>Moje dane → E-maile dla zespołu</link>."
+      "mail": "Każdy w zespole dostaje e-mail o nowym zgłoszeniu, pomyśle i komentarzu oraz poniedziałkowe podsumowanie. Co dostaje, ustawia sam w <link>Moje dane → Powiadomienia zespołu</link>."
     },
     "integrations": {
       "text": "Połącz GitHub, wysyłaj powiadomienia na czat lub do własnego backendu i daj dostęp asystentom AI.",
@@ -1141,6 +1141,8 @@
       "noName": "Bez imienia",
       "emails": "E-maile",
       "emailsText": "Piszemy do ciebie, gdy ktoś odpowie na twój pomysł lub zgłoszenie, gdy zmieni się jego status i gdy zostanie wdrożony pomysł, na który głosujesz.",
+      "emailsTeam": "Wszystkie e-maile",
+      "emailsTeamText": "Główny wyłącznik e-maili z tej tablicy opinii. Po wyłączeniu nie dostaniesz nic: ani odpowiedzi na twoje wpisy, ani powiadomień zespołu poniżej.",
       "noEmail": "Aplikacja nie przekazała nam twojego adresu e-mail, więc nie wysyłamy ci e-maili.",
       "emailsOff": "E-maile są <b>wyłączone</b>. Na adres <addr>{email}</addr> nic nie wysyłamy.",
       "emailsOn": "E-maile trafiają na adres <addr>{email}</addr>.",
@@ -1161,11 +1163,12 @@
       ],
       "exportFile": "moje-dane",
       "erased": "Twoje dane zostały usunięte, a ty wylogowany. Twoje pomysły zostały na tablicy bez twojego imienia.",
-      "teamMail": "E-maile dla zespołu",
-      "teamMailText": "Co dostajesz jako członek zespołu. O zgłoszeniach i dyskusjach, w których brałeś udział, napiszemy zawsze.",
+      "teamMail": "Powiadomienia zespołu",
+      "teamMailText": "O czym dodatkowo piszemy do ciebie jako członka zespołu i jak często. O zgłoszeniach i dyskusjach, w których brałeś udział, napiszemy zawsze.",
       "teamMailAllOff": "E-maile masz wyłączone powyżej; dopóki ich nie włączysz, nic z tej listy nie przyjdzie.",
-      "teamMailSave": "Zapisz",
-      "teamMailSaved": "Zapisano",
+      "teamMailSave": "Zapisz powiadomienia",
+      "teamMailSaving": "Zapisuję…",
+      "teamMailSaved": "Powiadomienia zespołu zapisane",
       "teamMailItems": {
         "newBug": {
           "title": "Nowe zgłoszenie błędu",
@@ -1200,7 +1203,7 @@
         },
         "daily": {
           "title": "Podsumowanie raz dziennie rano",
-          "text": "Jeden e-mail o 8:00 ze wszystkim od poprzedniego podsumowania."
+          "text": "Jeden e-mail o {time} ({zone}) ze wszystkim od poprzedniego podsumowania."
         }
       }
     },
