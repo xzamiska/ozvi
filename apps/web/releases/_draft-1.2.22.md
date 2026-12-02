@@ -44,3 +44,8 @@ breaking: false
 - Upozornenia, že priestor minul 80 % alebo celý mesačný limit e-mailov či prekladov, sú tiež v Doručovaní, a zlyhané e-maily priestoru sa rátajú do čísla pri Doručovaní.
 - Preklad komentára, ktorý niekto zmazal práve počas prekladania, sa už neuloží.
 - Pri zakladaní projektu konzola upozorní, ak už v priestore je projekt s rovnakým menom (založiť ho môžete, líšia sa adresou).
+- V detaile nápadu či hlásenia ostane v navigácii boardu zvýraznená sekcia, do ktorej patrí (Nápady alebo Chyby).
+- Pri výbere stavu tím vidí, odkedy je záznam v aktuálnom stave („pred 3 dňami“), namiesto holého „teraz“.
+- Panel duplicít už pod zlúčenými záznamami nepíše „Nenašli sme nič podobné“, ale „Ďalšie podobné sme nenašli“.
+- Prihlásenie kódom: nesprávny kód ostane v poli označený, takže preklep opravíte bez prepisovania celého kódu. Dlhá e-mailová adresa sa na telefóne zalomí a nerozbije rozloženie.
+- Návštevník bez prihlásenia sa v Chybách dozvie, ako chybu nahlásiť: prihlásením, alebo z aplikácie, ak board prihlásenie e-mailom nemá.
