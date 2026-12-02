@@ -732,7 +732,7 @@
       "sharedHint": "Názov zastávky Rozpracované platí pre nápady aj chyby.",
       "rename": "Vlastný názov",
       "subName": "Názov podstavu",
-      "subPlaceholder": "napríklad V testovaní",
+      "subPlaceholder": "{stage, select, open {napríklad Zbierame hlasy} planned {napríklad Na budúci štvrťrok} in_progress {napríklad V testovaní} shipped {napríklad V beta verzii} declined {napríklad Mimo zámeru produktu} new {napríklad Čaká na podrobnosti} confirmed {napríklad Čaká na vývojára} fixed {napríklad Na testovacom serveri} verified {napríklad Overené zákazníkom} wont_fix {napríklad Správa sa podľa návrhu} other {napríklad V testovaní}}",
       "addSub": "Pridať podstav",
       "removeSub": "Odstrániť podstav",
       "note": "Prázdne pole = pôvodný názov. Chýbajúci jazyk preberie názov v predvolenom jazyku boardu. Hlásenia na odstránenom podstave zostanú na svojej zastávke.",

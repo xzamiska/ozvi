@@ -732,7 +732,7 @@
       "sharedHint": "Der Name des Schritts „In Arbeit“ gilt für Ideen und Fehler gleichermaßen.",
       "rename": "Eigener Name",
       "subName": "Name des Unterstatus",
-      "subPlaceholder": "zum Beispiel Im Test",
+      "subPlaceholder": "{stage, select, open {zum Beispiel Stimmen sammeln} planned {zum Beispiel Nächstes Quartal} in_progress {zum Beispiel Im Test} shipped {zum Beispiel In der Beta} declined {zum Beispiel Passt nicht zum Produkt} new {zum Beispiel Details fehlen} confirmed {zum Beispiel Wartet auf Entwickler} fixed {zum Beispiel Auf Staging} verified {zum Beispiel Vom Kunden bestätigt} wont_fix {zum Beispiel Funktioniert wie vorgesehen} other {zum Beispiel Im Test}}",
       "addSub": "Unterstatus hinzufügen",
       "removeSub": "Unterstatus entfernen",
       "note": "Ein leeres Feld behält den ursprünglichen Namen. Fehlt eine Sprache, wird die Standardsprache des Boards verwendet. Meldungen in einem entfernten Unterstatus bleiben in ihrem Schritt.",

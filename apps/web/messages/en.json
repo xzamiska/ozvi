@@ -732,7 +732,7 @@
       "sharedHint": "The name of the In progress stop applies to ideas and bugs alike.",
       "rename": "Custom name",
       "subName": "Sub-status name",
-      "subPlaceholder": "for example In testing",
+      "subPlaceholder": "{stage, select, open {for example Collecting votes} planned {for example Next quarter} in_progress {for example In testing} shipped {for example In beta} declined {for example Out of scope} new {for example Needs details} confirmed {for example Waiting for a developer} fixed {for example On staging} verified {for example Confirmed by the customer} wont_fix {for example Works as designed} other {for example In testing}}",
       "addSub": "Add sub-status",
       "removeSub": "Remove sub-status",
       "note": "An empty field keeps the original name. A missing language falls back to the board's default language. Reports on a removed sub-status stay at their stop.",

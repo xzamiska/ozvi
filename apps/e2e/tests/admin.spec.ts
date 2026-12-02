@@ -369,7 +369,11 @@ test.describe("board settings: tags and statuses", () => {
     await st.getByPlaceholder("Navrhnuté", { exact: true }).fill("Na zváženie");
     const plannedRow = st.locator("ol > li").filter({ hasText: "Plánované" });
     await plannedRow.getByRole("button", { name: "Pridať podstav" }).click();
-    await plannedRow.getByPlaceholder("napríklad V testovaní").fill("V testovaní");
+    // The new sub-status's name field takes the focus, and its example fits the stop it sits under.
+    const subName = plannedRow.getByRole("textbox", { name: "Názov podstavu (SK)" });
+    await expect(subName).toBeFocused();
+    await expect(subName).toHaveAttribute("placeholder", "napríklad Na budúci štvrťrok");
+    await page.keyboard.type("V testovaní");
     await st.getByRole("button", { name: "Uložiť stavy" }).click();
     await expect(page.getByText("Stavy sú uložené.")).toBeVisible();
 

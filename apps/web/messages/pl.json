@@ -732,7 +732,7 @@
       "sharedHint": "Nazwa etapu W realizacji dotyczy zarówno pomysłów, jak i błędów.",
       "rename": "Własna nazwa",
       "subName": "Nazwa podstatusu",
-      "subPlaceholder": "np. W testach",
+      "subPlaceholder": "{stage, select, open {np. Zbieramy głosy} planned {np. Na następny kwartał} in_progress {np. W testach} shipped {np. W wersji beta} declined {np. Poza zakresem produktu} new {np. Czeka na szczegóły} confirmed {np. Czeka na programistę} fixed {np. Na serwerze testowym} verified {np. Potwierdzone przez klienta} wont_fix {np. Działa zgodnie z założeniem} other {np. W testach}}",
       "addSub": "Dodaj podstatus",
       "removeSub": "Usuń podstatus",
       "note": "Puste pole zachowuje oryginalną nazwę. Gdy brakuje języka, używany jest język domyślny tablicy. Zgłoszenia z usuniętym podstatusem pozostają na swoim etapie.",

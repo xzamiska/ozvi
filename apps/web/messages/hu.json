@@ -732,7 +732,7 @@
       "sharedHint": "A „Folyamatban” állomás neve az ötletekre és a hibákra egyaránt vonatkozik.",
       "rename": "Egyéni név",
       "subName": "Alállapot neve",
-      "subPlaceholder": "például Tesztelés alatt",
+      "subPlaceholder": "{stage, select, open {például Szavazatgyűjtés} planned {például Következő negyedév} in_progress {például Tesztelés alatt} shipped {például Bétában} declined {például Nem illik a termékbe} new {például Részletekre vár} confirmed {például Fejlesztőre vár} fixed {például Tesztszerveren} verified {például Ügyfél megerősítette} wont_fix {például Így működik} other {például Tesztelés alatt}}",
       "addSub": "Alállapot hozzáadása",
       "removeSub": "Alállapot eltávolítása",
       "note": "Az üres mező megtartja az eredeti nevet. Hiányzó nyelv esetén a tábla alapértelmezett nyelve érvényes. Az eltávolított alállapotú bejelentések az állomásukon maradnak.",
