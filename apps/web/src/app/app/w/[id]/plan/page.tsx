@@ -11,6 +11,7 @@ import { getAccount } from "@/lib/account";
 import { consoleWorkspace, usageOf } from "@/lib/console";
 import { cancelPlan, changePlan, openPortal, resumePlan, startCheckout } from "@/lib/app-actions";
 import { BillingDialog, PendingSubmit } from "@/components/ozvi/BillingDialog";
+import { DropParams } from "@/components/ozvi/DropParams";
 import { billingEnabled, devBilling, isUpgrade, prorationEstimate } from "@/lib/creem";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/locales";
@@ -21,6 +22,7 @@ import { consoleTitle } from "@/lib/board-meta";
 export const generateMetadata = consoleTitle("plan");
 
 const PLAN_NAME = { free: "Free", pro: "Pro", studio: "Studio" } as const;
+const ONE_TIME = ["paid", "done"];
 
 type PlanT = Awaited<ReturnType<typeof getTranslations<"console.plan">>>;
 
@@ -93,6 +95,8 @@ export default async function Billing({ params, searchParams }: { params: Promis
         lede={t("lede")}
       />
 
+      {/* The thank-you and "done" banners show once: a refresh or a later visit must not repeat them. */}
+      {(sp.paid || sp.done) && <DropParams keys={ONE_TIME} />}
       <div className="mb-6 grid gap-3 empty:hidden">
         {sp.paid && (
           <Alert role="status" className="border-success/30">

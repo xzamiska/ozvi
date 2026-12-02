@@ -244,6 +244,12 @@ test.describe("console overview and plan limits", () => {
     await expect(page.getByText("Ďakujeme za platbu")).toBeVisible();
     await expect(page.locator('[aria-labelledby="plan-pro"]')).toHaveAttribute("aria-current", "true");
     await expect(page.getByRole("meter", { name: "Projekty" })).toHaveAttribute("aria-valuemax", "3");
+    // The thank-you shows once: the address drops ?paid=1 while the banner stays, a refresh does not repeat it.
+    await expect(page).toHaveURL(new RegExp(`/app/w/${ws}/plan$`));
+    await expect(page.getByText("Ďakujeme za platbu")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Plán a využitie" })).toBeVisible();
+    await expect(page.getByText("Ďakujeme za platbu")).toHaveCount(0);
   });
 
   // Dev billing answers cancel/resume/plan changes with the same subscription id (lib/creem.ts devSubscription).
@@ -255,6 +261,11 @@ test.describe("console overview and plan limits", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.waitForURL(/done=canceled/);
     await expect(page.getByText("Predplatné je zrušené", { exact: true })).toBeVisible();
+    // A "done" banner is one-time too: gone from the address, not shown again after a refresh.
+    await expect(page).not.toHaveURL(/done=/);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Obnoviť predplatné" })).toBeVisible();
+    await expect(page.getByText("Predplatné je zrušené", { exact: true })).toHaveCount(0);
     await expect.poll(async () => (await wsRow(ws))?.planStatus).toBe("scheduled_cancel");
     await page.getByRole("button", { name: "Obnoviť predplatné" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Obnoviť predplatné" }).click();

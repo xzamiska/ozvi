@@ -23,3 +23,4 @@ breaking: false
 - Konzola potvrdí zmenu roly, odobratie člena, odchod z priestoru aj odhlásenie zo všetkých zariadení. Kto otvorí priestor, do ktorého už nepatrí, dozvie sa prečo namiesto chyby 404.
 - Položky prenesené importom (napríklad z Fideru) už nezaplavia „Bez odpovede“ svojou starou históriou. Čakanie sa počíta až od toho, čo sa na nich stane po importe.
 - Zmazanie projektu aj priestoru sa potvrdzuje rovnako: v okne napíšete názov, ktorý je zobrazený tučným písmom. Projekt sa už nepotvrdzuje adresou boardu.
+- Poďakovanie za platbu a potvrdenie zmeny plánu sa v Pláne a využití ukážu len raz. Po obnovení stránky alebo pri ďalšej návšteve sa už neopakujú.
