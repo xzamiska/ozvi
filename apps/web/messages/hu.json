@@ -877,7 +877,7 @@
     "user": "Felhasználó",
     "teamMember": "Csapattag",
     "fromCustomers": "Ügyfél-visszajelzésekből",
-    "route": "Útvonal",
+    "route": "Folyamat",
     "comments": "{n, plural, one {# hozzászólás} other {# hozzászólás}}",
     "votes": "{n, plural, one {# szavazat} other {# szavazat}}",
     "journey": {
@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "A hibajelentéseket csak a bejelentő és a csapat látja",
-      "gateText": "Jelentkezz be, hogy lásd a bejelentéseidet és a csapat válaszait.",
+      "gateText": "Jelentkezz be, és jelentsd be a hibát. Itt látod majd a bejelentéseidet és a csapat válaszait is.",
       "stages": {
         "open": "Nyitott",
         "fixed": "Javítva",
@@ -988,7 +988,8 @@
       "knownLede": "Ha önnél is előfordul valamelyik, csatlakozzon. Értesítjük, amikor kijavítottuk.",
       "knownSame": "Nekem is ez a problémám",
       "knownAffected": "{n, plural, one {# személy jelentette} other {# személy jelentette}}",
-      "knownTeam": "Ismert hibák ({n})"
+      "knownTeam": "Ismert hibák ({n})",
+      "gateViaApp": "Hibát ebben az alkalmazásban jelenthetsz be: {app}. Nyisd meg benne a visszajelzést, és automatikusan bejelentkezel. Utána itt látod a bejelentéseidet és a csapat válaszait."
     },
     "roadmap": {
       "gateTitle": "Az ütemterv csak bejelentkezett felhasználók számára látható",
@@ -1152,7 +1153,8 @@
       "seenStrong": "A szerző látta a #{n} ötletet, és mást jelölt meg",
       "seenShown": "Írás közben a szerző látta:",
       "knownIssue": "Ismert hiba",
-      "mergedKnown": "A(z) „{title}” ismert hibához tartozik. Szólunk, amikor kijavítottuk."
+      "mergedKnown": "A(z) „{title}” ismert hibához tartozik. Szólunk, amikor kijavítottuk.",
+      "noMoreSimilar": "Mást hasonlót nem találtunk."
     },
     "me": {
       "title": "Saját adatok",
@@ -2217,7 +2219,6 @@
       "notifyBug": "A bejelentő e-mailt kap.",
       "notifyIdea": "A szerző és a beszélgetés résztvevői e-mailt kapnak. A szavazók egy közzétett újdonságból értesülnek.",
       "status": "Állapot",
-      "now": "most",
       "fixedIn": "Javítva ebben a verzióban",
       "moveTo": "Áthelyezés ide: {s}",
       "unlink": "Kapcsolat bontása: {ref}",
@@ -2240,8 +2241,8 @@
       "aiSummaryLabel": "AI írta · vesd össze a beszélgetéssel",
       "sendMail": "E-mail küldése",
       "note": "Üzenet a változáshoz",
-      "noteHint": "Nem kötelező. Megjegyzésként jelenik meg a bejegyzésnél, és bekerül az e-mailbe.",
-      "noteNoMail": "Nem kötelező. Megjegyzésként jelenik meg a bejegyzésnél.",
+      "noteHint": "Nem kötelező. Megjegyzésként jelenik meg {kind, select, bug {a bejelentésnél} other {az ötletnél}}, és bekerül az e-mailbe.",
+      "noteNoMail": "Nem kötelező. Megjegyzésként jelenik meg {kind, select, bug {a bejelentésnél} other {az ötletnél}}.",
       "versionPh": "pl. 2.15.1",
       "mailBug": "A bejelentő kapja meg.",
       "mailIdea": "A szerző és a hozzászólók kapják meg. A szavazók a közzétett újdonságból értesülnek.",
@@ -4315,7 +4316,7 @@
       "you": "Te · az imént",
       "seeAuthor": "Nézd meg, mit lát a bejelentő",
       "authorNote": "Ezt látja a bejelentő: hol tart a jelentése, és mit válaszolt a csapat.",
-      "now": "most",
+      "now": "épp most",
       "noReply": "A csapat még nem válaszolt. Válts a csapat nézetére, módosítsd az állapotot, és értesítsd a bejelentőt.",
       "noBugs": "Még nem jelentettél semmit. Zárd be az előnézetet, és jelents hibát a jobb alsó widgettel.",
       "similar": "Hasonló ötletek, lehet, hogy már létezik:",

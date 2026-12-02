@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Fehlermeldungen sind nur für die meldende Person und das Team sichtbar",
-      "gateText": "Melden Sie sich an, um Ihre Meldungen und die Antworten des Teams zu sehen.",
+      "gateText": "Melden Sie sich an, um einen Fehler zu melden. Hier sehen Sie dann auch Ihre Meldungen und die Antworten des Teams.",
       "stages": {
         "open": "Offen",
         "fixed": "Behoben",
@@ -988,7 +988,8 @@
       "knownLede": "Wenn Sie eines davon haben, schließen Sie sich an. Sie erfahren, wann es behoben ist.",
       "knownSame": "Ich habe dasselbe Problem",
       "knownAffected": "{n, plural, one {Von # Person gemeldet} other {Von # Personen gemeldet}}",
-      "knownTeam": "Bekannte Probleme ({n})"
+      "knownTeam": "Bekannte Probleme ({n})",
+      "gateViaApp": "Einen Fehler melden Sie direkt in {app}: Öffnen Sie dort das Feedback, dann werden Sie automatisch angemeldet. Danach sehen Sie hier Ihre Meldungen und die Antworten des Teams."
     },
     "roadmap": {
       "gateTitle": "Die Roadmap ist nur für angemeldete Personen sichtbar",
@@ -1152,7 +1153,8 @@
       "seenStrong": "Der Autor hat #{n} gesehen und als etwas anderes markiert",
       "seenShown": "Beim Schreiben hat der Autor gesehen:",
       "knownIssue": "Bekanntes Problem",
-      "mergedKnown": "Gehört zum bekannten Problem „{title}“. Wir melden uns, sobald es behoben ist."
+      "mergedKnown": "Gehört zum bekannten Problem „{title}“. Wir melden uns, sobald es behoben ist.",
+      "noMoreSimilar": "Wir haben sonst nichts Ähnliches gefunden."
     },
     "me": {
       "title": "Meine Daten",
@@ -2217,7 +2219,6 @@
       "notifyBug": "Die meldende Person erhält eine E-Mail.",
       "notifyIdea": "Die verfassende Person und alle aus der Diskussion erhalten eine E-Mail. Abstimmende erfahren es aus einer veröffentlichten Neuigkeit.",
       "status": "Status",
-      "now": "jetzt",
       "fixedIn": "Behoben in Version",
       "moveTo": "Verschieben nach {s}",
       "unlink": "Verknüpfung mit {ref} lösen",
@@ -2240,8 +2241,8 @@
       "aiSummaryLabel": "Von KI geschrieben · mit der Diskussion abgleichen",
       "sendMail": "E-Mail senden",
       "note": "Nachricht zur Änderung",
-      "noteHint": "Optional. Erscheint als Kommentar beim Eintrag und steht in der E-Mail.",
-      "noteNoMail": "Optional. Erscheint als Kommentar beim Eintrag.",
+      "noteHint": "Optional. Erscheint als Kommentar {kind, select, bug {bei der Meldung} other {bei der Idee}} und steht in der E-Mail.",
+      "noteNoMail": "Optional. Erscheint als Kommentar {kind, select, bug {bei der Meldung} other {bei der Idee}}.",
       "versionPh": "z. B. 2.15.1",
       "mailBug": "Geht an die meldende Person.",
       "mailIdea": "Geht an den Autor und alle aus der Diskussion. Abstimmende erfahren es aus der veröffentlichten Neuigkeit.",
@@ -4315,7 +4316,7 @@
       "you": "Sie · gerade eben",
       "seeAuthor": "Ansehen, was die meldende Person sieht",
       "authorNote": "Das sieht die meldende Person: wo die Meldung steht und was das Team geantwortet hat.",
-      "now": "jetzt",
+      "now": "gerade eben",
       "noReply": "Das Team hat noch nicht geantwortet. Wechseln Sie zur Ansicht des Teams, ändern Sie den Status und informieren Sie die meldende Person.",
       "noBugs": "Sie haben noch nichts gemeldet. Schließen Sie die Vorschau und melden Sie einen Fehler über das Widget unten rechts.",
       "similar": "Ähnliche Ideen, vielleicht gibt es sie schon:",

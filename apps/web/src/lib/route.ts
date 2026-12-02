@@ -40,3 +40,13 @@ export function toneOf(kind: Kind, status: string): Tone {
   if (i === 1) return "ack";
   return "done";
 }
+
+/**
+ * When the item entered its current status: the latest status event that moved it there. The team's
+ * status picker shows it ("pred 3 dňami") next to the current stop; null when no event records it.
+ */
+export function statusSince(events: readonly { type: string; at: Date; status?: string }[], status: string): Date | null {
+  let since: Date | null = null;
+  for (const e of events) if (e.type === "status" && e.status === status && (!since || e.at > since)) since = e.at;
+  return since;
+}

@@ -877,7 +877,7 @@
     "user": "User",
     "teamMember": "Team member",
     "fromCustomers": "From customer feedback",
-    "route": "Route",
+    "route": "Progress",
     "comments": "{n, plural, one {# comment} other {# comments}}",
     "votes": "{n, plural, one {# vote} other {# votes}}",
     "journey": {
@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Bug reports are visible to the reporter and the team only",
-      "gateText": "Sign in to see your reports and the team’s replies.",
+      "gateText": "Sign in to report a bug. You’ll also see your reports and the team’s replies here.",
       "stages": {
         "open": "Open",
         "fixed": "Fixed",
@@ -988,7 +988,8 @@
       "knownLede": "If you have one of them, join it. You’ll hear when it is fixed.",
       "knownSame": "I have the same problem",
       "knownAffected": "{n, plural, one {Reported by # person} other {Reported by # people}}",
-      "knownTeam": "Known issues ({n})"
+      "knownTeam": "Known issues ({n})",
+      "gateViaApp": "Report a bug from within {app}: open feedback there and you’ll be signed in automatically. Then you’ll see your reports and the team’s replies here."
     },
     "roadmap": {
       "gateTitle": "The roadmap is visible to signed-in users only",
@@ -1152,7 +1153,8 @@
       "seenStrong": "The author saw #{n} and marked this as different",
       "seenShown": "While writing, the author saw:",
       "knownIssue": "Known issue",
-      "mergedKnown": "Part of the known issue “{title}”. We’ll let you know when it is fixed."
+      "mergedKnown": "Part of the known issue “{title}”. We’ll let you know when it is fixed.",
+      "noMoreSimilar": "We found nothing else similar."
     },
     "me": {
       "title": "My data",
@@ -2217,7 +2219,6 @@
       "notifyBug": "The reporter will get an e-mail.",
       "notifyIdea": "The author and everyone in the discussion get an e-mail. Voters hear about it from a published update.",
       "status": "Status",
-      "now": "now",
       "fixedIn": "Fixed in version",
       "moveTo": "Move to {s}",
       "unlink": "Unlink {ref}",
@@ -2240,8 +2241,8 @@
       "aiSummaryLabel": "Written by AI · check it against the discussion",
       "sendMail": "Send e-mail",
       "note": "Message with the change",
-      "noteHint": "Optional. Shown on the item as a comment and included in the e-mail.",
-      "noteNoMail": "Optional. Shown on the item as a comment.",
+      "noteHint": "Optional. Shown on the {kind, select, bug {report} other {idea}} as a comment and included in the e-mail.",
+      "noteNoMail": "Optional. Shown on the {kind, select, bug {report} other {idea}} as a comment.",
       "versionPh": "e.g. 2.15.1",
       "mailBug": "Goes to the reporter.",
       "mailIdea": "Goes to the author and everyone in the discussion. Voters hear about it from a published update.",
@@ -4315,7 +4316,7 @@
       "you": "You · just now",
       "seeAuthor": "See what the author sees",
       "authorNote": "This is what the reporter sees: where the report is and what the team replied.",
-      "now": "now",
+      "now": "just now",
       "noReply": "The team hasn't replied yet. Switch to the team view, change the status and tell the author.",
       "noBugs": "You haven't reported anything yet. Close the preview and report a bug with the widget at the bottom right.",
       "similar": "Similar ideas, it may already exist:",

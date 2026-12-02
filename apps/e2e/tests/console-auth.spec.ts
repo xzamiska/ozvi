@@ -65,6 +65,19 @@ test.describe("console sign-in and first project", () => {
     await page.getByLabel("Kód z e-mailu").fill("000000");
     await expect(page.getByText(/kód/i).and(page.getByRole("alert"))).toBeVisible();
     await expect(page).toHaveURL(/\/app\/login/);
+    // The refused code stays in the field, selected, so a typo is fixed rather than retyped (QA 2026-11-20).
+    const code = page.getByLabel("Kód z e-mailu");
+    await expect(code).toHaveValue("000000");
+    await expect.poll(() => code.evaluate((el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!)).toBe(6);
+  });
+
+  test("@mobile a long e-mail address wraps on the code step instead of widening the page", async ({ page }) => {
+    const me = email("a-really-long-mailbox-name-that-does-not-fit-on-a-phone");
+    await page.goto("/app/login");
+    await page.getByLabel("E-mail").fill(me);
+    await page.getByRole("button", { name: "Poslať kód" }).click();
+    await expect(page.getByLabel("Kód z e-mailu")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
 
   test("project address rules: reserved and taken slugs are refused", async ({ page }) => {

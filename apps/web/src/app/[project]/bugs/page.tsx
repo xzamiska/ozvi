@@ -50,7 +50,7 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
 
   if (!user) {
     return <Gate project={project} locale={locale} returnTo={`/${slug}/bugs`} title={t("gateTitle")}
-      text={await signInText(project, locale, t("gateText"))} />;
+      text={await signInText(project, locale, t("gateText"), (app) => t("gateViaApp", { app }))} />;
   }
 
   // An exact status (team's select) overrides the stage segments.

@@ -877,7 +877,7 @@
     "user": "Uživatel",
     "teamMember": "Člen týmu",
     "fromCustomers": "Ze zpětné vazby zákazníků",
-    "route": "Cesta",
+    "route": "Průběh",
     "comments": "{n, plural, one {# komentář} few {# komentáře} many {# komentáře} other {# komentářů}}",
     "votes": "{n, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasů}}",
     "journey": {
@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Hlášení chyb vidí jen autor a tým",
-      "gateText": "Přihlaste se a uvidíte svá hlášení i odpovědi týmu.",
+      "gateText": "Přihlaste se a nahlaste chybu. Uvidíte tu i svá hlášení a odpovědi týmu.",
       "stages": {
         "open": "Otevřené",
         "fixed": "Opravené",
@@ -988,7 +988,8 @@
       "knownLede": "Pokud máte některou z nich, připojte se. Dozvíte se, až bude opravená.",
       "knownSame": "Mám stejný problém",
       "knownAffected": "{n, plural, one {Nahlásil # člověk} few {Nahlásili # lidé} many {Nahlásilo # lidí} other {Nahlásilo # lidí}}",
-      "knownTeam": "Známé chyby ({n})"
+      "knownTeam": "Známé chyby ({n})",
+      "gateViaApp": "Chybu nahlásíte v aplikaci {app}: otevřete v ní zpětnou vazbu, přihlásí vás automaticky. Pak tu uvidíte svá hlášení i odpovědi týmu."
     },
     "roadmap": {
       "gateTitle": "Roadmapu vidí jen přihlášení",
@@ -1152,7 +1153,8 @@
       "seenStrong": "Autor viděl #{n} a označil to za jiné",
       "seenShown": "Při psaní autor viděl:",
       "knownIssue": "Známá chyba",
-      "mergedKnown": "Patří ke známé chybě „{title}“. Až ji opravíme, dáme vědět."
+      "mergedKnown": "Patří ke známé chybě „{title}“. Až ji opravíme, dáme vědět.",
+      "noMoreSimilar": "Další podobné jsme nenašli."
     },
     "me": {
       "title": "Moje údaje",
@@ -1837,7 +1839,7 @@
       "noAccess": "K tomuto prostoru už nemáte přístup. Pokud ho potřebujete, požádejte jeho vlastníka o novou pozvánku.",
       "deleteOpen": "Smazat prostor…",
       "deleteTitle": "Natrvalo smazat prostor {name}?",
-      "deleteKeep": "Ponechat"
+      "deleteKeep": "Nechat být"
     }
   },
   "release": {
@@ -2093,7 +2095,7 @@
   "forms": {
     "optional": "nepovinné",
     "cancel": "Zrušit",
-    "keep": "Ponechat",
+    "keep": "Nechat být",
     "saving": "Ukládám…",
     "newItem": {
       "titleBug": "Co nefunguje?",
@@ -2187,7 +2189,7 @@
       "exhaustedHow": "Odeberte hlas z jiného nápadu, nebo počkejte, až některý vydáme — hlasy se vám vrátí.",
       "budgetHint": "Každý má {budget, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasů}} na aktivní nápady. Po vydání nápadu se vám hlas vrátí.",
       "budgetHintImportance": "Každý má {budget, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasů}}. Hezké mít stojí 1, Důležité 2, Kritické 3; po vydání se vrátí.",
-      "signInShort": "Přihlaste se"
+      "signInShort": "Přihlásit se"
     },
     "confirmFix": {
       "label": "Ověření opravy",
@@ -2217,7 +2219,6 @@
       "notifyBug": "Autor hlášení dostane e-mail.",
       "notifyIdea": "Autor a lidé z diskuse dostanou e-mail. Hlasující se to dozvědí ze zveřejněné novinky.",
       "status": "Stav",
-      "now": "teď",
       "fixedIn": "Opraveno ve verzi",
       "moveTo": "Přesunout na {s}",
       "unlink": "Odpojit {ref}",
@@ -2240,8 +2241,8 @@
       "aiSummaryLabel": "Napsala AI · ověřte si to v diskusi",
       "sendMail": "Poslat e-mail",
       "note": "Zpráva ke změně",
-      "noteHint": "Nepovinné. Zobrazí se u hlášení jako komentář a přidáme ji do e-mailu.",
-      "noteNoMail": "Nepovinné. Zobrazí se u hlášení jako komentář.",
+      "noteHint": "Nepovinné. Zobrazí se {kind, select, bug {u hlášení} other {u nápadu}} jako komentář a přidáme ji do e-mailu.",
+      "noteNoMail": "Nepovinné. Zobrazí se {kind, select, bug {u hlášení} other {u nápadu}} jako komentář.",
       "versionPh": "např. 2.15.1",
       "mailBug": "Dostane ho autor hlášení.",
       "mailIdea": "Dostane ho autor a lidé z diskuze. Hlasující se to dozví ze zveřejněné novinky.",
@@ -3614,7 +3615,7 @@
     "edit": "Upravit",
     "delete": "Smazat",
     "deleting": "Mažu…",
-    "keep": "Ponechat",
+    "keep": "Nechat být",
     "cancel": "Zrušit",
     "save": "Uložit změny",
     "saving": "Ukládám…",
@@ -4315,7 +4316,7 @@
       "you": "Vy · před chvílí",
       "seeAuthor": "Podívat se, co vidí autor",
       "authorNote": "Tohle vidí autor hlášení: kde se nachází a co mu tým odepsal.",
-      "now": "teď",
+      "now": "právě teď",
       "noReply": "Tým zatím neodepsal. Přepněte na pohled týmu, změňte stav a dejte autorovi vědět.",
       "noBugs": "Zatím jste nic nenahlásili. Zavřete ukázku a nahlaste chybu přes widget vpravo dole.",
       "similar": "Podobné nápady, možná už existuje:",

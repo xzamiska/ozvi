@@ -23,8 +23,10 @@ import { StatusMark } from "./route";
  * Moves the report along its route. Each stop is a row; custom sub-statuses sit indented under their
  * stop (choosing one also moves the report to that stop). The version field appears for "fixed".
  */
-export function RouteControl({ slug, itemId, kind, status, version, statuses, subs = [], sub = null, audience }: {
+export function RouteControl({ slug, itemId, kind, status, version, statuses, subs = [], sub = null, audience, since }: {
   slug: string; itemId: string; kind: Kind; status: string; version: string | null; statuses: readonly string[];
+  /** When the item entered its current status, already relative ("pred 3 dňami"); shown next to it, nothing when unknown. */
+  since?: { text: string; iso: string } | null;
   subs?: { id: string; stage: string; label: string }[]; sub?: string | null;
   /** Who the status e-mail reaches (lib/email/notify statusAudience): any move, and a bug's move to "fixed". */
   audience?: { other: StatusAudience; fixed: StatusAudience | null };
@@ -85,7 +87,7 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
                 )}>
                 <StatusMark kind={kind} status={s} />
                 <span className="flex-1">{label(s)}</span>
-                {s === status && !sub && <span className="text-[11.5px] font-medium text-muted-foreground">{t("now")}</span>}
+                {s === status && !sub && since && <time dateTime={since.iso} className="text-[11.5px] font-medium text-muted-foreground">{since.text}</time>}
               </button>
               {own.map((x) => {
                 const on = value === s && subValue === x.id;
@@ -95,7 +97,7 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
                       on ? "bg-brand-soft text-foreground ring-1 ring-brand-line" : x.id === sub ? "text-foreground" : "text-muted-foreground")}>
                     <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", on || x.id === sub ? "bg-foreground" : "bg-line-strong")} />
                     <span className="min-w-0 flex-1 truncate">{x.label}</span>
-                    {x.id === sub && <span className="text-[11.5px] font-medium text-muted-foreground">{t("now")}</span>}
+                    {x.id === sub && since && <time dateTime={since.iso} className="text-[11.5px] font-medium text-muted-foreground">{since.text}</time>}
                   </button>
                 );
               })}
@@ -121,7 +123,7 @@ export function RouteControl({ slug, itemId, kind, status, version, statuses, su
           <div className="grid gap-1">
             <Label htmlFor="status-note" className="text-[13px]">{t("note")}</Label>
             <Textarea id="status-note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={5000} className="min-h-14 text-[13.5px]" />
-            <p className="text-[12px] text-muted-foreground">{mail ? t("noteHint") : t("noteNoMail")}</p>
+            <p className="text-[12px] text-muted-foreground">{t(mail ? "noteHint" : "noteNoMail", { kind })}</p>
           </div>
         </div>
       )}

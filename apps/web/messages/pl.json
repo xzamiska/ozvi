@@ -877,7 +877,7 @@
     "user": "Użytkownik",
     "teamMember": "Członek zespołu",
     "fromCustomers": "Z opinii klientów",
-    "route": "Ścieżka",
+    "route": "Przebieg",
     "comments": "{n, plural, one {# komentarz} few {# komentarze} many {# komentarzy} other {# komentarza}}",
     "votes": "{n, plural, one {# głos} few {# głosy} many {# głosów} other {# głosu}}",
     "journey": {
@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Zgłoszenia błędów widzi tylko zgłaszający i zespół",
-      "gateText": "Zaloguj się, żeby zobaczyć swoje zgłoszenia i odpowiedzi zespołu.",
+      "gateText": "Zaloguj się, żeby zgłosić błąd. Zobaczysz tu też swoje zgłoszenia i odpowiedzi zespołu.",
       "stages": {
         "open": "Otwarte",
         "fixed": "Naprawione",
@@ -988,7 +988,8 @@
       "knownLede": "Jeśli masz któryś z nich, dołącz. Dowiesz się, gdy zostanie naprawiony.",
       "knownSame": "Mam ten sam problem",
       "knownAffected": "{n, plural, one {Zgłosiła # osoba} few {Zgłosiły # osoby} many {Zgłosiło # osób} other {Zgłosiło # osoby}}",
-      "knownTeam": "Znane problemy ({n})"
+      "knownTeam": "Znane problemy ({n})",
+      "gateViaApp": "Błąd zgłosisz w {app}: otwórz tam opinie, a zalogujesz się automatycznie. Potem zobaczysz tu swoje zgłoszenia i odpowiedzi zespołu."
     },
     "roadmap": {
       "gateTitle": "Roadmapę widzą tylko zalogowani użytkownicy",
@@ -1152,7 +1153,8 @@
       "seenStrong": "Autor widział #{n} i uznał to za coś innego",
       "seenShown": "Podczas pisania autor widział:",
       "knownIssue": "Znany problem",
-      "mergedKnown": "Należy do znanego problemu „{title}”. Damy znać, gdy zostanie naprawiony."
+      "mergedKnown": "Należy do znanego problemu „{title}”. Damy znać, gdy zostanie naprawiony.",
+      "noMoreSimilar": "Nie znaleźliśmy nic więcej podobnego."
     },
     "me": {
       "title": "Moje dane",
@@ -2217,7 +2219,6 @@
       "notifyBug": "Zgłaszający dostanie e-mail.",
       "notifyIdea": "Autor i uczestnicy dyskusji dostaną e-mail. Głosujący dowiedzą się o tym z opublikowanej nowości.",
       "status": "Status",
-      "now": "teraz",
       "fixedIn": "Naprawione w wersji",
       "moveTo": "Przenieś do: {s}",
       "unlink": "Odłącz {ref}",
@@ -2240,8 +2241,8 @@
       "aiSummaryLabel": "Napisane przez AI · porównaj z dyskusją",
       "sendMail": "Wyślij e-mail",
       "note": "Wiadomość do zmiany",
-      "noteHint": "Opcjonalne. Pojawi się przy zgłoszeniu jako komentarz i dodamy ją do e-maila.",
-      "noteNoMail": "Opcjonalne. Pojawi się przy zgłoszeniu jako komentarz.",
+      "noteHint": "Opcjonalne. Pojawi się {kind, select, bug {przy zgłoszeniu} other {przy pomyśle}} jako komentarz i dodamy ją do e-maila.",
+      "noteNoMail": "Opcjonalne. Pojawi się {kind, select, bug {przy zgłoszeniu} other {przy pomyśle}} jako komentarz.",
       "versionPh": "np. 2.15.1",
       "mailBug": "Otrzyma go autor zgłoszenia.",
       "mailIdea": "Otrzyma go autor i osoby z dyskusji. Głosujący dowiedzą się z opublikowanej nowości.",
@@ -4315,7 +4316,7 @@
       "you": "Ty · przed chwilą",
       "seeAuthor": "Zobacz, co widzi autor",
       "authorNote": "To widzi autor zgłoszenia: gdzie ono jest i co odpisał zespół.",
-      "now": "teraz",
+      "now": "przed chwilą",
       "noReply": "Zespół jeszcze nie odpisał. Przełącz na widok zespołu, zmień status i powiadom autora.",
       "noBugs": "Na razie nic nie zgłoszono. Zamknij podgląd i zgłoś błąd przez widget w prawym dolnym rogu.",
       "similar": "Podobne pomysły, może już istnieje:",

@@ -14,6 +14,7 @@ import { contextFor, timeline, type Capture } from "@/lib/bug-context";
 import { isReopenedByReporter } from "@/lib/domain";
 import { Journey, type JourneyEvent } from "@/components/ozvi/Journey";
 import { EmptyState, Page } from "@/components/ozvi/page";
+import { BoardSection } from "@/components/ozvi/BoardNav";
 import { StatusTag } from "@/components/ozvi/route";
 import { VotersExport } from "@/components/ExportMenu";
 import { AiSummaryBox, AssigneeControl, GithubBox, MergeBox, RouteControl, UnmergeBox } from "@/components/ozvi/TeamTools";
@@ -45,7 +46,7 @@ import { boardLocales } from "@/i18n/board";
 import { Customers } from "@/components/ozvi/Customers";
 import { itemDemand } from "@/lib/customers";
 import { budgetLeft, myVoteWeights, voteModeOf } from "@/lib/votes";
-import { ROUTE } from "@/lib/route";
+import { ROUTE, statusSince } from "@/lib/route";
 import { isSystemItem } from "@/lib/provenance";
 import { stopLabel } from "@/lib/route-text";
 import { findSimilar } from "@/lib/similar";
@@ -234,11 +235,14 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
     ...releases.map((r): JourneyEvent => ({ type: "release", at: r.at!, title: r.title, href: changelogEntryUrl(`/${slug}`, r.id) })),
   ];
 
+  const statusAt = statusSince(events, item.status);
+
   // Team on a phone: the "For the team" panel right after the header (see the aside).
   const teamFirst = isTeam && !!data.team && !deleted;
 
   return (
     <Page>
+      <BoardSection name={bug ? "bugs" : "ideas"} />
       <Link href={bug ? `/${slug}/bugs` : `/${slug}/ideas`} className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
         <span aria-hidden>←</span>{bug ? b("nav.bugs") : b("nav.ideas")}
       </Link>
@@ -447,7 +451,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                       {mergedInto && <Link className="oz-link" href={`/${slug}/i/${mergedInto.number}`}>{b("journey.merged", { n: mergedInto.number })}</Link>}
                     </p>
                   : <RouteControl key={`${item.status}-${item.subStatusId ?? ""}-${item.fixedInVersion ?? ""}`} slug={slug} itemId={item.id} kind={item.kind}
-                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience} />}
+                      status={item.status} version={item.fixedInVersion} statuses={ITEM_STATUSES[item.kind]} subs={team.subs} sub={item.subStatusId} audience={team.audience}
+                      since={statusAt && { text: ago(statusAt, locale), iso: statusAt.toISOString() }} />}
               </TeamBlock>
               {item.mergedIntoId && mergedInto && (
                 <TeamBlock title={t("duplicates")}>
@@ -506,7 +511,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                     </p>
                   )}
                   {seen && <SimilarSeenNote slug={slug} seen={seen} strongLabel={(n) => t("seenStrong", { n })} shownLabel={t("seenShown")} />}
-                  {team.similar.length === 0 && <p className="text-[13px] text-muted-foreground">{t("noSimilar")}</p>}
+                  {/* With merged duplicates listed above, "nothing similar" would contradict them: say nothing else is. */}
+                  {team.similar.length === 0 && <p className="text-[13px] text-muted-foreground">{t(team.merged.length > 0 ? "noMoreSimilar" : "noSimilar")}</p>}
                   <MergeBox slug={slug} itemId={item.id} number={item.number} suggestion={team.similar[0]?.number} kind={item.kind}
                     candidates={team.similar.map((s) => ({ id: s.id, number: s.number, title: s.title,
                       meta: `${stopLabel(locale, s.status, project)}${s.kind === "idea" ? ` · ${t("votesShort", { n: s.votes })}` : ""}`,

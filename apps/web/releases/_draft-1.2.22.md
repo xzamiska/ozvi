@@ -52,3 +52,8 @@ breaking: false
 - V Pláne a využití už odznak Ozvi na pláne Free nevyzerá ako výhoda: Free má pri ňom pomlčku namiesto fajky a platené plány uvádzajú, že board je bez odznaku.
 - Prechod na Free sa v Pláne a využití volá všade rovnako, „Zrušiť predplatné“: na tlačidle, v potvrdení, v hláške aj v e-maile.
 - Dlhý názov projektu sa v menu konzoly na telefóne skráti namiesto toho, aby pretiekol cez okraj. Celý názov ukáže prejdenie myšou.
+- V detaile nápadu či hlásenia ostane v navigácii boardu zvýraznená sekcia, do ktorej patrí (Nápady alebo Chyby).
+- Pri výbere stavu tím vidí, odkedy je záznam v aktuálnom stave („pred 3 dňami“), namiesto holého „teraz“.
+- Panel duplicít už pod zlúčenými záznamami nepíše „Nenašli sme nič podobné“, ale „Ďalšie podobné sme nenašli“.
+- Prihlásenie kódom: nesprávny kód ostane v poli označený, takže preklep opravíte bez prepisovania celého kódu. Dlhá e-mailová adresa sa na telefóne zalomí a nerozbije rozloženie.
+- Návštevník bez prihlásenia sa v Chybách dozvie, ako chybu nahlásiť: prihlásením, alebo z aplikácie, ak board prihlásenie e-mailom nemá.

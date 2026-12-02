@@ -20,6 +20,7 @@ test.describe("public board", () => {
     // Detail page: number, status, author, body, vote button.
     await ann.page.goto(`/${b.slug}/i/${n1}`);
     await expect(ann.page.getByText(`Nápad #${n1}`)).toBeVisible();
+    await expect(ann.page.getByRole("navigation", { name: "Board" }).getByRole("link", { name: "Nápady" })).toHaveAttribute("aria-current", "page");
     await expect(ann.page.getByText("Potrebujem dáta v Exceli.")).toBeVisible();
     await expect(ann.page.getByText(ann.name).first()).toBeVisible();
 
@@ -93,7 +94,7 @@ test.describe("public board", () => {
     await expect(thread.getByRole("link", { name: "Prihlásiť sa" })).toHaveAttribute("href", `/${b.slug}/login?return=${encodeURIComponent(`/${b.slug}/i/${n}`)}`);
     await expect(g.getByRole("button", { name: /^Hlasovať/ })).toHaveCount(0);
     // A tooltip never shows on a phone: the vote button says it under itself.
-    await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).getByText("Prihláste sa", { exact: true })).toBeVisible();
+    await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).getByText("Prihlásiť sa", { exact: true })).toBeVisible();
     // The header scrolls away on a phone (it took a sixth of the screen when it stuck).
     expect(await g.evaluate(() => getComputedStyle(document.querySelector("header")!).position)).toBe("static");
     await g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ }).click();
@@ -104,6 +105,10 @@ test.describe("public board", () => {
     await expect(g.getByRole("link", { name: /0 hlasov\. Na hlasovanie sa prihláste\./ })).toBeVisible();
     // The page fits the phone: no sideways scrolling.
     await expect.poll(() => g.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1).catch(() => null)).toBe(true);
+    // Bugs are private, but a guest is told how to report one (QA 2026-11-20).
+    await g.goto(`/${b.slug}/bugs`);
+    await expect(g.getByText("Prihláste sa a nahláste chybu.", { exact: false })).toBeVisible();
+    await expect(g.getByRole("link", { name: "Prihlásiť sa" }).first()).toBeVisible();
     await guest.close(); await ann.ctx.close();
   });
 
@@ -768,6 +773,10 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/bugs`);
     await expect(page.getByRole("link", { name: title })).toBeVisible();
     await moveTo(page, b.slug, n, "Potvrdené");
+    // The detail keeps its parent tab active in the board nav (QA 2026-11-20).
+    const nav = page.getByRole("navigation", { name: "Board" });
+    await expect(nav.getByRole("link", { name: "Chyby" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Nápady" })).not.toHaveAttribute("aria-current", "page");
     await expect(page.getByText("Autor hlásenia dostane e-mail.")).toBeVisible();
     expect((await lastMail(ann.email, { subject: /^Potvrdené:/ })).Subject).toBe(`Potvrdené: ${title}`);
     await moveTo(page, b.slug, n, "Opravené", "2.1.0");
@@ -989,6 +998,9 @@ test.describe("public board", () => {
     // The original lists what was merged into it.
     await expect(page.getByText("Zlúčené sem:")).toBeVisible();
     await expect(page.getByRole("link", { name: `#${n2}`, exact: true })).toBeVisible();
+    // …and does not then claim nothing similar exists (QA 2026-11-20).
+    await expect(page.getByText("Nenašli sme nič podobné.")).toHaveCount(0);
+    await expect(page.getByText("Ďalšie podobné sme nenašli.")).toBeVisible();
     expect((await itemRow(b.slug, n1))!.voteCount).toBe(2);
     const merges = await db.select().from(schema.activity).where(and(eq(schema.activity.projectId, (await projectRow(b.slug)).id), eq(schema.activity.action, "triage.merged")));
     expect(merges.map((r) => r.detail)).toEqual([`#${n2} → #${n1}`]);

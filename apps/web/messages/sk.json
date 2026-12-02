@@ -942,7 +942,7 @@
     },
     "bugs": {
       "gateTitle": "Hlásenia chýb vidí len autor a tím",
-      "gateText": "Prihláste sa a uvidíte svoje hlásenia aj odpovede tímu.",
+      "gateText": "Prihláste sa a nahláste chybu. Uvidíte tu aj svoje hlásenia a odpovede tímu.",
       "stages": {
         "open": "Otvorené",
         "fixed": "Opravené",
@@ -988,7 +988,8 @@
       "knownLede": "Ak máte niektorú z nich, pripojte sa. Dozviete sa, keď bude opravená.",
       "knownSame": "Mám ten istý problém",
       "knownAffected": "{n, plural, one {Hlásil # človek} few {Hlásili # ľudia} other {Hlásilo # ľudí}}",
-      "knownTeam": "Známe chyby ({n})"
+      "knownTeam": "Známe chyby ({n})",
+      "gateViaApp": "Chybu nahlásite v aplikácii {app}: otvorte v nej spätnú väzbu, prihlási vás automaticky. Potom tu uvidíte svoje hlásenia aj odpovede tímu."
     },
     "roadmap": {
       "gateTitle": "Roadmapu vidia len prihlásení",
@@ -1152,7 +1153,8 @@
       "seenStrong": "Autor videl #{n} a označil to za iné",
       "seenShown": "Pri písaní autor videl:",
       "knownIssue": "Známa chyba",
-      "mergedKnown": "Patrí k známej chybe „{title}“. Keď ju opravíme, dáme vedieť."
+      "mergedKnown": "Patrí k známej chybe „{title}“. Keď ju opravíme, dáme vedieť.",
+      "noMoreSimilar": "Ďalšie podobné sme nenašli."
     },
     "me": {
       "title": "Moje údaje",
@@ -2187,7 +2189,7 @@
       "exhaustedHow": "Odoberte hlas z iného nápadu, alebo počkajte, kým niektorý vydáme — hlasy sa vám vrátia.",
       "budgetHint": "Každý má {budget, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasov}} na aktívne nápady. Po vydaní nápadu sa vám hlas vráti.",
       "budgetHintImportance": "Každý má {budget, plural, one {# hlas} few {# hlasy} many {# hlasu} other {# hlasov}}. Pekné mať stojí 1, Dôležité 2, Kritické 3; po vydaní sa vrátia.",
-      "signInShort": "Prihláste sa"
+      "signInShort": "Prihlásiť sa"
     },
     "confirmFix": {
       "label": "Overenie opravy",
@@ -2217,7 +2219,6 @@
       "notifyBug": "Autor hlásenia dostane e-mail.",
       "notifyIdea": "Autor a ľudia z diskusie dostanú e-mail. Hlasujúci sa to dozvedia zo zverejnenej novinky.",
       "status": "Stav",
-      "now": "teraz",
       "fixedIn": "Opravené vo verzii",
       "moveTo": "Posunúť na {s}",
       "unlink": "Odpojiť {ref}",
@@ -2240,8 +2241,8 @@
       "aiSummaryLabel": "Napísala AI · overte si to v diskusii",
       "sendMail": "Poslať e-mail",
       "note": "Správa k zmene",
-      "noteHint": "Nepovinné. Zobrazí sa pri hlásení ako komentár a pridáme ju do e-mailu.",
-      "noteNoMail": "Nepovinné. Zobrazí sa pri hlásení ako komentár.",
+      "noteHint": "Nepovinné. Zobrazí sa {kind, select, bug {pri hlásení} other {pri nápade}} ako komentár a pridáme ju do e-mailu.",
+      "noteNoMail": "Nepovinné. Zobrazí sa {kind, select, bug {pri hlásení} other {pri nápade}} ako komentár.",
       "versionPh": "napr. 2.15.1",
       "mailBug": "Dostane ho autor hlásenia.",
       "mailIdea": "Dostane ho autor a ľudia z diskusie. Hlasujúci sa to dozvedia zo zverejnenej novinky.",
@@ -3614,7 +3615,7 @@
     "edit": "Upraviť",
     "delete": "Zmazať",
     "deleting": "Mažem…",
-    "keep": "Ponechať",
+    "keep": "Nechať tak",
     "cancel": "Zrušiť",
     "save": "Uložiť zmeny",
     "saving": "Ukladám…",
@@ -4315,7 +4316,7 @@
       "you": "Vy · pred chvíľou",
       "seeAuthor": "Pozrieť, čo vidí autor",
       "authorNote": "Toto vidí autor hlásenia: kde sa nachádza a čo mu tím odpísal.",
-      "now": "teraz",
+      "now": "práve teraz",
       "noReply": "Tím zatiaľ neodpísal. Prepnite na pohľad tímu, zmeňte stav a dajte autorovi vedieť.",
       "noBugs": "Zatiaľ ste nič nenahlásili. Zavrite ukážku a nahláste chybu cez widget vpravo dole.",
       "similar": "Podobné nápady, možno už existuje:",
