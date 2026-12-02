@@ -659,7 +659,7 @@
       "text": "Übernehmen Sie Ideen, Fehler, Stimmen und Kommentare aus Fider, Canny oder einer beliebigen Tabelle. Sie sehen zuerst eine Vorschau; danach läuft der Import im Hintergrund."
     },
     "tags": {
-      "text": "Tags ordnen Ideen und Fehler. Öffentliche Tags sehen alle und können danach filtern; Tags nur für das Team sieht nur das Team. Das Team vergibt sie in der Meldung oder direkt aus der Liste.",
+      "text": "Tags ordnen Ideen und Fehler. Öffentliche Tags sehen alle und können danach filtern; Tags nur für das Team sieht nur das Team. Das Team vergibt sie und legt neue in der Meldung oder direkt aus der Liste an; diese sind nur für das Team, bis Sie sie hier öffentlich machen.",
       "empty": "Noch keine Tags. Beginnen Sie mit denen, nach denen Sie am häufigsten sortieren (zum Beispiel Mobil, Export, Anmeldung).",
       "public": "Öffentlich",
       "teamOnly": "Nur für das Team",
@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {# Eintrag geändert} other {# Einträge geändert}}",
       "you": "{who} (Sie)",
       "selectAll": "Alle auf dieser Seite auswählen ({n})",
-      "dense": "Kompakte Zeilen"
+      "dense": "Kompakte Zeilen",
+      "tag": "Tag",
+      "addTag": "„{name}“ hinzufügen",
+      "removeTag": "„{name}“ entfernen",
+      "applyAdd": "Tag hinzufügen",
+      "applyRemove": "Tag entfernen",
+      "tagAdded": "{n, plural, =0 {Alle ausgewählten hatten „{name}“ schon} one {„{name}“ zu # Eintrag hinzugefügt} other {„{name}“ zu # Einträgen hinzugefügt}}",
+      "tagRemoved": "{n, plural, =0 {Keiner der ausgewählten hatte „{name}“} one {„{name}“ von # Eintrag entfernt} other {„{name}“ von # Einträgen entfernt}}",
+      "tagFull": "{n, plural, one {# Eintrag hat schon {max} Tags und blieb unverändert. Entfernen Sie dort zuerst einen.} other {# Einträge haben schon {max} Tags und blieben unverändert. Entfernen Sie dort zuerst einen.}}"
     },
     "select": "#{n} auswählen",
     "keys": {
@@ -3907,16 +3915,19 @@
     "teamOnly": "nur für das Team",
     "add": "Tag",
     "edit": "Tags bearbeiten",
-    "search": "Tags durchsuchen",
-    "noneAdmin": "Noch keine Tags. Legen Sie sie in den Einstellungen an.",
-    "noneTeam": "Noch keine Tags. Ein Board-Admin legt sie an.",
+    "search": "Tag suchen oder anlegen",
+    "noneAdmin": "Noch keine Tags. Geben Sie einen Namen ein und legen Sie den ersten an.",
+    "noneTeam": "Noch keine Tags. Geben Sie einen Namen ein und legen Sie den ersten an.",
     "noMatch": "Kein Tag mit diesem Namen.",
     "manage": "Tags verwalten",
     "tooMany": "Ein Beitrag kann höchstens {n} Tags haben.",
     "filter": "Tag",
     "all": "Alle Tags",
     "noneForTag": "Nichts mit „{tag}“ getaggt",
-    "noneForTagText": "Wählen Sie einen anderen Tag oder zeigen Sie alles an."
+    "noneForTagText": "Wählen Sie einen anderen Tag oder zeigen Sie alles an.",
+    "create": "Tag „{name}“ anlegen",
+    "createHint": "Neue Tags sieht nur das Team.",
+    "created": "Tag „{name}“ angelegt und hinzugefügt."
   },
   "translate": {
     "action": "Übersetzen",

@@ -11,7 +11,7 @@ import { getCtx } from "./project";
 import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { saveStatuses } from "./sub-statuses";
 import type { Tag } from "./tag-rules";
-import { createTag, deleteTag, mergeTags, setItemTags, updateTag } from "./tags";
+import { createTag, createTagOnItem, deleteTag, mergeTags, setItemTags, updateTag } from "./tags";
 import { clampDays } from "./unanswered";
 
 /**
@@ -54,6 +54,23 @@ export async function setTagsOnItem(slug: string, itemId: string, tagIds: string
       return setItemTags(tx, project, user!, item, tagIds);
     });
     return { tags };
+  });
+}
+
+/**
+ * Team, from the tag picker: a name that doesn't exist yet becomes a new team-only tag, put on this item at once.
+ * Returns the new tag and the item's tags afterwards.
+ */
+export async function createTagFromPicker(slug: string, itemId: string, name: string): Promise<TagState & { tag?: Tag }> {
+  if (!UUID.test(itemId) || typeof name !== "string") return { error: "Bad request" };
+  return guarded(slug, "team", async ({ project, user, t }) => {
+    const r = await withProject(db, project.id, async (tx) => {
+      const item = await tx.query.items.findFirst({ where: eq(schema.items.id, itemId) });
+      if (!item) throw new DomainError(t("itemMissing"));
+      return createTagOnItem(tx, project, user!, item, name);
+    });
+    await logActivity({ workspaceId: project.workspaceId, projectId: project.id, actor: who(user!), action: "project.settings", detail: `+tag ${r.tag.name}` });
+    return { tag: r.tag, tags: r.tags };
   });
 }
 

@@ -186,7 +186,7 @@ export default async function Ideas({ params, searchParams }: {
               </Panel>
             </TranslationScope>
           )}
-          {isTeam && rows.length > 0 && <BulkBar slug={slug} kind="idea" team={members} me={user?.id} />}
+          {isTeam && rows.length > 0 && <BulkBar slug={slug} kind="idea" team={members} me={user?.id} tags={allTags} />}
           <LoadMore href={hasMore ? nextPageHref(keep, page) : null} shown={rows.length} total={total} />
         </div>
 

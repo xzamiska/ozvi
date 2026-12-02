@@ -659,7 +659,7 @@
       "text": "Hozd át az ötleteket, hibákat, szavazatokat és hozzászólásokat a Fiderből, a Cannyből vagy bármilyen táblázatból. Előbb előnézetet látsz, aztán az importálás a háttérben fut."
     },
     "tags": {
-      "text": "A címkék rendszerezik az ötleteket és a hibákat. A nyilvános címkéket mindenki látja, és szűrhet rájuk; a csak csapatnak szóló címkéket csak a csapat látja. A csapat a bejelentésnél vagy közvetlenül a listából rendeli hozzá őket.",
+      "text": "A címkék rendszerezik az ötleteket és a hibákat. A nyilvános címkéket mindenki látja, és szűrhet rájuk; a csak csapatnak szóló címkéket csak a csapat látja. A csapat a bejelentésnél vagy közvetlenül a listából rendeli hozzá és hoz létre újakat; ezek csak a csapatnak szólnak, amíg itt nyilvánossá nem teszi őket.",
       "empty": "Még nincsenek címkék. Kezdd azokkal, amelyek szerint a leggyakrabban rendezel (például Mobil, Export, Bejelentkezés).",
       "public": "Nyilvános",
       "teamOnly": "Csak a csapatnak",
@@ -1279,7 +1279,15 @@
       "done": "{n, plural, other {# bejegyzés módosítva}}",
       "you": "{who} (Ön)",
       "selectAll": "Az oldal összes kijelölése ({n})",
-      "dense": "Sűrű sorok"
+      "dense": "Sűrű sorok",
+      "tag": "Címke",
+      "addTag": "„{name}” hozzáadása",
+      "removeTag": "„{name}” eltávolítása",
+      "applyAdd": "Címke hozzáadása",
+      "applyRemove": "Címke eltávolítása",
+      "tagAdded": "{n, plural, =0 {Minden kijelöltnek már megvolt a(z) „{name}” címke} other {A(z) „{name}” címke hozzáadva # bejegyzéshez}}",
+      "tagRemoved": "{n, plural, =0 {Egyik kijelöltnek sem volt „{name}” címkéje} other {A(z) „{name}” címke eltávolítva # bejegyzésről}}",
+      "tagFull": "{n, plural, other {# bejegyzésnek már {max} címkéje van, ezek változatlanok maradtak. Előbb távolítson el róluk egyet.}}"
     },
     "select": "#{n} kiválasztása",
     "keys": {
@@ -3907,16 +3915,19 @@
     "teamOnly": "csak a csapat látja",
     "add": "Címke",
     "edit": "Címkék szerkesztése",
-    "search": "Címkék keresése",
-    "noneAdmin": "Még nincsenek címkék. A beállításokban hozhatod létre őket.",
-    "noneTeam": "Még nincsenek címkék. A tábla adminisztrátora hozhatja létre őket.",
+    "search": "Címke keresése vagy létrehozása",
+    "noneAdmin": "Még nincsenek címkék. Írjon be egy nevet, és hozza létre az elsőt.",
+    "noneTeam": "Még nincsenek címkék. Írjon be egy nevet, és hozza létre az elsőt.",
     "noMatch": "Nincs ilyen nevű címke.",
     "manage": "Címkék kezelése",
     "tooMany": "Egy bejelentésnek legfeljebb {n} címkéje lehet.",
     "filter": "Címke",
     "all": "Minden címke",
     "noneForTag": "Nincs semmi ezzel a címkével: „{tag}”",
-    "noneForTagText": "Próbálj másik címkét, vagy jeleníts meg mindent."
+    "noneForTagText": "Próbálj másik címkét, vagy jeleníts meg mindent.",
+    "create": "„{name}” címke létrehozása",
+    "createHint": "Az új címkét csak a csapat látja.",
+    "created": "A(z) „{name}” címke létrejött és hozzá lett adva."
   },
   "translate": {
     "action": "Fordítás",

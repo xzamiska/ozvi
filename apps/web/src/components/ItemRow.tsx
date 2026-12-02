@@ -68,6 +68,15 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
 }) {
   const t = useTranslations("board");
   const idea = row.kind === "idea";
+  // The dashed "add tag" chip on every row was noise: it shows on hover, keyboard focus, a ticked row,
+  // an open picker and always on touch screens (no hover there). Hidden by opacity, so Tab still reaches it.
+  // It stays in one place (end of the meta line) and is not keyed by the row's tags: a remount after each
+  // pick closed the picker.
+  const addTag = tagging && !row.pending && (
+    <span className="inline-flex opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 group-has-checked:opacity-100 has-data-[state=open]:opacity-100 pointer-coarse:opacity-100">
+      <TagPicker slug={slug} itemId={row.id} all={tagging.all} selected={(row.tags ?? []).map((x) => x.id)} admin={tagging.admin} compact />
+    </span>
+  );
   return (
     <li data-row className={`group relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 px-4 py-4 transition-colors hover:bg-wash sm:px-5 md:grid-cols-[auto_minmax(0,1fr)_auto] ${selectable ? "pl-11 sm:pl-12" : ""}`}>
       {selectable && (
@@ -126,14 +135,11 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
               {t("mrrShort", { mrr: row.mrrLabel })}
             </span>
           )}
+          {addTag}
         </div>
-        {((row.tags?.length ?? 0) > 0 || tagging) && (
+        {(row.tags?.length ?? 0) > 0 && (
           <div data-tags className="mt-2 flex flex-wrap items-center gap-1">
             {row.tags?.map((tag) => <TagChip key={tag.id} tag={tag} href={tagHref?.(tag)} />)}
-            {tagging && !row.pending && (
-              <TagPicker key={(row.tags ?? []).map((x) => x.id).join()} slug={slug} itemId={row.id} all={tagging.all}
-                selected={(row.tags ?? []).map((x) => x.id)} admin={tagging.admin} compact />
-            )}
           </div>
         )}
       </div>

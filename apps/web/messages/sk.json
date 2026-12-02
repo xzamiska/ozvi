@@ -659,7 +659,7 @@
       "text": "Prineste si nápady, chyby, hlasy a komentáre z Fideru, Canny alebo z ľubovoľnej tabuľky. Najprv uvidíte náhľad, potom import beží na pozadí."
     },
     "tags": {
-      "text": "Štítky triedia nápady a chyby. Verejné vidí a filtruje každý, štítky len pre tím vidí iba tím. Priraďuje ich tím v detaile alebo priamo v zozname.",
+      "text": "Štítky triedia nápady a chyby. Verejné vidí a filtruje každý, štítky len pre tím vidí iba tím. Tím ich priraďuje a nové zakladá v detaile alebo priamo v zozname; takto založené sú len pre tím, kým ich tu nespravíte verejnými.",
       "empty": "Zatiaľ žiadne štítky. Začnite tými, podľa ktorých triedite najčastejšie (napríklad Mobil, Export, Prihlásenie).",
       "public": "Verejný",
       "teamOnly": "Len pre tím",
@@ -1279,7 +1279,15 @@
       "done": "{n, plural, one {Zmenený # záznam} few {Zmenené # záznamy} other {Zmenených # záznamov}}",
       "you": "{who} (vy)",
       "selectAll": "Vybrať všetky na stránke ({n})",
-      "dense": "Husté riadky"
+      "dense": "Husté riadky",
+      "tag": "Štítok",
+      "addTag": "Pridať „{name}“",
+      "removeTag": "Odobrať „{name}“",
+      "applyAdd": "Pridať štítok",
+      "applyRemove": "Odobrať štítok",
+      "tagAdded": "{n, plural, =0 {Štítok „{name}“ už mali všetky vybrané} one {Štítok „{name}“ pridaný k # záznamu} other {Štítok „{name}“ pridaný k # záznamom}}",
+      "tagRemoved": "{n, plural, =0 {Štítok „{name}“ nemal žiadny z vybraných} one {Štítok „{name}“ odobraný z # záznamu} other {Štítok „{name}“ odobraný z # záznamov}}",
+      "tagFull": "{n, plural, one {# záznam už má {max} štítkov, zostal bez zmeny. Najprv mu nejaký odoberte.} few {# záznamy už majú {max} štítkov, zostali bez zmeny. Najprv im nejaký odoberte.} other {# záznamov už má {max} štítkov, zostali bez zmeny. Najprv im nejaký odoberte.}}"
     },
     "select": "Vybrať #{n}",
     "keys": {
@@ -3907,16 +3915,19 @@
     "teamOnly": "len pre tím",
     "add": "Štítok",
     "edit": "Upraviť štítky",
-    "search": "Hľadať štítok",
-    "noneAdmin": "Zatiaľ žiadne štítky. Vytvorte ich v nastaveniach.",
-    "noneTeam": "Zatiaľ žiadne štítky. Vytvára ich admin boardu.",
+    "search": "Hľadať alebo vytvoriť štítok",
+    "noneAdmin": "Zatiaľ žiadne štítky. Napíšte názov a vytvorte prvý.",
+    "noneTeam": "Zatiaľ žiadne štítky. Napíšte názov a vytvorte prvý.",
     "noMatch": "Žiadny štítok s takým názvom.",
     "manage": "Spravovať štítky",
     "tooMany": "Hlásenie môže mať najviac {n} štítkov.",
     "filter": "Štítok",
     "all": "Všetky štítky",
     "noneForTag": "Nič so štítkom „{tag}“",
-    "noneForTagText": "Skúste iný štítok alebo zobrazte všetko."
+    "noneForTagText": "Skúste iný štítok alebo zobrazte všetko.",
+    "create": "Vytvoriť štítok „{name}“",
+    "createHint": "Nový štítok uvidí len tím.",
+    "created": "Štítok „{name}“ je vytvorený a pridaný."
   },
   "translate": {
     "action": "Preložiť",
