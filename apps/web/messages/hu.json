@@ -343,7 +343,7 @@
       "hide": "elrejtés",
       "since": "csatlakozott: {when}",
       "note": "A „Kijelentkeztetés mindenhol” azonnal megszünteti a munkameneteit, és visszavonja az API-tokenjeit. Ha újra bejelentkezik az alkalmazásodon keresztül, a hozzáférése visszaáll; végleg az alkalmazásodban vonhatod meg.",
-      "mail": "A csapat minden tagja e-mailt kap minden új bejelentésről, ötletről és hozzászólásról, valamint a hétfői összefoglalót. Hogy mit kap, mindenki maga állítja be: <link>Saját adatok → Csapat e-mailek</link>."
+      "mail": "A csapat minden tagja e-mailt kap minden új bejelentésről, ötletről és hozzászólásról, valamint a hétfői összefoglalót. Hogy mit kap, mindenki maga állítja be: <link>Saját adatok → Csapatértesítések</link>."
     },
     "integrations": {
       "text": "Csatlakoztasd a GitHubot, küldj értesítéseket csevegőbe vagy saját backendedre, és adj hozzáférést AI-asszisztenseknek.",
@@ -1139,8 +1139,26 @@
       "accountNamed": "Mások ezt a nevet látják az ötleteid és hozzászólásaid mellett.",
       "accountUnnamed": "Nem ismerjük a nevedet, ezért a bejegyzéseidnél ez látszik: „{shown}”.",
       "noName": "Nincs név",
+      "nameLabel": "Név",
+      "namePlaceholder": "Pl. Kovács Anna",
+      "nameHint": "Az ötleteid és hozzászólásaid mellett látszik. Legfeljebb {max} karakter, e-mail-cím nélkül. Üresen hagyva a név törlődik.",
+      "nameSave": "Név mentése",
+      "nameSaving": "Mentés…",
+      "nameSaved": "A név elmentve. Mostantól mások is látják a bejegyzéseid mellett.",
+      "nameCleared": "A nevet töröltük. A bejegyzéseidnél ismét az általános megjelölés látszik.",
+      "nameFromApp": "A nevedet a(z) {app} küldi minden bejelentkezéskor, ezért itt nem módosítható. A(z) {app} beállításaiban változtathatod meg.",
+      "nameFromConsole": "A nevedet az Ozvi-fiókodból vesszük. A konzol fiókbeállításaiban változtathatod meg.",
+      "nameError": {
+        "chars": "A név nem tartalmazhat < vagy > jelet. Töröld őket, és mentsd újra.",
+        "long": "A név hosszabb {max} karakternél. Rövidítsd le, és mentsd újra.",
+        "email": "A nevedet mindenki látja, ezért nem lehet benne e-mail-cím. Add meg a neved vagy egy becenevet.",
+        "fromApp": "A nevedet a(z) {app} küldi, itt nem módosítható. A(z) {app} beállításaiban változtathatod meg.",
+        "blocked": "A csapat letiltotta a bejegyzéseidet ezen a fórumon, ezért most nem módosíthatod a neved."
+      },
       "emails": "E-mailek",
       "emailsText": "E-mailt küldünk, ha valaki válaszol az ötletedre vagy bejelentésedre, ha megváltozik az állapota, és ha elkészül egy ötlet, amelyre szavaztál.",
+      "emailsTeam": "Minden e-mail",
+      "emailsTeamText": "A visszajelzési oldal e-mailjeinek főkapcsolója. Ha kikapcsolod, semmit sem kapsz: sem a bejegyzéseidre érkező válaszokat, sem a lenti csapatértesítéseket.",
       "noEmail": "Az alkalmazás nem küldte el nekünk az e-mail-címedet, ezért nem küldünk neked e-mailt.",
       "emailsOff": "Az e-mailek <b>ki vannak kapcsolva</b>. Semmit sem küldünk ide: <addr>{email}</addr>.",
       "emailsOn": "Az e-maileket ide küldjük: <addr>{email}</addr>.",
@@ -1161,11 +1179,12 @@
       ],
       "exportFile": "adataim",
       "erased": "Az adataidat töröltük, és kijelentkeztettünk. Az ötleteid a neved nélkül a táblán maradtak.",
-      "teamMail": "Csapat e-mailek",
-      "teamMailText": "Amit csapattagként kap. Azokról a bejelentésekről és beszélgetésekről, amelyekben részt vett, mindig írunk.",
+      "teamMail": "Csapatértesítések",
+      "teamMailText": "Miről írunk neked csapattagként pluszban, és milyen gyakran. Azokról a bejelentésekről és beszélgetésekről, amelyekben részt vettél, mindig írunk.",
       "teamMailAllOff": "Az e-maileket fent kikapcsolta; amíg vissza nem kapcsolja, ebből a listából semmi sem érkezik.",
-      "teamMailSave": "Mentés",
-      "teamMailSaved": "Mentve",
+      "teamMailSave": "Értesítések mentése",
+      "teamMailSaving": "Mentés…",
+      "teamMailSaved": "A csapatértesítések elmentve",
       "teamMailItems": {
         "newBug": {
           "title": "Új hibabejelentés",
@@ -1200,7 +1219,7 @@
         },
         "daily": {
           "title": "Napi összesítő reggel",
-          "text": "Egy e-mail 8:00-kor mindennel az előző összesítő óta."
+          "text": "Egy e-mail {time}-kor ({zone}) mindennel az előző összesítő óta."
         }
       }
     },

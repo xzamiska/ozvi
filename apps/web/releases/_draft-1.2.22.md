@@ -7,6 +7,7 @@ breaking: false
 - AI preklady lepšie trafia význam krátkych textov: model vie, na ktorom boarde príspevok je, a pri komentári aj nápad, na ktorý odpovedá. „Áno, prosím“ pod nápadom „Export faktúr do CSV“ sa tak preloží v správnom zmysle.
 - Tím môže nový štítok založiť priamo v zozname alebo v detaile: do výberu štítkov napíše názov a klikne „Vytvoriť štítok“. Nový štítok vidí len tím, kým ho admin v nastaveniach nespraví verejným. Výber ostane otvorený, kým neoznačíte všetky štítky, a čiarkované „Štítok“ sa v riadku zoznamu ukáže až pri prejdení myšou alebo pri výbere riadku (na dotykových zariadeniach stále).
 - Hromadné úpravy v zozname vedia vybraným záznamom naraz pridať alebo odobrať štítok. Tlačidlo povie, čo urobí („Pridať štítok“), a hláška, koľkých záznamov sa to týkalo.
+- Zákazníci aj tím si v „Moje údaje“ nastavia meno, ktoré ostatní vidia pri ich nápadoch, komentároch a v histórii. Ak meno posiela vaša aplikácia cez SSO, platí jej meno a v „Moje údaje“ sa nedá prepísať. Bez mena ostatní vidia „Používateľ“, nikdy e-mailovú adresu.
 
 ### Opravy
 - Text napísaný do formulára nového nápadu ešte pred úplným načítaním stránky sa už nestratí.
@@ -30,3 +31,4 @@ breaking: false
 - Porovnania s konkurenciou na telefóne: tabuľka hovorí, že stĺpec konkurenta je ďalej vpravo, pravý okraj je pri posúvaní zatienený a názvy funkcií ostávajú na mieste.
 - „Vezmem si to“ v detaile hlásenia už nevyzerá ako obyčajný text, je to tlačidlo ako ostatné akcie tímu.
 - Lišta hromadných úprav používa rovnaké rozbaľovacie výbery ako zvyšok boardu a na telefóne zaberie dva riadky namiesto štyroch.
+- „Moje údaje“ pre tím jasnejšie: „Všetky e-maily“ je hlavný vypínač, „Tímové upozornenia“ hovoria, čo chodí navyše členom tímu. Denný súhrn uvádza aj časové pásmo („o 8:00 (stredoeurópsky čas)“) a nastavenia sa ukladajú výrazným tlačidlom „Uložiť upozornenia“.

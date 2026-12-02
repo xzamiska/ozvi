@@ -14,6 +14,7 @@ import { renderMail, type Mail } from "./render";
 import { isPace, summaryAt, SUMMARY_KINDS } from "./pace";
 import { unsubscribeUrl } from "./unsubscribe";
 import { projectOrigin } from "./url";
+import { publicName } from "../display-name";
 
 /**
  * Enqueue notifications inside the same transaction as the change that caused them,
@@ -254,10 +255,12 @@ export async function notifyComment(
   const internal = c.audience === "internal";
   const queued = c.audience === "queued";
   // Nameless author: the same label the board shows ("Team member" / "User"), never "Someone".
-  const role = c.authorName ? null : (await tx.select({ role: users.role }).from(users).where(eq(users.id, c.authorId)))[0]?.role;
+  // An e-mail-like stored name (imports, older data) is no name: recipients are customers too.
+  const authorName = publicName(c.authorName);
+  const role = authorName ? null : (await tx.select({ role: users.role }).from(users).where(eq(users.id, c.authorId)))[0]?.role;
   const href = `${itemUrl(project, item)}${c.commentId ? `#c-${c.commentId}` : ""}`;
   await enqueue(tx, project, internal ? "comment_internal" : queued ? "comment_queued" : "comment", recipients, (t) => {
-    const who = c.authorName ?? (role === "team" || role === "admin" ? t("teamMember") : t("user"));
+    const who = authorName ?? (role === "team" || role === "admin" ? t("teamMember") : t("user"));
     const where = item.kind === "bug" ? t("onBug", { n: String(item.number) }) : t("onIdea");
     return {
       subject: `${internal ? t("internalNote") : queued ? t("commentQueued") : t("newComment")}: ${item.title}`,

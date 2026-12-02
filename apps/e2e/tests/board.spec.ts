@@ -3,7 +3,7 @@ import { devices, expect, test } from "@playwright/test";
 import { act, addComment, addCommentOn, boardUser, createItem, itemRow, moveTo, ownerBoard, ownIp, projectRow, setProject, userByEmail } from "../lib/board";
 import { E2E, email, uniq } from "../lib/env";
 import { codeIn, lastMail, linkIn, mailCount } from "../lib/mail";
-import { db, schema } from "../lib/db";
+import { db, schema, ssoUrl } from "../lib/db";
 import { and, eq } from "drizzle-orm";
 
 test.describe("public board", () => {
@@ -300,13 +300,13 @@ test.describe("public board", () => {
   test("team e-mails: a team member switches off new bug e-mails on My data; a new bug then e-mails nobody on the team", async ({ page, browser }) => {
     const b = await ownerBoard(page);
     await page.goto(`/${b.slug}/admin#people`);
-    await page.getByRole("link", { name: "Moje údaje → E-maily pre tím" }).click();
-    await expect(page.getByRole("heading", { name: "E-maily pre tím" })).toBeVisible();
+    await page.getByRole("link", { name: "Moje údaje → Tímové upozornenia" }).click();
+    await expect(page.getByRole("heading", { name: "Tímové upozornenia" })).toBeVisible();
     const box = page.getByRole("checkbox", { name: /Nové hlásenie chyby/ });
     await expect(box).toBeChecked();
     await box.click();
-    await page.getByRole("button", { name: "Uložiť" }).click();
-    await expect(page.getByText("Uložené")).toBeVisible();
+    await page.getByRole("button", { name: "Uložiť upozornenia" }).click();
+    await expect(page.getByText("Tímové upozornenia sú uložené")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("checkbox", { name: /Nové hlásenie chyby/ })).not.toBeChecked();
     await expect(page.getByRole("checkbox", { name: /Pondelňajší súhrn/ })).toBeChecked();
@@ -324,8 +324,8 @@ test.describe("public board", () => {
     await page.goto(`/${b.slug}/me#emaily-timu`);
     await expect(page.getByRole("radio", { name: /Hneď/ })).toBeChecked();
     await page.getByRole("radio", { name: /Súhrn raz denne ráno/ }).click();
-    await page.getByRole("button", { name: "Uložiť" }).click();
-    await expect(page.getByText("Uložené")).toBeVisible();
+    await page.getByRole("button", { name: "Uložiť upozornenia" }).click();
+    await expect(page.getByText("Tímové upozornenia sú uložené")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("radio", { name: /Súhrn raz denne ráno/ })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: /Nové hlásenie chyby/ })).toBeChecked();
@@ -1117,6 +1117,64 @@ test.describe("public board", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Zmazať moje údaje" }).click();
     await expect(page.getByRole("dialog")).toContainText("Admin projektu sa nemôže zmazať sám.");
     await ann.ctx.close(); await ben.ctx.close();
+  });
+
+  test("names: a customer without a name sets one on Moje údaje; others see it, never her e-mail; a name from the app wins", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna", { name: null });
+    const ben = await boardUser(browser, b, "ben");
+    const title = uniq("Nápad bez mena");
+    const n = await createItem(ann.page, b.slug, "idea", title);
+    await addComment(ann.page, "Komentár bez mena");
+
+    // Nameless: others see the generic label, never the address.
+    await ben.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ben.page.getByText("Používateľ").first()).toBeVisible();
+    await expect(ben.page.getByText(ann.email)).toHaveCount(0);
+
+    // She sets a name; untrusted text is refused with a reason, the old name kept.
+    const p = ann.page;
+    await p.goto(`/${b.slug}/me`);
+    await expect(p.getByText(ann.email)).toBeVisible(); // her own address, for herself
+    const field = p.getByLabel("Meno", { exact: true });
+    await field.fill("<b>Anna</b>");
+    await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
+    await expect(p.getByRole("alert")).toContainText("znaky < a >");
+    await field.fill(ann.email);
+    await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
+    await expect(p.getByRole("alert")).toContainText("e-mailová adresa");
+    await field.fill("  Anna   Nováková ");
+    await act(p, () => p.getByRole("button", { name: "Uložiť meno" }).click());
+    await expect(p.getByRole("status").filter({ hasText: "Meno je uložené" })).toBeVisible();
+    await p.reload();
+    await expect(p.getByLabel("Meno", { exact: true })).toHaveValue("Anna Nováková");
+
+    // Everyone sees it: idea byline, comment, the list.
+    await ben.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ben.page.getByText("Anna Nováková").first()).toBeVisible();
+    await expect(ben.page.getByRole("listitem").filter({ hasText: "Komentár bez mena" })).toContainText("Anna Nováková");
+    await expect(ben.page.getByText(ann.email)).toHaveCount(0);
+    await ben.page.goto(`/${b.slug}/ideas`);
+    await expect(ben.page.getByRole("listitem").filter({ hasText: title })).toContainText("Anna Nováková");
+
+    // Signing in again without a name keeps hers; a name from the app wins and locks the field.
+    await p.goto(ssoUrl(b.slug, b.secret, { id: ann.id, email: ann.email }, `/${b.slug}/me`));
+    await expect(p.getByLabel("Meno", { exact: true })).toHaveValue("Anna Nováková");
+    await p.goto(ssoUrl(b.slug, b.secret, { id: ann.id, email: ann.email, name: "Anna z aplikácie" }, `/${b.slug}/me`));
+    await expect(p.getByText("Anna z aplikácie").first()).toBeVisible();
+    await expect(p.getByText(/Meno sem posiela aplikácia/)).toBeVisible();
+    await expect(p.getByRole("button", { name: "Uložiť meno" })).toHaveCount(0);
+    await ann.ctx.close(); await ben.ctx.close();
+  });
+
+  test("Moje údaje for the team: the two e-mail sections say what they control, the daily summary names its time zone", async ({ page }) => {
+    const b = await ownerBoard(page);
+    await page.goto(`/${b.slug}/me`);
+    await expect(page.getByRole("heading", { name: "Všetky e-maily" })).toBeVisible();
+    await expect(page.getByText(/Hlavný vypínač/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tímové upozornenia" })).toBeVisible();
+    await expect(page.getByText("Jeden e-mail o 8:00 (stredoeurópsky čas) so všetkým od včerajšieho súhrnu.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Uložiť upozornenia" })).toBeVisible();
   });
 
   // The text says what eraseIn (lib/privacy.ts) does: every idea of the person stays on the board, without the author.

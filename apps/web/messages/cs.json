@@ -343,7 +343,7 @@
       "hide": "skrýt",
       "since": "od {when}",
       "note": "„Odhlásit všude“ okamžitě zruší přihlášení i API tokeny. Jakmile se člověk znovu přihlásí přes aplikaci, přístup se vrátí; natrvalo ho odeberete v aplikaci.",
-      "mail": "Každý z týmu dostává e-mail o novém hlášení, nápadu a komentáři a pondělní souhrn. Co mu chodí, si nastaví sám v <link>Moje údaje → E-maily pro tým</link>."
+      "mail": "Každý z týmu dostává e-mail o novém hlášení, nápadu a komentáři a pondělní souhrn. Co mu chodí, si nastaví sám v <link>Moje údaje → Týmová upozornění</link>."
     },
     "integrations": {
       "text": "Propojení s GitHubem, upozornění do chatu nebo vlastního backendu a přístup pro AI asistenty.",
@@ -1139,8 +1139,26 @@
       "accountNamed": "Toto jméno vidí ostatní u vašich nápadů a komentářů.",
       "accountUnnamed": "Jméno nemáme, u vašich příspěvků se proto zobrazuje „{shown}“.",
       "noName": "Bez jména",
+      "nameLabel": "Jméno",
+      "namePlaceholder": "Např. Jana Nováková",
+      "nameHint": "Zobrazuje se u vašich nápadů a komentářů. Nejvýš {max} znaků, bez e-mailové adresy. Prázdné pole jméno odstraní.",
+      "nameSave": "Uložit jméno",
+      "nameSaving": "Ukládám…",
+      "nameSaved": "Jméno je uložené. Odteď ho ostatní uvidí u vašich příspěvků.",
+      "nameCleared": "Jméno jsme odstranili. U vašich příspěvků se znovu zobrazuje obecné označení.",
+      "nameFromApp": "Jméno sem posílá aplikace {app} při každém přihlášení, proto ho tady změnit nemůžete. Upravte ho v nastavení aplikace {app}.",
+      "nameFromConsole": "Jméno bereme z vašeho účtu Ozvi. Změníte ho v nastavení účtu v administraci.",
+      "nameError": {
+        "chars": "Jméno nemůže obsahovat znaky < a >. Odstraňte je a uložte znovu.",
+        "long": "Jméno je delší než {max} znaků. Zkraťte ho a uložte znovu.",
+        "email": "Jméno vidí všichni, proto v něm nemůže být e-mailová adresa. Napište jméno nebo přezdívku.",
+        "fromApp": "Jméno posílá aplikace {app}, tady se změnit nedá. Upravte ho v nastavení aplikace {app}.",
+        "blocked": "Tým vám na této nástěnce zablokoval příspěvky, proto teď jméno změnit nemůžete."
+      },
       "emails": "E-maily",
       "emailsText": "Píšeme vám, když někdo odpoví u vašeho nápadu nebo hlášení, když se změní jeho stav a když vyjde nápad, pro který jste hlasovali.",
+      "emailsTeam": "Všechny e-maily",
+      "emailsTeamText": "Hlavní vypínač e-mailů z této zpětné vazby. Když je vypnete, nepřijde vám nic: ani odpovědi k vašim příspěvkům, ani týmová upozornění níže.",
       "noEmail": "Aplikace nám neposlala váš e-mail, proto vám nepíšeme.",
       "emailsOff": "E-maily jsou <b>vypnuté</b>. Na <addr>{email}</addr> nic neposíláme.",
       "emailsOn": "E-maily chodí na <addr>{email}</addr>.",
@@ -1161,11 +1179,12 @@
       ],
       "exportFile": "moje-udaje",
       "erased": "Vaše údaje jsou smazané a jste odhlášeni. Vaše nápady zůstaly na boardu bez vašeho jména.",
-      "teamMail": "E-maily pro tým",
-      "teamMailText": "Co vám chodí jako členovi týmu. O hlášeních a diskuzích, ve kterých jste se ozvali, vám napíšeme vždy.",
+      "teamMail": "Týmová upozornění",
+      "teamMailText": "O čem vám píšeme navíc jako členovi týmu a jak často. O hlášeních a diskuzích, ve kterých jste se ozvali, vám napíšeme vždy.",
       "teamMailAllOff": "E-maily máte výše vypnuté. Dokud je nezapnete, nepřijde vám nic, ani tyto.",
-      "teamMailSave": "Uložit",
-      "teamMailSaved": "Uloženo",
+      "teamMailSave": "Uložit upozornění",
+      "teamMailSaving": "Ukládám…",
+      "teamMailSaved": "Týmová upozornění jsou uložená",
       "teamMailItems": {
         "newBug": {
           "title": "Nové hlášení chyby",
@@ -1200,7 +1219,7 @@
         },
         "daily": {
           "title": "Souhrn jednou denně ráno",
-          "text": "Jeden e-mail v 8:00 se vším od včerejšího souhrnu."
+          "text": "Jeden e-mail v {time} ({zone}) se vším od včerejšího souhrnu."
         }
       }
     },

@@ -142,6 +142,13 @@ export const users = pgTable("users", {
   /** Ownership of `email` proven: e-mail sign-in and console hand-off always; SSO when the app says so (emailVerified). Only verified e-mails join accounts. */
   emailVerified: boolean("email_verified").notNull().default(false),
   name: text("name"),
+  /**
+   * `name` came from the host app (SSO token / OIDC claims) or, for team accounts, from the Ozvi console account.
+   * Then that source is authoritative: it overwrites the name on every sign-in and "My data" shows it read-only.
+   * False = the person set the name themselves on the board (or has none); sign-ins without a name keep it.
+   * Rules in apps/web/src/lib/display-name.ts.
+   */
+  nameFromApp: boolean("name_from_app").notNull().default(false),
   avatarUrl: text("avatar_url"),
   traits: jsonb("traits").notNull().default({}),
   role: userRole("role").notNull().default("member"),
