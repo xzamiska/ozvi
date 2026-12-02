@@ -480,6 +480,35 @@ test.describe("public board", () => {
     await expect(page.getByText("Popis, ktorý husté riadky skryjú.").first()).toBeVisible();
   });
 
+  test("@mobile the team's panel sits near the top: under the header on a phone, top of the side column on a wide screen; customers see no change", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const n = await createItem(ann.page, b.slug, "bug", uniq("Panel hore"), "Popis chyby, ktorý je dlhší ako jeden riadok.");
+    const team = page.getByRole("region", { name: "Pre tím" });
+    const comments = page.getByRole("heading", { name: /^Komentáre/ });
+
+    await page.setViewportSize({ width: 390, height: 844 }); // also on the desktop projects
+    await page.goto(`/${b.slug}/i/${n}`);
+    const head = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    const panel = (await team.boundingBox())!;
+    expect(panel.y).toBeGreaterThan(head.y); // after the header…
+    expect(panel.y).toBeLessThan((await comments.boundingBox())!.y); // …before the report and the thread
+    expect(panel.y).toBeLessThan(844); // starts on the first screen
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/${b.slug}/i/${n}`);
+    await expect(team.getByRole("heading", { name: "Pre tím" })).toBeInViewport();
+    const wide = (await team.boundingBox())!;
+    expect(wide.x).toBeGreaterThan(640); // the side column
+    expect(wide.y).toBeLessThan((await page.getByRole("region", { name: "Trasa" }).first().boundingBox())!.y);
+
+    // The reporter's page on a phone: no team panel, the thread still after the report.
+    await ann.page.setViewportSize({ width: 390, height: 844 });
+    await ann.page.goto(`/${b.slug}/i/${n}`);
+    await expect(ann.page.getByRole("region", { name: "Pre tím" })).toHaveCount(0);
+    await ann.ctx.close();
+  });
+
   test("bulk: the team ticks several bugs and moves them and assigns them at once; e-mails only when asked", async ({ page, browser }) => {
     const b = await ownerBoard(page);
     const ann = await boardUser(browser, b, "anna");
