@@ -1,7 +1,7 @@
 import { PRICES } from "@ozvi/db";
 import { legalHref, withLang } from "@/i18n/locale-route";
 import { parseTheme, presets, toCss } from "@ozvi/theme";
-import { ArrowRight, CalendarDays, Check, Minus, MoveHorizontal, X } from "lucide-react";
+import { ArrowRight, Check, Minus, MoveHorizontal, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -123,9 +123,6 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
             <div className="mt-6 grid max-w-[68ch] gap-4">
               {c.answer.map((p) => <p key={p.slice(0, 32)} className={cn(lede, "text-[17.5px] text-foreground/85")}>{p}</p>)}
             </div>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full border bg-surface px-3 py-1 text-[13px] text-muted-foreground">
-              <CalendarDays className="size-3.5" aria-hidden />{ui.asOf}
-            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {go(primary)}
               <Link href={DEMO_PATH[locale]} className={ghost}>{ui.demo}</Link>
@@ -142,7 +139,7 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
             {/* Sideways scroll only inside the table on narrow screens; reachable by keyboard. */}
             <div tabIndex={0} role="region" aria-labelledby="table" data-compare-scroll className="mt-3 overflow-x-auto rounded-xl border sm:mt-6" style={SCROLL_SHADE}>
               <table className="w-full min-w-[600px] border-collapse text-[14.5px] leading-snug sm:min-w-[680px]">
-                <caption className="sr-only">{c.table.caption}. {ui.asOf}.</caption>
+                <caption className="sr-only">{c.table.caption}</caption>
                 <thead>
                   <tr className="border-b bg-wash text-left">
                     <th scope="col" className={cn(sticky, "w-[140px] bg-wash px-4 py-3.5 text-[13px] font-semibold text-muted-foreground sm:w-[28%] sm:px-5")}>{ui.feature}</th>
@@ -161,6 +158,7 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
                 </tbody>
               </table>
             </div>
+            {/* The date the competitor details were checked: once per page, under the table they are about. */}
             <p className="mt-3 text-[13px] text-muted-foreground">{ui.asOf}.{c.table.note && ` ${c.table.note}`}</p>
           </section>
 
@@ -216,7 +214,6 @@ export async function ComparePage({ id, locale }: { id: CompareId; locale: Compa
           <section className="oz-frame grid gap-10 border-t py-12 md:grid-cols-2">
             <div>
               <h2 className="text-[15px] font-semibold">{ui.sources}</h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">{ui.asOf}</p>
               <ul className="mt-3 grid gap-1.5 text-[14px]">
                 {c.sources.map((s) => <li key={s.href}><a href={s.href} rel="noopener nofollow" className="text-muted-foreground underline decoration-line-strong underline-offset-[0.2em] hover:text-foreground">{s.label}</a></li>)}
               </ul>
