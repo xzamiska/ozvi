@@ -5,6 +5,7 @@ import { email, uniq } from "../lib/env";
 import { codeIn, lastMail, linkIn } from "../lib/mail";
 import { db, schema } from "../lib/db";
 import { expectHeading, horizontalOverflow, overflowingElements, watchErrors } from "../lib/site";
+import { ozvi, panel } from "../lib/widget";
 import { withProject } from "@ozvi/db";
 import { and, eq } from "drizzle-orm";
 
@@ -656,6 +657,80 @@ test.describe("public site", () => {
     await launcher.click();
     await expect(page.locator("ozvi-widget").locator('[role="dialog"]')).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  // QA 2026-11-20: the widget's "Ďakujeme" panel (bottom right) covered the "Toto by dostal tím" card, which sat on the right too.
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }]) {
+    test(`/demo at ${vp.width}×${vp.height}: after sending a report the team preview is not under the widget panel`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.goto("/demo");
+      await page.waitForFunction(() => !!(window as unknown as { Ozvi?: { __?: unknown } }).Ozvi?.__);
+      await ozvi(page, "open", "bug");
+      await panel(page).getByLabel("Čo nefunguje?").fill("Rezervácia sa neuloží");
+      await expect(panel(page).getByRole("img", { name: "Screenshot, ktorý sa priloží" })).toBeVisible({ timeout: 15_000 });
+      await panel(page).getByRole("button", { name: "Nahlásiť chybu" }).click();
+      await expect(panel(page).getByRole("heading", { name: "Ďakujeme" })).toBeVisible();
+      const card = page.locator("[data-demo-inspector] aside");
+      await expect(card.getByRole("heading", { name: "Toto by dostal tím" })).toBeVisible();
+      await expect(card.getByText("Rezervácia sa neuloží")).toBeVisible();
+      const a = (await panel(page).boundingBox())!;
+      const b = (await card.boundingBox())!;
+      const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      expect(overlap, `widget panel ${JSON.stringify(a)} vs team card ${JSON.stringify(b)}`).toBe(false);
+    });
+  }
+
+  test("/demo on a phone: the team preview comes after the sample app @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/demo");
+    const app = (await page.getByRole("heading", { name: "Rezervácia 14. 11. · 10:30" }).boundingBox())!;
+    const card = (await page.locator("[data-demo-inspector] aside").boundingBox())!;
+    expect(card.y).toBeGreaterThan(app.y + app.height);
+  });
+
+  test("Slovak-only legal pages say so in the reader's language; Slovak readers get no note", async ({ page }) => {
+    await page.goto("/terms");
+    await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();
+    await expect(page.getByRole("note").filter({ hasText: "k dispozícii len v slovenčine" })).toHaveCount(0);
+    // From the Czech landing's footer: the link carries the language (/cs/terms → /terms, remembered).
+    await page.goto("/cs");
+    await page.locator('footer a[href="/cs/terms"]').click();
+    await expect(page).toHaveURL(/\/terms$/);
+    await expect(page.getByRole("note").filter({ hasText: "Tento dokument je k dispozici jen ve slovenštině; závazné je slovenské znění." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Obchodné podmienky" })).toBeVisible();
+    for (const [p, text] of [["/en/privacy", "This document is available in Slovak only; the Slovak version is binding."], ["/de/dpa", "Dieses Dokument gibt es nur auf Slowakisch"]] as const) {
+      await page.goto(p);
+      await expect(page.getByRole("note").filter({ hasText: text })).toBeVisible();
+    }
+  });
+
+  test("the English-only blog is labelled as such in the other landings' footers", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog (v angličtine)");
+    await page.goto("/en");
+    await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog");
+  });
+
+  test("comparison table on a phone: the competitor column is announced and reachable by scrolling, feature names stay @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/vs/canny");
+    await expect(page.getByText("Tabuľku posuňte do strany, ďalej vpravo je stĺpec Canny.")).toBeVisible();
+    const region = page.locator("[data-compare-scroll]");
+    const them = region.getByRole("columnheader", { name: "Canny" });
+    const feature = region.getByRole("rowheader").first();
+    const box = (await region.boundingBox())!;
+    const before = (await them.boundingBox())!;
+    expect(before.x + before.width, "the competitor column starts past the right edge").toBeGreaterThan(box.x + box.width);
+    const featureX = (await feature.boundingBox())!.x;
+    // Keyboard reachable: the scroll region takes focus.
+    await region.focus();
+    await expect(region).toBeFocused();
+    await region.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    const after = (await them.boundingBox())!;
+    expect(after.x + after.width).toBeLessThanOrEqual(box.x + box.width + 1);
+    // Sticky feature column: still at the left edge after scrolling.
+    expect(Math.abs((await feature.boundingBox())!.x - featureX)).toBeLessThan(1);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   });
 
   const PAGES = ["/docs", "/docs/widget", "/docs/api", "/docs/webhooks", "/docs/automation", "/blog", "/releases", "/terms", "/privacy", "/dpa", "/subprocessors",

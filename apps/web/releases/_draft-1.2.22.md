@@ -22,3 +22,7 @@ breaking: false
 - Ak je priestor na limite projektov svojho plánu, formulár nového projektu to povie ešte pred vyplnením a ponúkne odkaz na Plán a využitie. Pri využití plánu hláška „Limit je minutý“ dodá, že ho zvýši vyšší plán.
 - Konzola potvrdí zmenu roly, odobratie člena, odchod z priestoru aj odhlásenie zo všetkých zariadení. Kto otvorí priestor, do ktorého už nepatrí, dozvie sa prečo namiesto chyby 404.
 - Položky prenesené importom (napríklad z Fideru) už nezaplavia „Bez odpovede“ svojou starou históriou. Čakanie sa počíta až od toho, čo sa na nich stane po importe.
+- V ukážke na ozvi.io/demo je panel „Toto by dostal tím“ vľavo (na telefóne pod aplikáciou), takže ho po odoslaní hlásenia už neprekryje poďakovanie widgetu.
+- Obchodné podmienky, zásady ochrany súkromia a zmluva o spracúvaní existujú len po slovensky. Kto na ne príde z inej jazykovej verzie webu, uvidí hore vo svojom jazyku, že dokument je len v slovenčine a záväzné je slovenské znenie.
+- Blog je len po anglicky; odkaz v pätičke to na ostatných jazykových verziách webu hovorí („Blog (v angličtine)“).
+- Porovnania s konkurenciou na telefóne: tabuľka hovorí, že stĺpec konkurenta je ďalej vpravo, pravý okraj je pri posúvaní zatienený a názvy funkcií ostávajú na mieste.

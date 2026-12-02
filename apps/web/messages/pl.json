@@ -12,7 +12,7 @@
       "terms": "Regulamin",
       "privacy": "Polityka prywatności"
     },
-    "legalNote": "Wiążąca jest słowacka wersja tego dokumentu.",
+    "legalNote": "Ten dokument jest dostępny tylko po słowacku; wiążąca jest wersja słowacka.",
     "account": {
       "title": "Moje konto",
       "lede": "To konto służy do zarządzania projektami w Ozvi. Osoby korzystające z twoich tablic logują się przez twoją aplikację i nie potrzebują go.",
@@ -3036,7 +3036,7 @@
       "feedback": "Zaproponuj pomysł dla Ozvi",
       "contact": "Napisz do nas",
       "dpa": "Umowa powierzenia (DPA)",
-      "blog": "Blog",
+      "blog": "Blog (po angielsku)",
       "operator": "Ozvi prowadzi {company}, nr rej. {id}, Bratysława, Słowacja."
     },
     "product": {
@@ -4191,7 +4191,7 @@
     "steps": [
       "Kliknij „Zapisz rezerwację”. Celowo się nie uda, żeby było co zgłosić.",
       "Otwórz widget w prawym dolnym rogu i zgłoś błąd ze zrzutem ekranu albo zaproponuj pomysł.",
-      "Po prawej zobaczysz, co dostałby zespół. Nic nie jest wysyłane, wszystko dzieje się w twojej przeglądarce."
+      "W panelu „To dostałby zespół” zobaczysz, co dostałby twój zespół. Nic nie jest wysyłane, wszystko dzieje się w twojej przeglądarce."
     ],
     "app": {
       "title": "Rezerwacja 14.11 · 10:30",

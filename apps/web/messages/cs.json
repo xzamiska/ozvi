@@ -12,7 +12,7 @@
       "terms": "Obchodní podmínky",
       "privacy": "Ochrana soukromí"
     },
-    "legalNote": "Závazná je slovenská verze tohoto dokumentu.",
+    "legalNote": "Tento dokument je k dispozici jen ve slovenštině; závazné je slovenské znění.",
     "account": {
       "title": "Můj účet",
       "lede": "Účet slouží ke správě projektů v Ozvi. Uživatelé na boardech se přihlašují přes vaši aplikaci a tento účet nepotřebují.",
@@ -3036,7 +3036,7 @@
       "feedback": "Navrhněte nápad na Ozvi",
       "contact": "Napište nám",
       "dpa": "Smlouva o zpracování (DPA)",
-      "blog": "Blog",
+      "blog": "Blog (v angličtině)",
       "operator": "Ozvi provozuje {company}, IČO {id}, Bratislava."
     },
     "product": {
@@ -4191,7 +4191,7 @@
     "steps": [
       "Klikněte na „Uložit rezervaci“. Selže schválně, aby bylo co nahlásit.",
       "Otevřete widget vpravo dole a nahlaste chybu se screenshotem nebo navrhněte nápad.",
-      "Vpravo uvidíte, co by dostal tým. Nic se neodesílá, vše se děje jen ve vašem prohlížeči."
+      "V panelu „Tohle by dostal tým“ uvidíte, co by k hlášení dostal váš tým. Nic se neodesílá, vše se děje jen ve vašem prohlížeči."
     ],
     "app": {
       "title": "Rezervace 14. 11. · 10:30",

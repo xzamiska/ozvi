@@ -3,9 +3,20 @@ import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOCALES } from "./locales";
-import { LANDING_PAGES, localeRedirect, withLang } from "./locale-route";
+import { LANDING_PAGES, legalHref, localeRedirect, withLang } from "./locale-route";
 
 const r = (url: string) => { const u = new URL(url, "http://x"); return localeRedirect(u.pathname, u.searchParams); };
+
+describe("the landing's language carries on into the Slovak-only legal pages", () => {
+  it("a Czech landing links /cs/terms, which lands on /terms remembering cs (the page then shows its note in Czech)", () => {
+    expect(legalHref("/terms", "sk")).toBe("/terms");
+    for (const p of ["/terms", "/privacy", "/dpa"]) {
+      expect(legalHref(p, "cs")).toBe(`/cs${p}`);
+      expect(r(legalHref(p, "cs"))).toEqual({ to: p, locale: "cs" });
+      expect(r(legalHref(p, "en"))).toEqual({ to: p, locale: "en" });
+    }
+  });
+});
 
 describe("the landing's language carries on into the console", () => {
   it("?hl= on /app is remembered and dropped from the address, other parameters stay", () => {

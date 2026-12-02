@@ -1,5 +1,5 @@
 import { limitSize, PLAN_LIMITS, PRICES } from "@ozvi/db";
-import { withLang } from "@/i18n/locale-route";
+import { legalHref, withLang } from "@/i18n/locale-route";
 import { fontsHref, parseTheme, presets, toCss } from "@ozvi/theme";
 import { Accessibility, ArrowRightLeft, Check, ChevronDown, EyeOff, Languages, MessageSquare, Minus, Palette, Star } from "lucide-react";
 import Link from "next/link";
@@ -562,16 +562,17 @@ export async function Landing({ locale, signedIn = false }: { locale: Locale; si
               <nav key={h} aria-label={h}>
                 <h2 className="text-[13px] font-semibold">{h}</h2>
                 <ul className="mt-3 grid gap-2 text-[14px] text-muted-foreground">
-                  {items.map((i) => <li key={i.title}><a href={i.href} className="hover:text-foreground">{i.title}</a></li>)}
+                  {/* The blog is English only; its title says so on the other landings ("Blog (v angličtine)"). */}
+                {items.map((i) => <li key={i.title}><a href={i.href} hrefLang={i.href === "/blog" ? "en" : undefined} className="hover:text-foreground">{i.title}</a></li>)}
                 </ul>
               </nav>
             ))}
             <nav aria-label={t("footer.legal")}>
               <h2 className="text-[13px] font-semibold">{t("footer.legal")}</h2>
               <ul className="mt-3 grid gap-2 text-[14px] text-muted-foreground">
-                <li><Link href="/terms" className="hover:text-foreground">{t("footer.terms")}</Link></li>
-                <li><Link href="/privacy" className="hover:text-foreground">{t("footer.privacy")}</Link></li>
-                <li><Link href="/dpa" className="hover:text-foreground">{t("footer.dpa")}</Link></li>
+                <li><Link href={legalHref("/terms", locale)} className="hover:text-foreground">{t("footer.terms")}</Link></li>
+                <li><Link href={legalHref("/privacy", locale)} className="hover:text-foreground">{t("footer.privacy")}</Link></li>
+                <li><Link href={legalHref("/dpa", locale)} className="hover:text-foreground">{t("footer.dpa")}</Link></li>
                 <li><Link href="/subprocessors" className="hover:text-foreground">{tSub("link")}</Link></li>
                 <li><Link href="/accessibility" className="hover:text-foreground">{tA11y("link")}</Link></li>
                 <li><a href="#pricing" className="hover:text-foreground">{t("nav.pricing")}</a></li>
