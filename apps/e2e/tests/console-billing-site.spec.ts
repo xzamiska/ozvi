@@ -711,6 +711,28 @@ test.describe("public site", () => {
     await expect(page.locator('footer a[href="/blog"]')).toHaveText("Blog");
   });
 
+  test("comparison table on a phone: the competitor column is announced and reachable by scrolling, feature names stay @mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/vs/canny");
+    await expect(page.getByText("Tabuľku posuňte do strany, ďalej vpravo je stĺpec Canny.")).toBeVisible();
+    const region = page.locator("[data-compare-scroll]");
+    const them = region.getByRole("columnheader", { name: "Canny" });
+    const feature = region.getByRole("rowheader").first();
+    const box = (await region.boundingBox())!;
+    const before = (await them.boundingBox())!;
+    expect(before.x + before.width, "the competitor column starts past the right edge").toBeGreaterThan(box.x + box.width);
+    const featureX = (await feature.boundingBox())!.x;
+    // Keyboard reachable: the scroll region takes focus.
+    await region.focus();
+    await expect(region).toBeFocused();
+    await region.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    const after = (await them.boundingBox())!;
+    expect(after.x + after.width).toBeLessThanOrEqual(box.x + box.width + 1);
+    // Sticky feature column: still at the left edge after scrolling.
+    expect(Math.abs((await feature.boundingBox())!.x - featureX)).toBeLessThan(1);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  });
+
   const PAGES = ["/docs", "/docs/widget", "/docs/api", "/docs/webhooks", "/docs/automation", "/blog", "/releases", "/terms", "/privacy", "/dpa", "/subprocessors",
     "/accessibility", "/vs/canny", "/vs/featurebase", "/vs/sentry", "/en/vs/canny", "/en/vs/sentry", "/alternativa-k-fideru", "/en/fider-alternative"];
   test("public pages load with a heading and no console errors", async ({ page }) => {
