@@ -509,7 +509,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
                     </p>
                   )}
                   {seen && <SimilarSeenNote slug={slug} seen={seen} strongLabel={(n) => t("seenStrong", { n })} shownLabel={t("seenShown")} />}
-                  {team.similar.length === 0 && <p className="text-[13px] text-muted-foreground">{t("noSimilar")}</p>}
+                  {/* With merged duplicates listed above, "nothing similar" would contradict them: say nothing else is. */}
+                  {team.similar.length === 0 && <p className="text-[13px] text-muted-foreground">{t(team.merged.length > 0 ? "noMoreSimilar" : "noSimilar")}</p>}
                   <MergeBox slug={slug} itemId={item.id} number={item.number} suggestion={team.similar[0]?.number} kind={item.kind}
                     candidates={team.similar.map((s) => ({ id: s.id, number: s.number, title: s.title,
                       meta: `${stopLabel(locale, s.status, project)}${s.kind === "idea" ? ` · ${t("votesShort", { n: s.votes })}` : ""}`,

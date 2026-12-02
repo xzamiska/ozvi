@@ -989,6 +989,9 @@ test.describe("public board", () => {
     // The original lists what was merged into it.
     await expect(page.getByText("Zlúčené sem:")).toBeVisible();
     await expect(page.getByRole("link", { name: `#${n2}`, exact: true })).toBeVisible();
+    // …and does not then claim nothing similar exists (QA 2026-11-20).
+    await expect(page.getByText("Nenašli sme nič podobné.")).toHaveCount(0);
+    await expect(page.getByText("Ďalšie podobné sme nenašli.")).toBeVisible();
     expect((await itemRow(b.slug, n1))!.voteCount).toBe(2);
     const merges = await db.select().from(schema.activity).where(and(eq(schema.activity.projectId, (await projectRow(b.slug)).id), eq(schema.activity.action, "triage.merged")));
     expect(merges.map((r) => r.detail)).toEqual([`#${n2} → #${n1}`]);

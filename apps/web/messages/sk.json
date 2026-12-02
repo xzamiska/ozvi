@@ -1152,7 +1152,8 @@
       "seenStrong": "Autor videl #{n} a označil to za iné",
       "seenShown": "Pri písaní autor videl:",
       "knownIssue": "Známa chyba",
-      "mergedKnown": "Patrí k známej chybe „{title}“. Keď ju opravíme, dáme vedieť."
+      "mergedKnown": "Patrí k známej chybe „{title}“. Keď ju opravíme, dáme vedieť.",
+      "noMoreSimilar": "Ďalšie podobné sme nenašli."
     },
     "me": {
       "title": "Moje údaje",

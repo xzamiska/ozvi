@@ -1152,7 +1152,8 @@
       "seenStrong": "The author saw #{n} and marked this as different",
       "seenShown": "While writing, the author saw:",
       "knownIssue": "Known issue",
-      "mergedKnown": "Part of the known issue “{title}”. We’ll let you know when it is fixed."
+      "mergedKnown": "Part of the known issue “{title}”. We’ll let you know when it is fixed.",
+      "noMoreSimilar": "We found nothing else similar."
     },
     "me": {
       "title": "My data",

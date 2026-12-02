@@ -1152,7 +1152,8 @@
       "seenStrong": "Der Autor hat #{n} gesehen und als etwas anderes markiert",
       "seenShown": "Beim Schreiben hat der Autor gesehen:",
       "knownIssue": "Bekanntes Problem",
-      "mergedKnown": "Gehört zum bekannten Problem „{title}“. Wir melden uns, sobald es behoben ist."
+      "mergedKnown": "Gehört zum bekannten Problem „{title}“. Wir melden uns, sobald es behoben ist.",
+      "noMoreSimilar": "Wir haben sonst nichts Ähnliches gefunden."
     },
     "me": {
       "title": "Meine Daten",
