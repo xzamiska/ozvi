@@ -210,10 +210,11 @@ export default async function Billing({ params, searchParams }: { params: Promis
                     ? changeDialog(p, interval, interval === "year" ? t("payYearly") : t("payQuarterly"))
                     : null
                   : p === "free"
+                    // Going to Free is cancelling the subscription: one action, one name (button, dialog, banner, e-mail).
                     ? paying
                       ? cancelling
                         ? <p className="text-[13.5px] text-muted-foreground">{t("freeFrom", { date: end ?? "" })}</p>
-                        : <BillingDialog trigger={t("switchTo", { plan: "Free" })} className="w-full" tone="destructive" keep={t("dlg.keepPlan", { plan: PLAN_NAME[curPlan] })} title={t("dlg.cancelTitle")}
+                        : <BillingDialog trigger={t("sub.cancel")} className="w-full" tone="destructive" keep={t("dlg.keepPlan", { plan: PLAN_NAME[curPlan] })} title={t("dlg.cancelTitle")}
                             lines={[t("dlg.cancelText", { plan: PLAN_NAME[curPlan], date: end ?? "" }), t("dlg.cancelData")]}
                             confirm={t("sub.cancel")} pending={t("dlg.working")} action={cancelPlan.bind(null, ws.id)} />
                       : null

@@ -263,7 +263,10 @@ test.describe("console overview and plan limits", () => {
     const { ws } = await freeWorkspace(page);
     await setPaidPlan(ws, "pro");
     await page.goto(`/app/w/${ws}/plan`);
-    await page.getByRole("button", { name: "Zrušiť predplatné" }).click();
+    // Going to Free is the same action under the same name, on the Free card too (not "Prejsť na Free").
+    await expect(page.locator('[aria-labelledby="plan-free"]').getByRole("button", { name: "Zrušiť predplatné" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Prejsť na Free" })).toHaveCount(0);
+    await page.getByRole("region", { name: "Vaše predplatné" }).getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Zrušiť predplatné" }).click();
     await page.waitForURL(/done=canceled/);
     await expect(page.getByText("Predplatné je zrušené", { exact: true })).toBeVisible();
