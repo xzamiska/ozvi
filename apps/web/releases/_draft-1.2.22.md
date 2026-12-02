@@ -41,3 +41,4 @@ breaking: false
 - Poďakovanie za platbu a potvrdenie zmeny plánu sa v Pláne a využití ukážu len raz. Po obnovení stránky alebo pri ďalšej návšteve sa už neopakujú.
 - Vlastníci priestoru dostanú e-mail, keď platba za plán neprejde, keď sa predplatné zruší (aj s dátumom, dokedy plán platí) a keď priestor prejde na plán Free. Tieto e-maily uvidíte aj v Doručovaní.
 - Doručovanie v konzole ukazuje aj pozvánky do priestoru a prihlasovacie kódy (komu a kedy odišli, nikdy samotný kód ani odkaz). Pri konzolových kódoch len pre členov a pozvaných ľudí priestoru.
+- Upozornenia, že priestor minul 80 % alebo celý mesačný limit e-mailov či prekladov, sú tiež v Doručovaní, a zlyhané e-maily priestoru sa rátajú do čísla pri Doručovaní.

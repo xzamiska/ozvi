@@ -4,6 +4,7 @@ import { isLocale, type Locale } from "@/i18n/locales";
 import { translator } from "@/i18n/messages";
 import { ozviMailTheme, renderMail } from "./email/render";
 import { publicUrl } from "./email/url";
+import { sendAndLog } from "./email/account-mail";
 import { sendNow } from "./email/worker";
 import { translationsUsed } from "./translate";
 import { sentCount } from "./email/quota";
@@ -17,6 +18,8 @@ import { sentCount } from "./email/quota";
  */
 
 export type AlertKind = "emails" | "translations";
+/** Kind in the mail headers and the Delivery log, e.g. usage_emails_80. */
+export const usageKind = (kind: AlertKind, level: 80 | 100) => `usage_${kind}_${level}`;
 const LEVELS = [100, 80] as const;
 const CLOUD_PLANS: PlanName[] = ["free", "pro", "studio"];
 const { usageAlerts, workspaces, projects, workspaceMembers, accounts } = schema;
@@ -74,7 +77,8 @@ export async function usageAlertsTick(db: Db, deps: AlertDeps = {}): Promise<num
       const locale: Locale = isLocale(boards[0]!.locale) ? boards[0]!.locale : "sk";
       const mail = alertMail(ws, c.kind, level, c.used, c.limit, locale);
       for (const o of owners) {
-        try { if (await send({ to: o.email, fromName: "Ozvi", subject: mail.subject, html: mail.html, text: mail.text, kind: `usage-${c.kind}-${level}` })) sent++; }
+        // Sent at once and written to the workspace's Delivery log (account_emails).
+        try { if (await sendAndLog(db, { to: o.email, fromName: "Ozvi", subject: mail.subject, html: mail.html, text: mail.text, kind: usageKind(c.kind, level), workspaceId: ws.id }, send)) sent++; }
         catch (e) { console.error("[ozvi] usage alert", e); }
       }
     }

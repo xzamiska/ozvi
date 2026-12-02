@@ -9,7 +9,7 @@ process.env.DATABASE_URL ??= "postgres://ozvi:ozvi@localhost:5446/ozvi";
 delete process.env.SMTP_URL;
 delete process.env.ECOMAIL_API_KEY;
 
-const { deliveriesOf, mailOf } = await import("./console");
+const { accountMailFailures, deliveriesOf, mailOf } = await import("./console");
 const { issueLogin } = await import("./email-login");
 const { invite } = await import("./workspace");
 const { queueAccountMail } = await import("./email/account-mail");
@@ -110,5 +110,13 @@ describe.skipIf(!up)("Delivery log: invitations and sign-in codes", () => {
     expect(problems.some((m) => m.kind === "billing_payment_failed")).toBe(false);
     expect(problems.length).toBeGreaterThan(0);
     expect(problems.every((m) => m.status === "skipped")).toBe(true);
+  });
+
+  it("failed workspace mail counts toward the Delivery badge, only in its own workspace", async () => {
+    const since = new Date(Date.now() - 60_000);
+    const before = await accountMailFailures(wsA.id, since);
+    await withSystem(db, (tx) => tx.insert(schema.accountEmails).values({ workspaceId: wsA.id, to: mail("owner"), kind: "usage_emails_100", subject: "x", status: "failed", lastError: "550" }));
+    expect(await accountMailFailures(wsA.id, since)).toBe(before + 1);
+    expect(await accountMailFailures(wsB.id, since)).toBe(0);
   });
 });

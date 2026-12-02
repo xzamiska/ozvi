@@ -144,6 +144,14 @@ function accountMailScope(workspaceId: string) {
   )!;
 }
 
+/** Failed workspace mail (account_emails in this workspace's scope) since a time: part of the "Doručovanie" badge. */
+export async function accountMailFailures(workspaceId: string, since: Date): Promise<number> {
+  const ae = schema.accountEmails;
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(ae)
+    .where(and(accountMailScope(workspaceId), eq(ae.status, "failed"), gte(ae.createdAt, since)));
+  return r?.n ?? 0;
+}
+
 /** The workspace's own mail (account_emails), newest first; `project` is null for mail about the whole workspace. */
 async function accountMailsOf(workspaceId: string, problems: boolean, limit: number): Promise<MailRow[]> {
   const { accountEmails: ae, projects } = schema;

@@ -1644,7 +1644,11 @@
         "invite": "Zaproszenie",
         "billing_payment_failed": "Nieudana płatność",
         "billing_cancelled": "Anulowana subskrypcja",
-        "billing_ended": "Przejście na Free"
+        "billing_ended": "Przejście na Free",
+        "usage_emails_80": "E-maile: 80% limitu",
+        "usage_emails_100": "E-maile: limit wyczerpany",
+        "usage_translations_80": "Tłumaczenia: 80% limitu",
+        "usage_translations_100": "Tłumaczenia: limit wyczerpany"
       },
       "mail": {
         "sent": "Wysłano",

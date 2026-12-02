@@ -1644,7 +1644,11 @@
         "invite": "Einladung",
         "billing_payment_failed": "Fehlgeschlagene Zahlung",
         "billing_cancelled": "Abo gekündigt",
-        "billing_ended": "Wechsel zu Free"
+        "billing_ended": "Wechsel zu Free",
+        "usage_emails_80": "E-Mails: 80 % des Limits",
+        "usage_emails_100": "E-Mails: Limit erreicht",
+        "usage_translations_80": "Übersetzungen: 80 % des Limits",
+        "usage_translations_100": "Übersetzungen: Limit erreicht"
       },
       "mail": {
         "sent": "Gesendet",

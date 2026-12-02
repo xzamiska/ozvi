@@ -1644,7 +1644,11 @@
         "invite": "Meghívás",
         "billing_payment_failed": "Sikertelen fizetés",
         "billing_cancelled": "Lemondott előfizetés",
-        "billing_ended": "Váltás Free csomagra"
+        "billing_ended": "Váltás Free csomagra",
+        "usage_emails_80": "E-mailek: a keret 80%-a",
+        "usage_emails_100": "E-mailek: keret elfogyott",
+        "usage_translations_80": "Fordítások: a keret 80%-a",
+        "usage_translations_100": "Fordítások: keret elfogyott"
       },
       "mail": {
         "sent": "Elküldve",

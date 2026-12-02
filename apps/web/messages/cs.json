@@ -1644,7 +1644,11 @@
         "invite": "Pozvánka",
         "billing_payment_failed": "Neúspěšná platba",
         "billing_cancelled": "Zrušené předplatné",
-        "billing_ended": "Přechod na Free"
+        "billing_ended": "Přechod na Free",
+        "usage_emails_80": "E-maily: 80 % limitu",
+        "usage_emails_100": "E-maily: limit vyčerpán",
+        "usage_translations_80": "Překlady: 80 % limitu",
+        "usage_translations_100": "Překlady: limit vyčerpán"
       },
       "mail": {
         "sent": "Odeslán",

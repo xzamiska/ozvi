@@ -1644,7 +1644,11 @@
         "invite": "Invitation",
         "billing_payment_failed": "Failed payment",
         "billing_cancelled": "Subscription cancelled",
-        "billing_ended": "Moved to Free"
+        "billing_ended": "Moved to Free",
+        "usage_emails_80": "E-mails: 80% of the limit",
+        "usage_emails_100": "E-mails: limit reached",
+        "usage_translations_80": "Translations: 80% of the limit",
+        "usage_translations_100": "Translations: limit reached"
       },
       "mail": {
         "sent": "Sent",
