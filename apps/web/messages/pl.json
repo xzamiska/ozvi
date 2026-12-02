@@ -900,6 +900,7 @@
       "gateText": "Zaloguj się, żeby zobaczyć pomysły innych i to, jak daleko zaszły.",
       "title": "Pomysły",
       "lede": "Zaproponuj, co by ci pomogło, albo zagłosuj na pomysły innych. Te najbardziej oczekiwane trafiają na roadmapę.",
+      "ledeTeam": "Pomysły od użytkowników i głosy na nie. Zmianą statusu przeniesiesz je na roadmapę, podobne połączysz w jeden.",
       "suggest": "Zaproponuj pomysł",
       "signInToSuggest": "Zaloguj się, żeby zaproponować",
       "search": "Szukaj pomysłów",

@@ -50,6 +50,10 @@ test.describe("public board", () => {
     const rows = (p: typeof page) => p.getByRole("main").locator("ul").first().getByRole("link").filter({ hasText: /Export do CSV|Tmavý režim/ });
     await page.goto(`/${b.slug}/ideas`);
     await expect(rows(page)).toHaveText([t1, t2]);
+    // The header speaks to the team as the team, to customers as customers (QA P3).
+    await expect(page.getByText("Nápady od používateľov a hlasy za ne.")).toBeVisible();
+    await ben.page.goto(`/${b.slug}/ideas`);
+    await expect(ben.page.getByText("Navrhnite, čo by vám pomohlo, alebo zahlasujte za nápady iných.")).toBeVisible();
     await page.getByRole("group", { name: "Poradie" }).getByRole("link", { name: /Najnovšie/ }).click();
     await expect(page).toHaveURL(/sort=new/);
     await expect(rows(page)).toHaveText([t2, t1]);

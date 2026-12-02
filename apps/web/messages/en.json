@@ -900,6 +900,7 @@
       "gateText": "Sign in to see other people’s ideas and how far they’ve come.",
       "title": "Ideas",
       "lede": "Suggest what would help you, or vote for other people’s ideas. The most wanted go on the roadmap.",
+      "ledeTeam": "Ideas from your users and the votes for them. Change the status to move one onto the roadmap; merge similar ones into one.",
       "suggest": "Suggest an idea",
       "signInToSuggest": "Sign in to suggest",
       "search": "Search ideas",

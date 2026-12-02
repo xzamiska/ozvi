@@ -109,7 +109,7 @@ export default async function Ideas({ params, searchParams }: {
       {isTeam && <ListKeys />}
       <PageHead
         title={t("title")}
-        lede={t("lede")}
+        lede={isTeam ? t("ledeTeam") : t("lede")}
         actions={user
           ? <>
               {isTeam && <ExportMenu slug={slug} kind="idea" query={keep} />}

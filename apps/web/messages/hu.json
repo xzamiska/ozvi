@@ -900,6 +900,7 @@
       "gateText": "Jelentkezz be, hogy lásd mások ötleteit, és hogy hol tartanak.",
       "title": "Ötletek",
       "lede": "Javasold, ami segítene neked, vagy szavazz mások ötleteire. A legkeresettebbek felkerülnek az ütemtervre.",
+      "ledeTeam": "A felhasználók ötletei és a rájuk adott szavazatok. Állapotváltással kerülnek az ütemtervre, a hasonlókat összevonhatod.",
       "suggest": "Ötlet beküldése",
       "signInToSuggest": "Jelentkezz be a javasláshoz",
       "search": "Ötletek keresése",

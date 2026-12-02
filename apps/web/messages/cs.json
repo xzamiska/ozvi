@@ -900,6 +900,7 @@
       "gateText": "Přihlaste se a uvidíte nápady ostatních i to, kam se posunuly.",
       "title": "Nápady",
       "lede": "Navrhněte, co by vám pomohlo, nebo hlasujte pro nápady ostatních. Ty nejžádanější jdou do roadmapy.",
+      "ledeTeam": "Nápady od uživatelů a hlasy pro ně. Změnou stavu je posunete do roadmapy, podobné sloučíte do jednoho.",
       "suggest": "Navrhnout nápad",
       "signInToSuggest": "Přihlásit se a navrhnout",
       "search": "Hledat v nápadech",
