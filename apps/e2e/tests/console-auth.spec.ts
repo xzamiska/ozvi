@@ -72,7 +72,8 @@ test.describe("console sign-in and first project", () => {
   });
 
   test("@mobile a long e-mail address wraps on the code step instead of widening the page", async ({ page }) => {
-    const me = email("a-really-long-mailbox-name-that-does-not-fit-on-a-phone");
+    // Long but valid: the local part stays under 64 characters with the unique suffix.
+    const me = email("a-long-mailbox-name-that-does-not-fit-yet");
     await page.goto("/app/login");
     await page.getByLabel("E-mail").fill(me);
     await page.getByRole("button", { name: "Poslať kód" }).click();
