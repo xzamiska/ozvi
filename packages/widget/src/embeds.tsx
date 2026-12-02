@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { isUnseen, readSeen, seenKey, unseenCount, writeSeen } from "./seen";
 import { getJson, shared, type ProjectConfig } from "./shared";
 import { packFor } from "./lang-pack";
+import { Mark } from "./marks";
 
 /**
  * widget-embeds.js: inline <ozvi-roadmap> and <ozvi-changelog>, loaded only when one of them is on the page
@@ -55,8 +56,7 @@ h2{margin:0;font-family:var(--oz-font-heading,inherit);font-size:18px;font-weigh
 .lane{background:var(--oz-canvas,#f3f4f8);border:1px solid var(--oz-border,#ddd);border-radius:calc(var(--oz-radius,8px) + 2px);padding:10px}
 h3{margin:0 0 8px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
 h3 .n{margin-left:auto;font-weight:600;color:color-mix(in srgb,var(--oz-ink,#111214) 72%,var(--oz-canvas,#f3f4f8));font-variant-numeric:tabular-nums}
-.mk{width:10px;height:10px;border-radius:9px;border:2px solid var(--oz-accent,#5A3FE6);flex:none}
-.mk[data-s=planned]{border-style:dashed}.mk[data-s=in_progress]{background:linear-gradient(90deg,var(--oz-accent,#5A3FE6) 50%,transparent 50%)}.mk[data-s=shipped]{background:var(--oz-accent,#5A3FE6)}
+h3 svg{flex:none;color:var(--oz-accent,#5A3FE6)}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .card{background:var(--oz-surface,#fff);border:1px solid var(--oz-border,#ddd);border-radius:var(--oz-radius,8px);padding:9px 11px}
 .card a{color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere;display:inline-block;min-height:24px}
@@ -152,7 +152,7 @@ function Roadmap({ el }: { el: HTMLElement }) {
         <div class="lanes" style={`--n:${lanes.length}`}>
           {lanes.map((l) => (
             <section class="lane" key={l.status} aria-labelledby={`oz-l-${l.status}`}>
-              <h3 id={`oz-l-${l.status}`}><span class="mk" data-s={l.status} aria-hidden="true" />{l.label}<span class="n">{l.total}</span></h3>
+              <h3 id={`oz-l-${l.status}`}><Mark kind="idea" status={l.status} />{l.label}<span class="n">{l.total}</span></h3>
               {l.rows.length ? (
                 <ol>
                   {l.rows.map((c) => (
