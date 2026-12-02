@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, X } from "lucide-react";
+import { Sparkles, UserRound, X } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -149,7 +149,7 @@ export function AssigneeControl({ slug, itemId, assignee, me, team }: {
         </SelectContent>
       </Select>
       {value !== me && (
-        <Button type="button" variant="ghost" size="sm" className="justify-self-start px-2" disabled={pending} onClick={() => save(me)}>{t("takeIt")}</Button>
+        <Button type="button" variant="outline" size="sm" className="justify-self-start" disabled={pending} onClick={() => save(me)}><UserRound />{t("takeIt")}</Button>
       )}
     </div>
   );
