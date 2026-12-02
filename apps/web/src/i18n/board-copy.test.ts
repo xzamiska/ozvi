@@ -18,3 +18,13 @@ describe("board copy", () => {
     }
   });
 });
+
+describe("sign-in labels", () => {
+  it("links and buttons say the action in the infinitive, like every other sign-in button", () => {
+    for (const locale of ["sk", "cs"] as const) {
+      const button = MESSAGES[locale].board.shell.signIn;
+      expect(MESSAGES[locale].forms.vote.signInShort).toBe(button);
+      expect(MESSAGES[locale].board.gate.signIn).toBe(button);
+    }
+  });
+});
