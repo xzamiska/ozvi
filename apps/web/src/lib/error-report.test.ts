@@ -36,6 +36,22 @@ describe("error report", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("does not report Server Action probes with a body that is not form data, but does in our route handlers", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => { calls.push(url); return new Response(null, { status: 200 }); });
+    const env = { OZVI_ERROR_DSN: "http://abc123@errors.example.com/4" };
+    const body = () => new TypeError("Failed to parse body as FormData.");
+    expect(malformedRequest(new Error("Invalid Server Actions request."))).toBe(true);
+    expect(malformedRequest(body(), "render")).toBe(true);
+    expect(malformedRequest(body(), "route")).toBe(false);
+    expect(malformedRequest(body())).toBe(false);
+    expect(await reportError(body(), { path: "/RSC/x.txt", method: "POST", route: "/[project]/[...rest]/page", kind: "render" }, env)).toBe(false);
+    expect(await reportError(new Error("Invalid Server Actions request."), { path: "/", method: "POST", kind: "render" }, env)).toBe(false);
+    expect(calls).toHaveLength(0);
+    expect(await reportError(body(), { path: "/api/upload", method: "POST", route: "/api/upload", kind: "route" }, env)).toBe(true);
+    expect(calls).toHaveLength(1);
+  });
+
   it("sends nothing without a DSN, and only the error with one", async () => {
     const calls: { url: string; body: string; auth: string | null }[] = [];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
