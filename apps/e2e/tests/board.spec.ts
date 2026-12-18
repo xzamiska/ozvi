@@ -886,6 +886,25 @@ test.describe("public board", () => {
     await p.unroute("**/_next/static/chunks/**");
   });
 
+  test("a number typed into the merge field before the page has finished loading unlocks Merge", async ({ page, browser }) => {
+    const b = await ownerBoard(page);
+    const ann = await boardUser(browser, b, "anna");
+    const n1 = await createItem(ann.page, b.slug, "idea", uniq("Pôvodný"));
+    const n2 = await createItem(ann.page, b.slug, "idea", uniq("Duplicita"));
+    // A slow device: the team tools are on screen (server-rendered) before their JavaScript runs.
+    let release!: () => void;
+    const loaded = new Promise<void>((r) => { release = r; });
+    await page.route("**/_next/static/chunks/**", async (route) => { await loaded; await route.continue(); });
+    await page.goto(`/${b.slug}/i/${n2}`, { waitUntil: "commit" });
+    await page.getByLabel("Číslo pôvodného záznamu").pressSequentially(`#${n1}`);
+    release();
+    await page.waitForLoadState("load");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("button", { name: "Zlúčiť…" })).toBeEnabled();
+    await page.unroute("**/_next/static/chunks/**");
+    await ann.ctx.close();
+  });
+
   test("moderation: authors edit and delete their own posts and comments until the team answers; the team deletes and restores", async ({ page, browser }) => {
     test.setTimeout(120_000);
     const b = await ownerBoard(page);

@@ -2,7 +2,7 @@
 
 import { CircleCheck, CircleDot, CircleSlash, Sparkles, UserRound, X } from "lucide-react";
 import type { LinkState } from "@/lib/link-state";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -233,6 +233,9 @@ export function MergeBox({ slug, itemId, number, suggestion, kind, candidates = 
   const [state, action, pending] = useActionState((p: { error?: string }, f: FormData) => mergeInto(slug, itemId, p, f), {});
   const [hereState, hereAction, herePending] = useActionState((p: { error?: string }, f: FormData) => mergeInto(slug, String(f.get("source")), p, f), {});
   const [target, setTarget] = useState("");
+  // A number typed before this script ran is in the field but not in the state: take it over, or "Zlúčiť…" stays off.
+  const targetRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { const typed = targetRef.current?.value; if (typed) setTarget((x) => x || typed); }, []);
   const [open, setOpen] = useState(false);
   const [here, setHere] = useState<{ id: string; number: number } | null>(null);
   const n = target.replace(/^#/, "");
@@ -259,7 +262,7 @@ export function MergeBox({ slug, itemId, number, suggestion, kind, candidates = 
         </ul>
       )}
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (/^\d+$/.test(n)) setOpen(true); }}>
-        <Input value={target} onChange={(e) => setTarget(e.target.value)} placeholder={suggestion ? `#${suggestion}` : "#12"}
+        <Input ref={targetRef} value={target} onChange={(e) => setTarget(e.target.value)} placeholder={suggestion ? `#${suggestion}` : "#12"}
           aria-label={t("mergeLabel")} inputMode="numeric" autoComplete="off" data-1p-ignore data-lpignore="true" className="w-24" />
         <Button type="submit" variant="outline" size="sm" className="h-9" disabled={!/^#?\d+$/.test(target)}>{t("merge")}</Button>
       </form>
