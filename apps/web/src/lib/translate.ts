@@ -257,6 +257,7 @@ export async function translateFor(db: Db, opts: {
       if (ids("changelog").length) await tx.select({ id: changelogEntries.id }).from(changelogEntries).where(inArray(changelogEntries.id, ids("changelog"))).for("share");
       const now = new Map((await readableSources(tx, project, viewer, fresh)).map((s) => [s.id, sourceHash(s.title, s.body)]));
       const keep = fresh.filter((f) => now.get(f.id) === f.hash);
+      for (const f of fresh) if (now.get(f.id) !== f.hash) console.warn("[ozvi] translation not stored", f.subject, f.id, now.has(f.id) ? "edited meanwhile" : "no longer readable");
       if (keep.length) {
         await tx.insert(ct).values(keep.map((f) => ({
           projectId: project.id, subject: f.subject, subjectId: f.id, sourceHash: f.hash, targetLocale: target,
