@@ -1,7 +1,7 @@
 "use server";
 
 import { noStatsCookie } from "./analytics";
-import { ownBoardSlug, slugAllowed } from "./slug";
+import { ownBoardSlug, PROJECT_SLUG, slugAllowed } from "./slug";
 import { PLAN_LIMITS, PRICES, schema, withSystem, type Interval, type PaidPlan, type PlanName } from "@ozvi/db";
 import { applyCreemEvent, BillingError, cancelSubscription, changeSubscription, createCheckout, creemConfig, DEV_CREEM, devBilling, devSubscription, portalLink, resumeSubscription, type CreemConfig, type Sub } from "./creem";
 import { roleIn } from "./workspace";
@@ -23,6 +23,7 @@ import { publicUrl } from "./email/url";
 import { allow, release, take } from "./ratelimit";
 import { trackEvent } from "./analytics";
 import { newBoardTranslationMode } from "./translate";
+import { appName } from "./display-name";
 
 const server = async () => getTranslations("account.server");
 
@@ -92,7 +93,8 @@ export async function signOutApp() {
 
 /* ---------- Projects ---------- */
 
-export interface NewProjectState { error?: string; created?: string; link?: { href: string; label: string } }
+/** `field`: the input the error belongs to, so the form shows it there (not under the theme picker). */
+export interface NewProjectState { error?: string; field?: "name" | "slug"; created?: string; link?: { href: string; label: string } }
 
 const inHours = (seconds: number) => Math.max(1, Math.ceil(seconds / 3600));
 const inMinutes = (seconds: number) => Math.max(1, Math.ceil(seconds / 60));
@@ -130,18 +132,20 @@ async function createProjectFor(account: NonNullable<Awaited<ReturnType<typeof g
   const slug = String(form.get("slug") ?? "").trim().toLowerCase();
   const preset = String(form.get("preset") ?? "ozvi") as keyof typeof presets;
   let workspaceId = String(form.get("workspace") ?? "");
-  if (name.length < 2 || name.length > 60) return { error: t("nameLength") };
+  if (name.length < 2 || name.length > 60) return { error: t("nameLength"), field: "name" };
   // Ozvi's own board (OZVI_FEEDBACK_PROJECT) is reserved too: if it were missing, someone could create it and
   // receive every console account's feedback and identity.
   const own = ownBoardSlug();
-  if (!slugAllowed(slug) || (own && slug === own && !isAdminEmail(account.email))) return { error: t("slugInvalid") };
+  if (!PROJECT_SLUG.test(slug)) return { error: t("slugInvalid"), field: "slug" };
+  // Name the word: "nesmie byť vyhradená" alone left people guessing which part was wrong.
+  if (!slugAllowed(slug) || (own && slug === own && !isAdminEmail(account.email))) return { error: t("slugReserved", { slug }), field: "slug" };
   if (!presets[preset]) return { error: t("pickLook") };
 
   if (workspaceId) {
     if (!(await isMember(account.id, workspaceId))) return { error: t("noWorkspaceAccess") };
   }
   const result = await withSystem(db, async (tx): Promise<NewProjectState | { slug: string }> => {
-    if (await tx.query.projects.findFirst({ where: eq(schema.projects.slug, slug), columns: { id: true } })) return { error: t("slugTaken", { slug }) };
+    if (await tx.query.projects.findFirst({ where: eq(schema.projects.slug, slug), columns: { id: true } })) return { error: t("slugTaken", { slug }), field: "slug" as const };
     if (!workspaceId) {
       const cloud = process.env.OZVI_MODE === "cloud";
       if (cloud) {
@@ -179,7 +183,7 @@ async function createProjectFor(account: NonNullable<Awaited<ReturnType<typeof g
     const [w] = await tx.select().from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId)).for("update");
     const [count] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.projects).where(eq(schema.projects.workspaceId, workspaceId));
     const limit = PLAN_LIMITS[(w!.plan ?? "self") as PlanName].projects;
-    if ((count?.n ?? 0) >= limit) return { error: t("planLimit", { plan: c(`planName.${(w!.plan ?? "self") as PlanName}`), projects: c("plan.fProjects", { count: limit }) }) };
+    if ((count?.n ?? 0) >= limit) return { error: t("planLimit", { plan: c(`planName.${(w!.plan ?? "self") as PlanName}`), projects: c("plan.fProjects", { count: limit }) }), link: { href: `/app/w/${workspaceId}/plan`, label: t("toPlan") } };
     const theme = themeSchema.parse({ ...presets[preset], name });
     const [p] = await tx.insert(schema.projects).values({
       // No SSO secret yet: it is created (and shown once) when the owner turns SSO on in settings.
@@ -187,7 +191,7 @@ async function createProjectFor(account: NonNullable<Awaited<ReturnType<typeof g
       // Plans with AI translations start with "Translate" on request; Free (and no AI) stays off.
       translationMode: newBoardTranslationMode((w!.plan ?? "self") as PlanName),
     }).returning();
-    await tx.insert(schema.users).values({ projectId: p!.id, externalId: `email:${account.email}`, email: account.email, emailVerified: true, name: account.name ?? null, role: "admin" });
+    await tx.insert(schema.users).values({ projectId: p!.id, externalId: `email:${account.email}`, email: account.email, emailVerified: true, name: appName(account.name), nameFromApp: !!appName(account.name), role: "admin" });
     return { slug };
   });
   if (!("slug" in result)) return result;

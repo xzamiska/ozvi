@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPace, summaryAt, SUMMARY_KINDS } from "./pace";
+import { dailySummaryAt, isPace, summaryAt, SUMMARY_KINDS } from "./pace";
 
 const at = (iso: string) => summaryAt("daily", new Date(iso))!.toISOString();
 
@@ -24,5 +24,14 @@ describe("team mail summaries", () => {
     for (const k of ["team_digest", "release_draft", "login", "invite", "changelog", "digest"]) expect(SUMMARY_KINDS.has(k)).toBe(false);
     expect(isPace("hourly")).toBe(true);
     expect(isPace("weekly")).toBe(false);
+  });
+});
+
+describe("daily summary time as shown in My data", () => {
+  it("names the time zone, in the reader's language", () => {
+    expect(dailySummaryAt("sk")).toEqual({ time: "8:00", zone: "stredoeurópsky čas" });
+    expect(dailySummaryAt("de")).toEqual({ time: "8:00", zone: "Mitteleuropäische Zeit" });
+    expect(dailySummaryAt("en").time).toMatch(/^8:00\sAM$/);
+    expect(dailySummaryAt("en").zone).toBe("Central European Time");
   });
 });

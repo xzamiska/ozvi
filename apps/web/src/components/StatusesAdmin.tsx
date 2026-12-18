@@ -1,7 +1,7 @@
 "use client";
 
 import { CornerDownRight, Plus, X } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,19 @@ export function StatusesAdmin({ slug, locales, labels, subs, defaults }: {
 
   const setName = (status: string, l: Locale, v: string) => setNames((n) => ({ ...n, [status]: { ...n[status], [l]: v } }));
   const setSub = (key: string, l: Locale, v: string) => setDrafts((d) => d.map((x) => (x.key === key ? { ...x, labels: { ...x.labels, [l]: v } } : x)));
-  const add = (stage: string) => setDrafts((d) => [...d, { key: `new-${Date.now()}-${Math.random()}`, kind, stage, labels: {} }]);
+  // A new sub-status row takes the focus on its first name field, so "Pridať podstav" leads straight to typing.
+  const focusKey = useRef<string | null>(null);
+  const add = (stage: string) => {
+    const key = `new-${Date.now()}-${Math.random()}`;
+    focusKey.current = key;
+    setDrafts((d) => [...d, { key, kind, stage, labels: {} }]);
+  };
+  useEffect(() => {
+    const key = focusKey.current;
+    if (!key) return;
+    focusKey.current = null;
+    document.querySelector<HTMLInputElement>(`[data-sub="${CSS.escape(key)}"] input`)?.focus();
+  }, [drafts]);
   const remove = (key: string) => setDrafts((d) => d.filter((x) => x.key !== key));
 
   const save = () => start(async () => {
@@ -86,9 +98,9 @@ export function StatusesAdmin({ slug, locales, labels, subs, defaults }: {
               {own.length > 0 && (
                 <ul className="grid gap-2 md:pl-[216px]">
                   {own.map((d) => (
-                    <li key={d.key} className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-2">
+                    <li key={d.key} data-sub={d.key} className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-2">
                       <CornerDownRight className="size-4 text-muted-foreground" aria-hidden />
-                      {inputs(d.labels, (l, v) => setSub(d.key, l, v), (l) => (l === locales[0] ? t("subPlaceholder") : d.labels[locales[0]!] ?? ""), t("subName"))}
+                      {inputs(d.labels, (l, v) => setSub(d.key, l, v), (l) => (l === locales[0] ? t("subPlaceholder", { stage }) : d.labels[locales[0]!] ?? ""), t("subName"))}
                       <Button type="button" variant="ghost" size="icon-sm" aria-label={t("removeSub")} title={t("removeSub")} onClick={() => remove(d.key)}><X /></Button>
                     </li>
                   ))}

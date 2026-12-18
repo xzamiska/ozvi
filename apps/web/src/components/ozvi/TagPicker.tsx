@@ -8,13 +8,15 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { setTagsOnItem } from "@/lib/tag-actions";
-import { TAG_CHIP, TAGS_PER_ITEM, type Tag } from "@/lib/tag-rules";
+import { createTagFromPicker, setTagsOnItem } from "@/lib/tag-actions";
+import { cleanTagName, TAG_CHIP, TAG_NAME_MAX, TAGS_PER_ITEM, type Tag } from "@/lib/tag-rules";
 import { cn } from "@/lib/utils";
 
 /**
  * Team: assign tags to one report. Each click saves at once (optimistic), the list refreshes from the
- * server. `compact` is the dashed "+" in list rows; otherwise an outline button for the item page.
+ * server, and the popover stays open for the next pick (Escape or a click outside closes it). A name that
+ * doesn't exist yet can be created right here (team-only until an admin makes it public).
+ * `compact` is the dashed chip in list rows (ItemRow shows it on hover/focus); otherwise an outline button.
  */
 export function TagPicker({ slug, itemId, all, selected, admin, compact = false }: {
   slug: string; itemId: string; all: Tag[]; selected: string[]; admin: boolean; compact?: boolean;
@@ -23,11 +25,29 @@ export function TagPicker({ slug, itemId, all, selected, admin, compact = false 
   const [open, setOpen] = useState(false);
   const [ids, setIds] = useState<string[]>(selected);
   const [q, setQ] = useState("");
+  // Created here before the server-rendered list catches up.
+  const [made, setMade] = useState<Tag[]>([]);
   const [pending, start] = useTransition();
+  const tags = useMemo(() => [...all, ...made.filter((m) => !all.some((x) => x.id === m.id))], [all, made]);
+  const name = cleanTagName(q);
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? all.filter((x) => x.name.toLowerCase().includes(s)) : all;
-  }, [all, q]);
+    return s ? tags.filter((x) => x.name.toLowerCase().includes(s)) : tags;
+  }, [tags, q]);
+  const canCreate = !!name && !tags.some((x) => x.name.toLowerCase() === name.toLowerCase());
+
+  const create = () => {
+    if (!name || !canCreate || pending) return;
+    if (ids.length >= TAGS_PER_ITEM) { toast.error(t("tooMany", { n: TAGS_PER_ITEM })); return; }
+    start(async () => {
+      const r = await createTagFromPicker(slug, itemId, name);
+      if (r.error || !r.tag) { toast.error(r.error ?? t("noMatch")); return; }
+      setMade((m) => [...m, r.tag!]);
+      setIds(r.tags?.map((x) => x.id) ?? [...ids, r.tag.id]);
+      setQ("");
+      toast.success(t("created", { name: r.tag.name }));
+    });
+  };
 
   const toggle = (id: string) => {
     const before = ids;
@@ -44,24 +64,24 @@ export function TagPicker({ slug, itemId, all, selected, admin, compact = false 
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) { setIds(selected); setQ(""); } }}>
       <PopoverTrigger asChild>
         {compact ? (
-          <button type="button" aria-label={t("edit")} title={t("edit")}
+          <button type="button" title={selected.length ? t("edit") : t("add")}
             className="relative z-10 inline-grid h-[22px] min-w-[22px] place-items-center rounded-sm border border-dashed border-line-strong px-1 text-muted-foreground transition-colors hover:border-brand hover:text-brand-text focus-visible:border-brand data-[state=open]:border-brand data-[state=open]:text-brand-text">
-            {selected.length ? <Plus className="size-3.5" /> : <span className="inline-flex items-center gap-1 px-0.5 text-[12px] font-semibold"><TagIcon className="size-3" />{t("add")}</span>}
+            <span className="inline-flex items-center gap-1 px-0.5 text-[12px] font-semibold"><TagIcon className="size-3" />{t("add")}</span>
           </button>
         ) : (
           <Button variant="outline" size="sm" className="justify-self-start"><TagIcon />{selected.length ? t("edit") : t("add")}</Button>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0" onOpenAutoFocus={(e) => { if (all.length <= 7) e.preventDefault(); }}>
-        {all.length > 7 && (
-          <div className="border-b p-2">
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-8" autoComplete="off" data-1p-ignore />
-          </div>
-        )}
-        {all.length === 0 ? (
+      {/* Short lists open without focusing the field (no phone keyboard just to tick a box); typing still searches or creates. */}
+      <PopoverContent align="start" className="w-64 p-0" onOpenAutoFocus={(e) => { if (tags.length > 0 && tags.length <= 7) e.preventDefault(); }}>
+        <div className="border-b p-2">
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-8" autoComplete="off" data-1p-ignore
+            maxLength={TAG_NAME_MAX} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (canCreate) create(); else if (shown.length === 1) toggle(shown[0]!.id); } }} />
+        </div>
+        {tags.length === 0 && !canCreate ? (
           <p className="px-3 py-3 text-[13px] text-muted-foreground">{admin ? t("noneAdmin") : t("noneTeam")}</p>
         ) : shown.length === 0 ? (
-          <p className="px-3 py-3 text-[13px] text-muted-foreground">{t("noMatch")}</p>
+          !canCreate && <p className="px-3 py-3 text-[13px] text-muted-foreground">{t("noMatch")}</p>
         ) : (
           <ul role="listbox" aria-multiselectable aria-label={t("title")} aria-busy={pending || undefined} className="max-h-72 overflow-y-auto p-1">
             {shown.map((tag) => {
@@ -81,6 +101,18 @@ export function TagPicker({ slug, itemId, all, selected, admin, compact = false 
               );
             })}
           </ul>
+        )}
+        {canCreate && (
+          <div className="border-t p-1">
+            <button type="button" onClick={create} disabled={pending}
+              className="flex min-h-8 w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:opacity-60">
+              <Plus className="mt-0.5 size-3.5 shrink-0 text-brand-text" aria-hidden />
+              <span className="grid min-w-0 gap-0.5">
+                <span className="truncate font-semibold">{t("create", { name })}</span>
+                <span className="text-[12px] text-muted-foreground">{t("createHint")}</span>
+              </span>
+            </button>
+          </div>
         )}
         {admin && (
           <div className="border-t p-1">

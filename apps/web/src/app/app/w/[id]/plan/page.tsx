@@ -1,5 +1,5 @@
 import { PLAN_LIMITS, PRICES, type Interval, type PaidPlan } from "@ozvi/db";
-import { AlertTriangle, CalendarClock, Check, CircleCheck, FileSignature, Mail } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, CircleCheck, FileSignature, Mail, Minus } from "lucide-react";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 import { notFound, redirect } from "next/navigation";
@@ -11,6 +11,7 @@ import { getAccount } from "@/lib/account";
 import { consoleWorkspace, usageOf } from "@/lib/console";
 import { cancelPlan, changePlan, openPortal, resumePlan, startCheckout } from "@/lib/app-actions";
 import { BillingDialog, PendingSubmit } from "@/components/ozvi/BillingDialog";
+import { DropParams } from "@/components/ozvi/DropParams";
 import { billingEnabled, devBilling, isUpgrade, prorationEstimate } from "@/lib/creem";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/locales";
@@ -21,23 +22,25 @@ import { consoleTitle } from "@/lib/board-meta";
 export const generateMetadata = consoleTitle("plan");
 
 const PLAN_NAME = { free: "Free", pro: "Pro", studio: "Studio" } as const;
+const ONE_TIME = ["paid", "done"];
 
 type PlanT = Awaited<ReturnType<typeof getTranslations<"console.plan">>>;
 
-const FEATURES = (p: "free" | PaidPlan, t: PlanT, locale: Locale) => {
+/** What each plan gives; a string is a perk (✓), `{ limit }` is what the plan lacks (–, e.g. Free shows the badge). */
+const FEATURES = (p: "free" | PaidPlan, t: PlanT, locale: Locale): (string | { limit: string })[] => {
   const l = PLAN_LIMITS[p];
   return [
     Number.isFinite(l.projects) ? t("fProjects", { count: l.projects }) : t("fProjectsUnlimited"),
     Number.isFinite(l.emailsPerMonth) ? t("fEmails", { n: num(l.emailsPerMonth, locale) }) : t("fEmailsUnlimited"),
     t("fStorage", { size: bytes(l.attachmentBytes, locale) }),
     l.customDomain ? t("fDomain") : t("fOzviAddress"),
-    l.badge ? t("fBadge") : t("fNoBadge"),
+    l.badge ? { limit: t("fBadge") } : t("fNoBadge"),
     ...(l.translationsPerMonth > 0 ? [Number.isFinite(l.translationsPerMonth) ? t("fTranslations", { n: num(l.translationsPerMonth, locale) }) : t("fTranslationsUnlimited")] : []),
     ...(l.ai ? [t("fAi")] : []),
   ];
 };
 
-export default async function Billing({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; i?: string; done?: string }> }) {
+export default async function Billing({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paid?: string; i?: string; done?: string; want?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const account = await getAccount();
@@ -58,6 +61,9 @@ export default async function Billing({ params, searchParams }: { params: Promis
   const end = ws.planPeriodEnd ? day(ws.planPeriodEnd, locale) : null;
   const per = (i: Interval) => (i === "year" ? t("perYear") : t("perQuarter"));
   const priceOf = (p: PaidPlan, i: Interval) => `${eur(PRICES[p][i], locale)} ${per(i)}`;
+  // Picked on the pricing table before signing up (wantedPlan): say so and mark that plan, while still on another plan.
+  const want = sp.want === "pro" || sp.want === "studio" ? (sp.want as PaidPlan) : null;
+  const wanted = want && ws.plan !== want ? want : null;
   const doneKey = sp.done ?? "";
   const donePlan = /^(pro|studio)-(year|quarter)$/.exec(doneKey);
   const done = donePlan ? { title: t("doneChangeTitle", { plan: PLAN_NAME[donePlan[1] as PaidPlan] }), text: t("doneChange", { price: priceOf(donePlan[1] as PaidPlan, donePlan[2] as Interval) }) }
@@ -90,6 +96,8 @@ export default async function Billing({ params, searchParams }: { params: Promis
         lede={t("lede")}
       />
 
+      {/* The thank-you and "done" banners show once: a refresh or a later visit must not repeat them. */}
+      {(sp.paid || sp.done) && <DropParams keys={ONE_TIME} />}
       <div className="mb-6 grid gap-3 empty:hidden">
         {sp.paid && (
           <Alert role="status" className="border-success/30">
@@ -103,6 +111,12 @@ export default async function Billing({ params, searchParams }: { params: Promis
             <CircleCheck className="text-success" />
             <AlertTitle>{done.title}</AlertTitle>
             <AlertDescription>{done.text}</AlertDescription>
+          </Alert>
+        )}
+        {wanted && (
+          <Alert>
+            <AlertTitle>{t("wantTitle", { plan: PLAN_NAME[wanted] })}</AlertTitle>
+            <AlertDescription>{t("wantText")}</AlertDescription>
           </Alert>
         )}
         {ws.planStatus === "past_due" && (
@@ -172,8 +186,8 @@ export default async function Billing({ params, searchParams }: { params: Promis
           const price = p === "free" ? null : PRICES[p][interval];
           return (
             <div key={p} aria-labelledby={`plan-${p}`} aria-current={current ? "true" : undefined}
-              className={cn("relative flex flex-col gap-5 p-5 sm:p-6", current && "bg-brand-soft/40")}>
-              {current && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-primary" />}
+              className={cn("relative flex flex-col gap-5 p-5 sm:p-6", (current || p === wanted) && "bg-brand-soft/40")}>
+              {(current || p === wanted) && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-primary" />}
               <div className="grid gap-1">
                 <div className="flex items-center justify-between gap-2">
                   <h2 id={`plan-${p}`} className="text-[16px] font-semibold tracking-tight">{PLAN_NAME[p]}</h2>
@@ -185,9 +199,9 @@ export default async function Billing({ params, searchParams }: { params: Promis
                 </p>
               </div>
               <ul className="grid flex-1 content-start gap-2 text-[14px]">
-                {FEATURES(p, t, locale).map((f) => (
-                  <li key={f} className="grid grid-cols-[16px_1fr] gap-2.5"><Check className="mt-0.5 size-4 text-brand-text" aria-hidden />{f}</li>
-                ))}
+                {FEATURES(p, t, locale).map((f) => typeof f === "string"
+                  ? <li key={f} className="grid grid-cols-[16px_1fr] gap-2.5"><Check className="mt-0.5 size-4 text-brand-text" aria-hidden />{f}</li>
+                  : <li key={f.limit} className="grid grid-cols-[16px_1fr] gap-2.5 text-muted-foreground"><Minus className="mt-0.5 size-4" aria-hidden />{f.limit}</li>)}
               </ul>
               {!owner ? null
                 : current
@@ -196,10 +210,11 @@ export default async function Billing({ params, searchParams }: { params: Promis
                     ? changeDialog(p, interval, interval === "year" ? t("payYearly") : t("payQuarterly"))
                     : null
                   : p === "free"
+                    // Going to Free is cancelling the subscription: one action, one name (button, dialog, banner, e-mail).
                     ? paying
                       ? cancelling
                         ? <p className="text-[13.5px] text-muted-foreground">{t("freeFrom", { date: end ?? "" })}</p>
-                        : <BillingDialog trigger={t("switchTo", { plan: "Free" })} className="w-full" tone="destructive" keep={t("dlg.keepPlan", { plan: PLAN_NAME[curPlan] })} title={t("dlg.cancelTitle")}
+                        : <BillingDialog trigger={t("sub.cancel")} className="w-full" tone="destructive" keep={t("dlg.keepPlan", { plan: PLAN_NAME[curPlan] })} title={t("dlg.cancelTitle")}
                             lines={[t("dlg.cancelText", { plan: PLAN_NAME[curPlan], date: end ?? "" }), t("dlg.cancelData")]}
                             confirm={t("sub.cancel")} pending={t("dlg.working")} action={cancelPlan.bind(null, ws.id)} />
                       : null

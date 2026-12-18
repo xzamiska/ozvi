@@ -4,7 +4,7 @@ import { assignItem } from "./assign";
 import { logActivity, who } from "./activity";
 import { stopLabel } from "./route-text";
 import { translator } from "@/i18n/messages";
-import { notifyAssigned } from "./email/notify";
+import { audienceSize, notifyAssigned, statusAudience } from "./email/notify";
 import { ITEM_STATUSES, schema, withProject } from "@ozvi/db";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { db } from "./db";
 import { AttachmentError } from "./attachments";
 import { createItemFor, ValidationError } from "./items";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { addCommentTo, assertCanParticipate, canSee, changeStatus, DomainError, itemByNumber, mergeItems, reporterVerdict } from "./domain";
 import { getCtx } from "./project";
 import { rememberLocale } from "./user-locale";
@@ -22,6 +22,8 @@ import { getTranslations } from "next-intl/server";
 import { HONEYPOT, isBlocked } from "./moderation-rules";
 import { attachDraft, cleanSimilarSeen, countDuplicate, draftComment, similarInputs, splitItem, strongMatch } from "./duplicates";
 import { sectionOn } from "./sections";
+import { KnownIssueError, publishKnown, unpublishKnown } from "./known-issues";
+import { tagById, toggleItemTag } from "./tags";
 
 const { items } = schema;
 
@@ -40,7 +42,7 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function castVote(slug: string, itemId: string, weight: number): Promise<FormState> {
   const { project, user, locale, t } = await requireUser(slug);
   if (isBlocked(user)) return { error: t("blocked") };
-  if (!allow("vote", user.id)) return { error: new RateLimitError(locale).message };
+  if (!allow("vote", user.id)) return { error: new RateLimitError(locale, waitFor(["vote", user.id])).message };
   const r = await withProject(db, project.id, (tx) => applyVote(tx, project, user.id, itemId, weight));
   if (!r.ok) return { error: r.reason === "missing" ? t("ideaMissing") : t("voteBudget", { n: r.left ?? 0 }) };
   await rememberLocale(project.id, user.id, locale);
@@ -81,6 +83,7 @@ export async function createItem(slug: string, _prev: CreateState, form: FormDat
       context,
       files: form.getAll("files").filter((f): f is File => f instanceof File),
       similarSeen: kind === "idea" ? cleanSimilarSeen(str(form, "shown"), str(form, "strong"), str(form, "reason")) : null,
+      joinKnown: kind === "bug" && /^\d{1,9}$/.test(str(form, "joinKnown")) ? Number(str(form, "joinKnown")) : null,
     }, locale);
   } catch (e) {
     if (e instanceof AttachmentError || e instanceof ValidationError || e instanceof RateLimitError) return { error: e.message };
@@ -101,7 +104,7 @@ export async function addComment(slug: string, itemId: string, _prev: FormState,
     if (e instanceof DomainError) return { error: e.text(locale) };
     throw e;
   }
-  if (!allow("comment", user.id) || !allow("commentBurst", user.id)) return { error: new RateLimitError(locale).message };
+  if (!allow("comment", user.id) || !allow("commentBurst", user.id)) return { error: new RateLimitError(locale, waitFor(["comment", user.id], ["commentBurst", user.id])).message };
   let queued = false;
   try {
     await withProject(db, project.id, async (tx) => {
@@ -163,7 +166,10 @@ export async function setAssignee(slug: string, itemId: string, assigneeId: stri
  * (with or without the status e-mails) and/or assignee; at most 100 items; each item goes through the same
  * rules as one by one (changeStatus, assignItem). Returns how many changed.
  */
-export async function bulkUpdate(slug: string, form: FormData): Promise<{ changed?: number; error?: string }> {
+/** What a bulk tag change did, for the toast: the tag's name, how many items changed, how many were already full. */
+export interface BulkTagged { name: string; on: boolean; n: number; full: number }
+
+export async function bulkUpdate(slug: string, form: FormData): Promise<{ changed?: number; tagged?: BulkTagged; error?: string }> {
   const { project, user, isTeam, locale, t } = await requireUser(slug);
   if (!isTeam) return { error: t("statusTeamOnly") };
   const ids = [...new Set(form.getAll("sel").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 100);
@@ -171,12 +177,18 @@ export async function bulkUpdate(slug: string, form: FormData): Promise<{ change
   // "none" or a user id; anything else (a forged value) is no change.
   const assignee = /^(none|[0-9a-f-]{36})$/i.test(str(form, "assignee")) ? str(form, "assignee") : "";
   const notify = str(form, "notify") === "on";
-  if (ids.length === 0 || (!status && !assignee)) return { changed: 0 };
+  // "add:<tag id>" or "remove:<tag id>"; anything else is no change.
+  const tagOp = /^(add|remove):([0-9a-f-]{36})$/i.exec(str(form, "tag"));
+  if (ids.length === 0 || (!status && !assignee && !tagOp)) return { changed: 0 };
   let changed = 0, bulkDetail = "";
+  let tagged: BulkTagged | undefined;
   const given: (typeof items.$inferSelect)[] = [];
   const touched: number[] = [];
   try {
     await withProject(db, project.id, async (tx) => {
+      // The tag must be this project's (RLS hides others): an unknown id fails the whole batch before anything moves.
+      const tag = tagOp ? await tagById(tx, user, tagOp[2]!) : null;
+      if (tag) tagged = { name: tag.name, on: tagOp![1]!.toLowerCase() === "add", n: 0, full: 0 };
       for (const id of ids) {
         let item = await tx.query.items.findFirst({ where: eq(items.id, id) });
         if (!item || item.deletedAt || item.mergedIntoId) continue;
@@ -189,13 +201,18 @@ export async function bulkUpdate(slug: string, form: FormData): Promise<{ change
           const a = await assignItem(tx, project, user, item, assignee === "none" ? null : assignee, { notify: false });
           if (a) { did = true; given.push(a); }
         }
+        if (tag && tagged) {
+          const r = await toggleItemTag(tx, project, user, item, tag.id, tagged.on);
+          if (r === "full") tagged.full++;
+          else if (r) { tagged.n++; did = true; }
+        }
         if (did) { changed++; touched.push(item.number); }
       }
       // One e-mail to the colleague for the whole batch, not one per item.
       if (assignee && assignee !== "none" && assignee !== user.id) await notifyAssigned(tx, project, given, assignee, user.name);
       if (touched.length) {
         const to = assignee === "none" ? "—" : assignee ? (await tx.query.users.findFirst({ where: eq(schema.users.id, assignee) }))?.name ?? "" : "";
-        bulkDetail = [touched.map((n) => `#${n}`).join(" "), status && `→ ${stopLabel(locale, status, project)}`, assignee && `· ${translator(locale, "board")("bulk.assignee")}: ${to}`].filter(Boolean).join(" ");
+        bulkDetail = [touched.map((n) => `#${n}`).join(" "), status && `→ ${stopLabel(locale, status, project)}`, assignee && `· ${translator(locale, "board")("bulk.assignee")}: ${to}`, tagged && `· ${tagged.on ? "+" : "−"}${translator(locale, "board")("bulk.tag")}: ${tagged.name}`].filter(Boolean).join(" ");
       }
     });
   } catch (e) {
@@ -205,10 +222,57 @@ export async function bulkUpdate(slug: string, form: FormData): Promise<{ change
   // A lead can see who moved what in bulk (console Activity); single moves are in each item's history.
   if (bulkDetail) await logActivity({ workspaceId: project.workspaceId, projectId: project.id, actor: who(user), action: "triage.bulk", detail: bulkDetail.slice(0, 500) });
   revalidatePath(`/${slug}`, "layout");
-  return { changed };
+  return { changed, tagged };
+}
+
+/**
+ * Team: how many status e-mails bulkUpdate would send for these items moved to `status` (one per person
+ * per item that actually moves; the bulk bar shows it before the team applies the change).
+ */
+export async function bulkMailCount(slug: string, ids: string[], status: string): Promise<number> {
+  const { project, user, isTeam } = await requireUser(slug);
+  if (!isTeam || !status) return 0;
+  const list = [...new Set(ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 100);
+  if (list.length === 0) return 0;
+  return withProject(db, project.id, async (tx) => {
+    let n = 0;
+    for (const id of list) {
+      const item = await tx.query.items.findFirst({ where: eq(items.id, id) });
+      if (!item || item.deletedAt || item.mergedIntoId || !(ITEM_STATUSES[item.kind] as readonly string[]).includes(status)) continue;
+      n += audienceSize(await statusAudience(tx, item, user.id, status));
+    }
+    return n;
+  });
 }
 
 /** Team: mark this item as a duplicate of #target. */
+/**
+ * Team: publish a bug as a known issue (or update its public title and note), or take it off the list
+ * (`hide`). Reporters see only these two fields (lib/known-issues.ts).
+ */
+export async function setKnownIssue(slug: string, itemId: string, _prev: FormState, form: FormData): Promise<FormState & { saved?: number }> {
+  const { project, isTeam, user, locale, t } = await requireUser(slug);
+  if (!isTeam) return { error: t("known.team") };
+  const hide = str(form, "hide") === "1";
+  let detail = "";
+  try {
+    await withProject(db, project.id, async (tx) => {
+      const item = await tx.query.items.findFirst({ where: eq(items.id, itemId) });
+      if (!item || item.kind !== "bug") throw new DomainError(t("itemMissing"));
+      if (hide) await unpublishKnown(tx, item);
+      else await publishKnown(tx, item, { title: str(form, "title"), body: String(form.get("body") ?? "") });
+      detail = `#${item.number}`;
+    });
+  } catch (e) {
+    if (e instanceof KnownIssueError) return { error: t(`known.${e.message as "kind" | "state" | "title" | "body"}`) };
+    if (e instanceof DomainError) return { error: e.text(locale) };
+    throw e;
+  }
+  await logActivity({ workspaceId: project.workspaceId, projectId: project.id, actor: who(user), action: hide ? "triage.known_hidden" : "triage.known_published", detail });
+  revalidatePath(`/${slug}`, "layout");
+  return { saved: Date.now() };
+}
+
 export async function mergeInto(slug: string, itemId: string, _prev: FormState, form: FormData): Promise<FormState> {
   const { project, isTeam, user, locale, t } = await requireUser(slug);
   if (!isTeam) return { error: t("mergeTeamOnly") };
@@ -240,7 +304,7 @@ export async function mergeInto(slug: string, itemId: string, _prev: FormState, 
 export async function attachToIdea(slug: string, number: number, _prev: FormState, form: FormData): Promise<FormState> {
   const { project, user, locale, t } = await requireUser(slug);
   if (str(form, HONEYPOT)) return {};
-  if (!allow("comment", user.id) || !allow("commentBurst", user.id) || !allow("vote", user.id)) return { error: new RateLimitError(locale).message };
+  if (!allow("comment", user.id) || !allow("commentBurst", user.id) || !allow("vote", user.id)) return { error: new RateLimitError(locale, waitFor(["comment", user.id], ["commentBurst", user.id], ["vote", user.id])).message };
   let queued = false;
   try {
     queued = await withProject(db, project.id, async (tx) => {

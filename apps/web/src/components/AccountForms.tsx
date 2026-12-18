@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
@@ -17,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   deleteAccountAction, deleteWorkspaceAction, inviteAction, renameAction, requestEmailChangeAction, type FormState, renameWorkspaceAction } from "@/lib/account-actions";
 import { signOutApp } from "@/lib/app-actions";
+import { TypeToConfirmDialog } from "@/components/ozvi/TypeToConfirmDialog";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -60,12 +62,14 @@ function Submit({ children, busy, ...props }: React.ComponentProps<typeof Button
 }
 
 /** A button that asks before running a destructive server action (bound on the server). */
-export function ConfirmAction({ action, label, title, description, confirm }: {
-  action: () => Promise<void>; label: string; title: string; description: React.ReactNode; confirm: string;
+/** `done`: a toast once the action went through (when it stays on the page instead of redirecting). */
+export function ConfirmAction({ action, label, title, description, confirm, done }: {
+  action: () => Promise<void>; label: string; title: string; description: React.ReactNode; confirm: string; done?: string;
 }) {
   const t = useTranslations("account.forms");
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive">{label}</Button>
       </DialogTrigger>
@@ -74,7 +78,7 @@ export function ConfirmAction({ action, label, title, description, confirm }: {
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <form action={action}>
+        <form action={async () => { await action(); setOpen(false); if (done) toast.success(done); }}>
           <DialogFooter>
             <DialogClose asChild><Button type="button" variant="outline">{t("keep")}</Button></DialogClose>
             <Submit variant="destructive" busy={t("working")}>{confirm}</Submit>
@@ -86,11 +90,11 @@ export function ConfirmAction({ action, label, title, description, confirm }: {
 }
 
 /** Role select + save for one member (owners only). */
-export function RoleForm({ action, role, email }: { action: (form: FormData) => Promise<void>; role: string; email: string }) {
+export function RoleForm({ action, role, email, done }: { action: (form: FormData) => Promise<void>; role: string; email: string; done?: string }) {
   const [value, setValue] = useState(role);
   const t = useTranslations("account.forms");
   return (
-    <form action={action} className="flex items-center gap-2">
+    <form action={async (f) => { await action(f); if (done) toast.success(done); }} className="flex items-center gap-2">
       <Select name="role" value={value} onValueChange={setValue}>
         <SelectTrigger size="sm" className="w-[112px] bg-surface" aria-label={t("roleOf", { email })}><SelectValue /></SelectTrigger>
         <SelectContent>
@@ -153,29 +157,17 @@ export function WorkspaceNameForm({ workspaceId, name }: { workspaceId: string; 
   );
 }
 
-/** Deleting a workspace: typed name, destructive button; blocked while a paid subscription runs. */
+/** Deleting a workspace: the same typed-name dialog as deleting a project; blocked while a paid subscription runs. */
 export function DeleteWorkspaceForm({ workspaceId, name, blocked }: { workspaceId: string; name: string; blocked: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>((p, f) => deleteWorkspaceAction(workspaceId, p, f), {});
-  const [typed, setTyped] = useState("");
   const t = useTranslations("console.settings");
-  const match = typed.replace(/\s+/g, " ").trim() === name;
   return (
-    <form action={action} className="grid gap-3 p-4 sm:p-5">
+    <div className="grid gap-3 p-4 sm:p-5">
       <p className="max-w-[64ch] text-[14px] leading-relaxed text-muted-foreground">{blocked ? t("deleteBlocked") : t("deleteText")}</p>
-      <div className="grid gap-2">
-        <Label htmlFor="ws-confirm" className={cn(labelCls, "block leading-snug")}>
-          {t("deleteConfirm")} <code className="rounded bg-muted px-1 py-0.5 font-mono text-[13px] font-medium break-all">{name}</code>
-        </Label>
-        <Input id="ws-confirm" name="confirm" autoComplete="off" spellCheck={false} disabled={blocked} value={typed}
-          onChange={(e) => setTyped(e.target.value)} className="h-10 bg-surface sm:max-w-sm" />
-      </div>
-      <Status state={state} />
-      <div>
-        <Button type="submit" variant="destructive" disabled={pending || blocked || !match} aria-busy={pending || undefined}>
-          {pending ? t("deleting") : t("deleteButton")}
-        </Button>
-      </div>
-    </form>
+      <TypeToConfirmDialog inputId="ws-confirm" trigger={t("deleteOpen")} title={t("deleteTitle", { name })} text={t("deleteText")}
+        typeLabel={t("deleteConfirm")} expected={name} keep={t("deleteKeep")} confirm={t("deleteButton")} confirming={t("deleting")}
+        action={action} pending={pending} error={<Status state={state} />} disabled={blocked} />
+    </div>
   );
 }
 

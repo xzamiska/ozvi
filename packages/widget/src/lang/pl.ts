@@ -15,7 +15,7 @@ registerPack({
     del: "Usuń: ", attach: "Dołącz plik", sending: "Wysyłanie…",
     note: "Dołączymy adres strony, wersję aplikacji, przeglądarkę i ostatnie błędy z konsoli. Zgłoszenie widzisz tylko ty i zespół.", ann: "Zaznacz", annFail: "Nie udało się wczytać edytora.",
     tech: "Dołącz dziennik żądań i ostatnie kroki", techSub: "Bez zawartości pól; wrażliwe dane są maskowane. Widzi to tylko zespół.",
-    tag: "Zgłoszenie błędu", route: "Ścieżka zgłoszenia", stops: ["Przyjęte", "Potwierdzone", "W realizacji", "Naprawione"],
+    tag: "Zgłoszenie błędu", route: "Ścieżka zgłoszenia", stops: ["Przyjęte", "Potwierdzone", "W realizacji", "Naprawione", "Zweryfikowane"],
     sent: "Mamy twoje zgłoszenie. Widzisz je tylko ty i zespół. Na każdym etapie dostaniesz e-mail, a po poprawce jednym kliknięciem potwierdzisz, czy działa.",
     view: "Zobacz zgłoszenie", files: "Niektórych plików nie dodano: maks. 10 MB, tylko obrazy, PDF lub tekst.",
     queued: "Czeka na zatwierdzenie", queuedText: "Zespół zatwierdza wpisy od osób spoza zespołu przed publikacją. Na razie widzisz go tylko ty; po zatwierdzeniu zobaczą go wszyscy. Jeśli zespół go nie opublikuje, napiszemy ci dlaczego.",

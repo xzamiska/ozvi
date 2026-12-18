@@ -117,14 +117,15 @@ export async function exportItems(tx: Tx, f: ListFilter, locale: Locale, d: Deli
   const header = [t("col.number"), t("col.title"), t("col.body"), t("col.stage"), t("col.subStatus"), t("col.statusKey"),
     ...(idea ? [t("col.voters"), t("col.weighted")] : [t("col.fixedIn")]), t("col.comments"), t("col.tags"),
     t("col.author"), t("col.authorEmail"), t("col.company"), t("col.plan"), t("col.mrr"), t("col.currency"),
-    ...(idea ? [t("col.companies"), t("col.demandMrr")] : []), t("col.pending"), t("col.created"), t("col.updated"), t("col.url")];
+    // Demand: an idea's askers, a bug's affected customers (reporter + merged reporters), as on the list rows.
+    ...(idea ? [t("col.companies"), t("col.demandMrr")] : [t("col.affectedCompanies"), t("col.affectedMrr")]), t("col.pending"), t("col.created"), t("col.updated"), t("col.url")];
   const out = rows.map((r) => {
     const c = readCustomer(r.authorTraits);
     const dm = demand.get(r.id);
     return [r.number, r.title, r.body, stopLabel(locale, r.status, board), subLabel(r.sub, locale), r.status,
       ...(idea ? [r.voters, r.voteCount] : [r.fixedInVersion ?? ""]), r.comments, r.tagNames ?? "",
       r.authorName ?? "", r.authorEmail ?? "", c.company ?? "", c.plan ?? "", csvMoney(c.mrr, d), c.mrr != null ? c.currency : "",
-      ...(idea ? [dm?.companies ?? 0, (dm?.mrr ?? []).map((m) => `${csvMoney(m.cents, d)} ${m.currency}`).join(" + ")] : []),
+      dm?.companies ?? 0, (dm?.mrr ?? []).map((m) => `${csvMoney(m.cents, d)} ${m.currency}`).join(" + "),
       r.pending ? t("yes") : "", csvDate(r.createdAt), csvDate(r.updatedAt), itemUrl(r.number)] as Cell[];
   });
   return { header, rows: out };

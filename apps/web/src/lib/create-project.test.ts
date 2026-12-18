@@ -62,7 +62,7 @@ describe.skipIf(!up)("createProject", () => {
     // More failures than the hourly limit: a taken slug, a reserved slug, a too short name.
     for (let i = 0; i < LIMITS.signup.max; i++) {
       expect((await createProject({}, form({ name: "Again", slug: taken }))).error).toMatch(/^slugTaken/);
-      expect((await createProject({}, form({ name: "Reserved", slug: "admin" }))).error).toBe("slugInvalid");
+      expect((await createProject({}, form({ name: "Reserved", slug: "admin" }))).error).toBe(`slugReserved {"slug":"admin"}`);
       expect((await createProject({}, form({ name: "x", slug: `cp-short-${run}` }))).error).toBe("nameLength");
     }
     const next = `cp-next-${run}`;

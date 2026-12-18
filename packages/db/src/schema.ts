@@ -4,7 +4,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * Tenancy: workspace (who pays) → project (one board + widget, e.g. "Billiwo") → everything else.
+ * Tenancy: workspace (who pays) → project (one board + widget, e.g. "Acme") → everything else.
  * Every tenant table carries project_id so row-level security can be added with one policy shape (ADR-0004).
  */
 
@@ -55,7 +55,7 @@ export const workspaces = pgTable("workspaces", {
 export const projects = pgTable("projects", {
   id: id(),
   workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
-  /** Globally unique: URLs (/billiwo) and session cookies (ozvi_billiwo) are keyed by slug alone. */
+  /** Globally unique: URLs (/acme) and session cookies (ozvi_acme) are keyed by slug alone. */
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   /** Validated by @ozvi/theme before write. */
@@ -83,7 +83,7 @@ export const projects = pgTable("projects", {
   loginUrl: text("login_url"),
   /** SSO signing secret, AES-256-GCM encrypted with OZVI_SECRET_KEY (see crypto.ts). */
   ssoSecretEnc: text("sso_secret_enc"),
-  /** Origins allowed to call the widget API (CORS), e.g. https://app.billiwo.com */
+  /** Origins allowed to call the widget API (CORS), e.g. https://app.example.com */
   allowedOrigins: text("allowed_origins").array().notNull().default(sql`'{}'::text[]`),
   /** Last issued item number; bumped atomically with UPDATE … RETURNING. */
   itemSeq: integer("item_seq").notNull().default(0),
@@ -142,6 +142,13 @@ export const users = pgTable("users", {
   /** Ownership of `email` proven: e-mail sign-in and console hand-off always; SSO when the app says so (emailVerified). Only verified e-mails join accounts. */
   emailVerified: boolean("email_verified").notNull().default(false),
   name: text("name"),
+  /**
+   * `name` came from the host app (SSO token / OIDC claims) or, for team accounts, from the Ozvi console account.
+   * Then that source is authoritative: it overwrites the name on every sign-in and "My data" shows it read-only.
+   * False = the person set the name themselves on the board (or has none); sign-ins without a name keep it.
+   * Rules in apps/web/src/lib/display-name.ts.
+   */
+  nameFromApp: boolean("name_from_app").notNull().default(false),
   avatarUrl: text("avatar_url"),
   traits: jsonb("traits").notNull().default({}),
   role: userRole("role").notNull().default("member"),
@@ -198,6 +205,13 @@ export const items = pgTable("items", {
   deleteReason: text("delete_reason"),
   /** Where the post came from (provenance for agents): board, widget, mcp, import, api. */
   source: text("source").notNull().default("board"),
+  /**
+   * Known issue (bugs, ADR-0015 phase 3): published by the team with a title and note a person wrote or
+   * approved. Reporters see and match only these two fields, never the report's own text, files or context.
+   */
+  knownTitle: text("known_title"),
+  knownBody: text("known_body"),
+  knownAt: timestamp("known_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
@@ -206,6 +220,8 @@ export const items = pgTable("items", {
   index("items_board").on(t.projectId, t.kind, t.status, t.voteCount),
   index("items_assignee").on(t.projectId, t.assigneeId),
   check("items_title_len", sql`char_length(${t.title}) between 1 and 200`),
+  check("items_known_issue", sql`${t.knownAt} is null or (${t.kind} = 'bug' and char_length(${t.knownTitle}) between 3 and 200)`),
+  index("items_known").on(t.projectId).where(sql`${t.knownAt} is not null`),
 ]);
 
 /**
@@ -312,13 +328,14 @@ export const itemProofs = pgTable("item_proofs", {
 }, (t) => [uniqueIndex("item_proofs_url").on(t.itemId, t.kind, t.url), check("item_proofs_kind", sql`${t.kind} in ('pr', 'preview')`)]);
 
 /** What duplicate_stats counts (ADR-0015 measurement). */
-export const DUPLICATE_EVENTS = ["attached", "created_anyway", "said_different", "merged_later", "split"] as const;
+export const DUPLICATE_EVENTS = ["attached", "created_anyway", "said_different", "merged_later", "split", "joined_known"] as const;
 
 /**
  * Daily counters for duplicates before they happen (ADR-0015): only numbers per board and day (UTC), never who.
  * attached = a draft became a vote + comment on an existing idea; created_anyway = an idea created although
  * similar ones were shown; said_different = …after the author was asked about a strong match; merged_later =
- * such an idea merged by the team; split = a merge undone ("Oddeliť").
+ * such an idea merged by the team; split = a merge undone ("Oddeliť"); joined_known = a bug reported as
+ * "Mám ten istý problém" on a known issue.
  */
 export const duplicateStats = pgTable("duplicate_stats", {
   projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
@@ -327,7 +344,7 @@ export const duplicateStats = pgTable("duplicate_stats", {
   n: integer("n").notNull().default(0),
 }, (t) => [
   primaryKey({ columns: [t.projectId, t.day, t.kind] }),
-  check("duplicate_stats_kind", sql`${t.kind} in ('attached', 'created_anyway', 'said_different', 'merged_later', 'split')`),
+  check("duplicate_stats_kind", sql`${t.kind} in ('attached', 'created_anyway', 'said_different', 'merged_later', 'split', 'joined_known')`),
 ]);
 
 export const votes = pgTable("votes", {
@@ -405,6 +422,39 @@ export const emails = pgTable("emails", {
 }, (t) => [
   index("emails_queue").on(t.status, t.sendAfter),
   index("emails_quota").on(t.projectId, t.sentAt),
+]);
+
+/**
+ * The outbox (ADR-0007) for mail that belongs to a workspace or an account rather than to one board's notifications:
+ * billing notices to a workspace's owners (queued, sent by the worker with retries), and invitations and sign-in codes
+ * (sent at once, only logged here so the console's Delivery log shows them). Never counted against the plan's e-mail
+ * quota and never digested: a failed payment notice must not wait for tomorrow's summary.
+ * Mails with a secret (sign-in codes and links, invitation links) are stored without their body, and a sign-in code's
+ * subject without the code: everyone in the workspace can read the Delivery log.
+ */
+export const accountEmails = pgTable("account_emails", {
+  id: id(),
+  /** The workspace the mail is about; null for an account's own console sign-in (the log scopes those by recipient). */
+  workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+  /** The board, for a board's sign-in code (labels the row in the log). Not a tenant row: no RLS (packages/db rls.test.ts). */
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  to: text("to").notNull(),
+  kind: text("kind").notNull(),
+  subject: text("subject").notNull(),
+  html: text("html").notNull().default(""),
+  text: text("text").notNull().default(""),
+  status: emailStatus("status").notNull().default("queued"),
+  attempts: smallint("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  sendAfter: timestamp("send_after", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  /** One mail per cause and recipient (e.g. "creem:<event id>:<account id>"): a repeated webhook inserts nothing. */
+  dedupeKey: text("dedupe_key").unique(),
+  createdAt: createdAt(),
+}, (t) => [
+  index("account_emails_queue").on(t.status, t.sendAfter),
+  index("account_emails_workspace").on(t.workspaceId, t.createdAt),
+  index("account_emails_to").on(t.to, t.createdAt),
 ]);
 
 /**
@@ -697,7 +747,9 @@ export const importRecords = pgTable("import_records", {
   sourceId: text("source_id").notNull(),
   targetId: text("target_id").notNull(),
   createdAt: createdAt(),
-}, (t) => [uniqueIndex("import_records_source").on(t.projectId, t.source, t.sourceType, t.sourceId), index("import_records_run").on(t.runId)]);
+}, (t) => [uniqueIndex("import_records_source").on(t.projectId, t.source, t.sourceType, t.sourceId), index("import_records_run").on(t.runId),
+  // "Bez odpovede" looks up when an imported item came in (lib/unanswered.ts).
+  index("import_records_target").on(t.targetId)]);
 
 /**
  * Anonymous usage counts that self-hosted servers send to the cloud only after their operator opted in

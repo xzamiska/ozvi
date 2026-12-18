@@ -81,7 +81,7 @@ export function VoteButton({ slug, itemId, count, voters, voted, weight, login, 
     }
     return login
       ? <a className={cls} href={login} aria-label={label} title={t("signIn")}>{inner}</a>
-      : <span className={cls} aria-label={label} title={t("signedInOnly")}>{inner}</span>;
+      : <span role="img" className={cls} aria-label={label} title={t("signedInOnly")}>{inner}</span>;
   }
 
   function vote(w: number) {

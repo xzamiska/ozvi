@@ -15,6 +15,7 @@ import { logActivity, who } from "./activity";
 import { consumeEmailChange, EMAIL, issueEmailChange, LoginError, normalizeEmail } from "./email-login";
 import { publicUrl } from "./email/url";
 import { LANDING_PATH } from "./seo";
+import { typedMatches } from "./confirm-text";
 import { allow } from "./ratelimit";
 import {
   acceptInvite, applyEmailChange, deleteAccount, deleteWorkspace, invite, removeMember, requireOwner, revokeInvite, setRole, signOutEverywhere,
@@ -102,7 +103,9 @@ export async function removeMemberAction(workspaceId: string, accountId: string)
     if (e instanceof WorkspaceError) redirect(`/app/w/${workspaceId}/people?e=${code(e)}`);
     throw e;
   }
-  redirect(accountId === account.id ? "/app" : `/app/w/${workspaceId}/people`);
+  // The person who left lands in another workspace, told so; the owner stays on People (the form shows a toast).
+  if (accountId === account.id) redirect("/app?left=1");
+  revalidatePath(`/app/w/${workspaceId}`, "layout");
 }
 
 export async function setRoleAction(workspaceId: string, accountId: string, form: FormData) {
@@ -112,7 +115,7 @@ export async function setRoleAction(workspaceId: string, accountId: string, form
     if (e instanceof WorkspaceError) redirect(`/app/w/${workspaceId}/people?e=${code(e)}`);
     throw e;
   }
-  redirect(`/app/w/${workspaceId}/people`);
+  revalidatePath(`/app/w/${workspaceId}`, "layout");
 }
 
 export async function acceptInviteAction(token: string) {
@@ -176,6 +179,8 @@ export async function confirmEmailChangeAction(token: string) {
     if (e instanceof WorkspaceError) redirect("/app/account?e=taken");
     throw e;
   }
+  // The header's account menu (layout) shows the address too; without this it keeps the old one.
+  revalidatePath("/app", "layout");
   redirect("/app/account?changed=1");
 }
 
@@ -187,7 +192,7 @@ export async function deleteWorkspaceAction(workspaceId: string, _: FormState, f
   if (!UUID.test(workspaceId)) return { error: new WorkspaceError("no_workspace").text(locale) };
   const [ws] = await db.select({ name: schema.workspaces.name }).from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId));
   if (!ws) return { error: new WorkspaceError("no_workspace").text(locale) };
-  if (String(form.get("confirm") ?? "").replace(/\s+/g, " ").trim() !== ws.name) return { error: t("deleteTypeName") };
+  if (!typedMatches(String(form.get("confirm") ?? ""), ws.name)) return { error: t("deleteTypeName") };
   try { await deleteWorkspace(account, workspaceId); } catch (e) {
     if (e instanceof WorkspaceError) return { error: e.text(locale) };
     throw e;
@@ -200,7 +205,7 @@ export async function signOutEverywhereAction() {
   const account = await me();
   await signOutEverywhere(account.id);
   (await cookies()).set({ name: APP_COOKIE, value: "", path: "/app", maxAge: 0 });
-  redirect("/app/login");
+  redirect("/app/login?signedOut=1");
 }
 
 export async function deleteAccountAction(_: FormState, form: FormData): Promise<FormState> {

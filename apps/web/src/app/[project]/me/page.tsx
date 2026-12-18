@@ -2,7 +2,7 @@ import { Download } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { redirect } from "next/navigation";
 import { Page, PageHead, Panel } from "@/components/ozvi/page";
-import { EraseMeForm } from "@/components/PrivacyForms";
+import { BoardNameForm, EraseMeForm } from "@/components/PrivacyForms";
 import { SettingsSection } from "@/components/settings-base";
 import { Button } from "@/components/ui/button";
 import { getCtx } from "@/lib/project";
@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 import { setEmails, setTeamMail } from "@/lib/privacy-actions";
 import { TeamMailForm } from "@/components/TeamMailForm";
 import { boardTitle } from "@/lib/board-meta";
+import { dailySummaryAt } from "@/lib/email/pace";
 
 export const generateMetadata = boardTitle("board.me");
 
@@ -19,6 +20,9 @@ export default async function Me({ params }: { params: Promise<{ project: string
   if (!user) redirect(`/${slug}`);
   const t = await getTranslations("board.me");
   const tb = await getTranslations("board");
+  const team = user.role === "team" || user.role === "admin";
+  // A team account from the Ozvi console (`email:` id) takes its name from the console account, others from the host app.
+  const nameSource = user.externalId.startsWith("email:") && team ? t("nameFromConsole") : t("nameFromApp", { app: project.name });
   return (
     <Page>
       <PageHead
@@ -27,15 +31,23 @@ export default async function Me({ params }: { params: Promise<{ project: string
       />
       <div className="grid max-w-[720px] gap-14">
         <SettingsSection id="ucet" title={t("account")} text={user.name ? t("accountNamed") : t("accountUnnamed", { shown: user.role === "member" ? tb("user") : tb("teamMember") })}>
-          <Panel className="flex items-center gap-4 p-5 sm:p-6">
-            <Avatar name={user.name ?? user.email} url={user.avatarUrl} size={40} />
-            <div className="min-w-0">
-              <p className="truncate text-[14.5px] font-semibold">{user.name ?? t("noName")}</p>
-              {user.email && <p className="truncate text-[13.5px] text-muted-foreground">{user.email}</p>}
+          <Panel className="grid gap-5 p-5 sm:p-6">
+            <div className="flex items-center gap-4">
+              <Avatar name={user.name ?? user.email} url={user.avatarUrl} size={40} />
+              <div className="min-w-0">
+                <p className="truncate text-[14.5px] font-semibold">{user.name ?? t("noName")}</p>
+                {/* Only the person sees their own address here; others never do (lib/display-name.ts). */}
+                {user.email && <p className="truncate text-[13.5px] text-muted-foreground">{user.email}</p>}
+              </div>
+            </div>
+            <div className="border-t border-border pt-5">
+              {user.nameFromApp
+                ? <p className="text-[13.5px] text-muted-foreground">{nameSource}</p>
+                : <BoardNameForm slug={slug} name={user.name ?? ""} />}
             </div>
           </Panel>
         </SettingsSection>
-        <SettingsSection id="emaily" title={t("emails")} text={t("emailsText")}>
+        <SettingsSection id="emaily" title={team ? t("emailsTeam") : t("emails")} text={team ? t("emailsTeamText") : t("emailsText")}>
           <Panel className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
             <p className="text-[14.5px]">
               {!user.email ? <span className="text-muted-foreground">{t("noEmail")}</span>
@@ -49,9 +61,9 @@ export default async function Me({ params }: { params: Promise<{ project: string
             )}
           </Panel>
         </SettingsSection>
-        {(user.role === "team" || user.role === "admin") && user.email && (
+        {team && user.email && (
           <SettingsSection id="emaily-timu" title={t("teamMail")} text={t("teamMailText")}>
-            <TeamMailForm action={setTeamMail.bind(null, slug)} prefs={user.teamMail ?? {}} off={user.emailOptOut} />
+            <TeamMailForm action={setTeamMail.bind(null, slug)} prefs={user.teamMail ?? {}} off={user.emailOptOut} dailyAt={dailySummaryAt(locale)} />
           </SettingsSection>
         )}
         <SettingsSection id="stiahnut" title={t("download")} text={t("downloadText")}>

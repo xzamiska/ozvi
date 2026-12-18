@@ -50,7 +50,7 @@ stays internal. The customer is matched by e-mail to a known board user; an unkn
 (`trust: anonymous`, opted out of all e-mails). Approval is logged in the activity log under the approving team member.
 
 ```sh
-claude mcp add --transport http ozvi https://feedback.billiwo.com/billiwo/mcp --header "Authorization: Bearer ozvi_pat_…"
+claude mcp add --transport http ozvi https://feedback.example.com/acme/mcp --header "Authorization: Bearer ozvi_pat_…"
 # optional: --header "X-Ozvi-Lockdown: 1"
 ```
 

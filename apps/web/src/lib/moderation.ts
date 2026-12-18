@@ -2,7 +2,7 @@ import { schema, type Tx } from "@ozvi/db";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { assertCanParticipate, fail, type Item } from "./domain";
 import { emit } from "./events";
-import { notifyComment, notifyRejected } from "./email/notify";
+import { notifyApproved, notifyComment, notifyRejected } from "./email/notify";
 import { canDeleteComment, canEditComment, canEditPost, commentNeedsApproval, isTeam } from "./moderation-rules";
 import type { Project, User } from "./project";
 
@@ -58,7 +58,7 @@ export async function restoreItem(tx: Tx, actor: User, item: Item): Promise<Item
   return updated!;
 }
 
-/** Team: publish a queued idea. Webhooks hear about it only now (item.created); the team was e-mailed at submit. */
+/** Team: publish a queued idea. Webhooks hear about it only now (item.created); the team was e-mailed at submit, the author is now. */
 export async function approveItem(tx: Tx, project: Project, actor: User, item: Item): Promise<Item> {
   if (!isTeam(actor)) throw fail((t) => t("teamOnly"));
   if (item.deletedAt) throw fail((t) => t("deleted"));
@@ -67,6 +67,7 @@ export async function approveItem(tx: Tx, project: Project, actor: User, item: I
     .where(eq(items.id, item.id)).returning();
   const [author] = item.authorId ? await tx.select({ name: users.name }).from(users).where(eq(users.id, item.authorId)) : [];
   await emit(tx, project, "item.created", { item: updated!, actorName: author?.name ?? null });
+  await notifyApproved(tx, project, updated!, actor.id);
   return updated!;
 }
 

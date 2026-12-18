@@ -14,6 +14,7 @@ import { renderMail, type Mail } from "./render";
 import { isPace, summaryAt, SUMMARY_KINDS } from "./pace";
 import { unsubscribeUrl } from "./unsubscribe";
 import { projectOrigin } from "./url";
+import { publicName } from "../display-name";
 
 /**
  * Enqueue notifications inside the same transaction as the change that caused them,
@@ -184,6 +185,36 @@ export async function notifyStatusChange(tx: Tx, project: Project, item: Item, a
   await enqueue(tx, project, "idea_status", recipients, (t, l) => ({ ...statusMails.idea(t, l, item, url, project, proof), ...said }), post);
 }
 
+/** Who a status move e-mails, by role (each person once): the preview before the team moves an item. */
+export interface StatusAudience { author: number; commenters: number; duplicates: number }
+export const audienceSize = (a: StatusAudience) => a.author + a.commenters + a.duplicates;
+
+/**
+ * The people notifyStatusChange would e-mail if `actorId` moved `item` to `to`: the author, public commenters,
+ * authors of duplicates merged into it (an idea's always; a bug's only when it becomes fixed). Without an e-mail
+ * or opted out = no mail, so not counted. Each person is counted once, under the first role that fits.
+ */
+export async function statusAudience(tx: Tx, item: Item, actorId: string, to: string): Promise<StatusAudience> {
+  const none = { author: 0, commenters: 0, duplicates: 0 };
+  if (item.deletedAt || to === item.status) return none;
+  const dupAuthors = (await tx.select({ id: items.authorId }).from(items)
+    .where(and(eq(items.mergedIntoId, item.id), isNotNull(items.authorId), isNull(items.deletedAt)))).map((d) => d.id!);
+  const ids = new Set(await followers(tx, item));
+  if (item.kind === "bug" && to === "fixed") for (const id of dupAuthors) ids.add(id);
+  ids.delete(actorId);
+  if (ids.size === 0) return none;
+  const mailable = await tx.select({ id: users.id }).from(users)
+    .where(and(inArray(users.id, [...ids]), isNotNull(users.email), eq(users.emailOptOut, false)));
+  const dups = new Set(dupAuthors);
+  const out = { ...none };
+  for (const { id } of mailable) {
+    if (id === item.authorId) out.author++;
+    else if (dups.has(id)) out.duplicates++;
+    else out.commenters++;
+  }
+  return out;
+}
+
 const quoteBase = (p: Project) => ({ origin: projectOrigin(p), slug: p.slug });
 
 /**
@@ -254,10 +285,12 @@ export async function notifyComment(
   const internal = c.audience === "internal";
   const queued = c.audience === "queued";
   // Nameless author: the same label the board shows ("Team member" / "User"), never "Someone".
-  const role = c.authorName ? null : (await tx.select({ role: users.role }).from(users).where(eq(users.id, c.authorId)))[0]?.role;
+  // An e-mail-like stored name (imports, older data) is no name: recipients are customers too.
+  const authorName = publicName(c.authorName);
+  const role = authorName ? null : (await tx.select({ role: users.role }).from(users).where(eq(users.id, c.authorId)))[0]?.role;
   const href = `${itemUrl(project, item)}${c.commentId ? `#c-${c.commentId}` : ""}`;
   await enqueue(tx, project, internal ? "comment_internal" : queued ? "comment_queued" : "comment", recipients, (t) => {
-    const who = c.authorName ?? (role === "team" || role === "admin" ? t("teamMember") : t("user"));
+    const who = authorName ?? (role === "team" || role === "admin" ? t("teamMember") : t("user"));
     const where = item.kind === "bug" ? t("onBug", { n: String(item.number) }) : t("onIdea");
     return {
       subject: `${internal ? t("internalNote") : queued ? t("commentQueued") : t("newComment")}: ${item.title}`,
@@ -288,6 +321,19 @@ export async function notifyRejected(tx: Tx, project: Project, item: Item, actor
   if (!item.authorId || item.authorId === actorId) return 0;
   const reason = item.deleteReason?.trim() || null;
   return enqueue(tx, project, "idea_rejected", [item.authorId], (t) => rejectionMail(t, item, reason, itemUrl(project, item)));
+}
+
+/** The team approved a queued idea: its author hears it is public now (rejection has its own e-mail). */
+export async function notifyApproved(tx: Tx, project: Project, item: Item, actorId: string) {
+  if (!item.authorId || item.authorId === actorId) return 0;
+  const url = itemUrl(project, item);
+  return enqueue(tx, project, "idea_approved", [item.authorId], (t) => ({
+    subject: t("approvedSubject", { title: item.title }),
+    summary: t("approvedSummary", { title: item.title }),
+    heading: t("approvedHeading"),
+    paragraphs: [t("approvedBody", { title: item.title })],
+    cta: { label: t("approvedCta"), href: url },
+  }));
 }
 
 /**
@@ -357,19 +403,28 @@ export const changelogMail = (t: EmailT, entry: { title: string; body: string; u
  * Who hears about each idea of a changelog entry: its voters, plus its authors and commenters (also of duplicates
  * merged into it), who follow it. The publisher never does.
  */
-async function changelogAudience(tx: Tx, ideas: Item[], actorId: string | null) {
+/**
+ * `told`: ideas that were already "Vydané" before the changelog. Their authors and commenters got the status
+ * e-mail then, so the changelog does not write to them about the same release again (voters still hear of it).
+ */
+async function changelogAudience(tx: Tx, ideas: Item[], actorId: string | null, told: ReadonlySet<string>) {
   const ids = ideas.map((i) => i.id);
   const voterRows = ids.length ? await tx.select({ userId: votes.userId, itemId: votes.itemId }).from(votes).where(inArray(votes.itemId, ids)) : [];
   const people = await participants(tx, ideas);
-  return [...voterRows.map((v) => ({ ...v, follows: false })), ...people.map((p) => ({ ...p, follows: true }))].filter((r) => r.userId !== actorId);
+  const heard = new Set(people.filter((p) => told.has(p.itemId)).map((p) => `${p.itemId}:${p.userId}`));
+  return [...voterRows.map((v) => ({ ...v, follows: false })), ...people.map((p) => ({ ...p, follows: true }))]
+    .filter((r) => r.userId !== actorId && !heard.has(`${r.itemId}:${r.userId}`));
 }
+
+/** Ideas already shipped (before publishing): their followers had the "Vydané" e-mail. */
+export const toldShipped = (ideas: Item[]) => new Set(ideas.filter((i) => i.status === "shipped").map((i) => i.id));
 
 /**
  * The people a changelog e-mail would reach, per idea (only those with an address who did not opt out): the
  * changelog form and the MCP preview count these, so the number shown before publishing is the one that goes out.
  */
 export async function changelogReach(tx: Tx, ideas: Item[], actorId: string | null): Promise<Map<string, string[]>> {
-  const rows = await changelogAudience(tx, ideas, actorId);
+  const rows = await changelogAudience(tx, ideas, actorId, toldShipped(ideas));
   const userIds = [...new Set(rows.map((r) => r.userId))];
   const mailable = new Set(userIds.length ? (await tx.select({ id: users.id }).from(users)
     .where(and(inArray(users.id, userIds), isNotNull(users.email), eq(users.emailOptOut, false)))).map((u) => u.id) : []);
@@ -383,12 +438,13 @@ export async function changelogReach(tx: Tx, ideas: Item[], actorId: string | nu
 
 export async function notifyChangelog(
   tx: Tx, project: Project, entry: { title: string; body: string; url: string }, ideas: Item[], actorId: string | null,
+  told: ReadonlySet<string> = toldShipped(ideas),
 ) {
   if (ideas.length === 0) return 0;
   const mine = new Map<string, Item[]>();
   // Authors and commenters follow their ideas; everyone else here only voted.
   const following = new Set<string>();
-  for (const r of await changelogAudience(tx, ideas, actorId)) {
+  for (const r of await changelogAudience(tx, ideas, actorId, told)) {
     const it = ideas.find((i) => i.id === r.itemId)!;
     const list = mine.get(r.userId) ?? [];
     if (!list.includes(it)) list.push(it);

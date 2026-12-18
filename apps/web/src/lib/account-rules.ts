@@ -1,3 +1,4 @@
+import { PRICES, type PaidPlan } from "@ozvi/db";
 import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
 
 export const admins = (env: Record<string, string | undefined> = process.env) =>
@@ -19,6 +20,11 @@ export const isAdminEmail = (email: string, env: Record<string, string | undefin
  * Where the console sign-in returns to (?next=, e.g. an e-mail change link opened while signed out): only a
  * path of the console itself, never another site or host.
  */
+/** A paid plan picked on the pricing table (?plan=), carried through sign-up and the first project to the plan page. */
+export function wantedPlan(v: unknown): PaidPlan | null {
+  return typeof v === "string" && Object.hasOwn(PRICES, v) ? (v as PaidPlan) : null;
+}
+
 export function safeAppNext(v: unknown): string | null {
   if (typeof v !== "string" || v.length > 1000) return null;
   return /^\/app(?:[/?#]|$)/.test(v) && !/[\\\s\u0000-\u001f]/.test(v) && !v.startsWith("/app/login") ? v : null;

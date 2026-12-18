@@ -61,9 +61,9 @@ characters. A token without `traits` keeps the stored data; an empty object `{}`
 
 | Action | URL |
 |---|---|
-| Ideas | `https://feedback.billiwo.com/billiwo/sso?token=…&return=/billiwo/ideas` |
-| Report a bug with context | `…/sso?token=…&return=/billiwo/new%3Fkind%3Dbug%26url%3D%2Finvoices%2F12%26v%3D2.15.0` |
-| My reports | `…/sso?token=…&return=/billiwo/bugs` |
+| Ideas | `https://feedback.example.com/acme/sso?token=…&return=/acme/ideas` |
+| Report a bug with context | `…/sso?token=…&return=/acme/new%3Fkind%3Dbug%26url%3D%2Finvoices%2F12%26v%3D2.15.0` |
+| My reports | `…/sso?token=…&return=/acme/bugs` |
 
 `return` must start with `/<project>/` and, after resolving `..` (also `%2e%2e`), must stay under `/<project>/`; anything else
 redirects to the board home `/<project>` (protection against open redirects).
@@ -71,8 +71,8 @@ redirects to the board home `/<project>` (protection against open redirects).
 ## 3. Returning after sign-in
 
 If the project has `login_url` set, a visitor who is not signed in gets a "Sign in" link to
-`<login_url>?ozvi_return=/billiwo/ideas`. After sign-in, your app redirects to
-`/billiwo/sso?token=…&return=<ozvi_return>`.
+`<login_url>?ozvi_return=/acme/ideas`. After sign-in, your app redirects to
+`/acme/sso?token=…&return=<ozvi_return>`.
 
 ## 4. Widget in the app: JavaScript API, roadmap and updates
 

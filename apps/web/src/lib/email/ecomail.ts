@@ -11,7 +11,7 @@ import type { Transporter } from "nodemailer";
 
 const ENDPOINT = "https://api2.ecomailapp.cz/transactional/send-message";
 
-/** '"Billiwo" <feedback@billiwo.com>' → { name, email } */
+/** '"Acme" <feedback@example.com>' → { name, email } */
 export function parseFrom(from: string): { name: string; email: string } {
   const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(from);
   return m ? { name: m[1]!.trim(), email: m[2]!.trim() } : { name: "", email: from.trim() };

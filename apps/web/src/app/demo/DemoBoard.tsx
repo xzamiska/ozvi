@@ -139,11 +139,13 @@ export function DemoBoard({ reports, sample, path, onClose }: { reports: SentRep
   const entry = page.entry ? sample.news.find((n) => n.v === page.entry) : undefined;
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="demo-board-h" className="fixed inset-0 z-[2147483000] grid bg-ink/40 p-2 backdrop-blur-sm sm:p-6">
+    // Above the widget (its host sits at z 2147483000 and comes later in the page), so the launcher never covers the
+    // board on a phone. On a phone the note goes under the title and the close button stays on the first row.
+    <div role="dialog" aria-modal="true" aria-labelledby="demo-board-h" className="fixed inset-0 z-[2147483001] grid bg-ink/40 p-2 backdrop-blur-sm sm:p-6">
       <div ref={box} tabIndex={-1} className="mx-auto flex h-full w-full max-w-[1200px] flex-col overflow-hidden rounded-2xl border bg-surface shadow-2xl outline-none">
         <div className="flex flex-wrap items-center gap-3 border-b px-4 py-2.5">
           <h2 id="demo-board-h" className="text-[14.5px] font-semibold">{t("board.title")}</h2>
-          <span className="text-[13px] text-muted-foreground">{t("board.note")}</span>
+          <span className="order-last basis-full text-[12.5px] text-muted-foreground sm:order-none sm:basis-auto sm:text-[13px]">{t("board.note")}</span>
           <button type="button" onClick={onClose} aria-label={t("board.close")} className="ml-auto grid size-8 place-items-center rounded-md hover:bg-wash"><X className="size-4" /></button>
         </div>
 
