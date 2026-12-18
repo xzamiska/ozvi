@@ -119,6 +119,8 @@ test.describe("console sign-in and first project", () => {
     const drawer = page.getByRole("dialog", { name: "Menu konzoly" });
     const link = drawer.getByRole("link", { name: new RegExp(name) });
     await expect(link).toHaveAttribute("title", name);
+    // Measure the drawer once it has slid in: mid-animation it is only partly on screen (slow CI runners).
+    await drawer.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
     const [box, inner] = [await drawer.boundingBox(), await link.boundingBox()];
     expect(inner!.x + inner!.width).toBeLessThanOrEqual(box!.x + box!.width);
     // Nothing in the drawer scrolls sideways.
