@@ -1,5 +1,5 @@
 /**
- * Every message is valid ICU and cs/en carry exactly the keys of sk (as Billiwo's
+ * Every message is valid ICU and cs/en carry exactly the keys of sk (as in our other apps'
  * messages.test.ts): next-intl compiles a message only when it is shown, so a typo in a
  * rarely opened screen would otherwise reach production unnoticed.
  */

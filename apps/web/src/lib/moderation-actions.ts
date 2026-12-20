@@ -10,7 +10,7 @@ import { logActivity, who, type ActivityAction } from "./activity";
 import { approveComment, approveItem, deleteComment, deleteItem, editComment, editItem, rejectItem, restoreItem, setBlocked } from "./moderation";
 import { canSeeComment, isTeam } from "./moderation-rules";
 import { getCtx } from "./project";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 
 /** Board actions for editing, deleting and moderating. Every rule is checked again on the server (moderation.ts). */
 
@@ -21,7 +21,7 @@ const UUID = /^[0-9a-f-]{36}$/;
 async function run(slug: string, fn: (c: Awaited<ReturnType<typeof ctxFor>>) => Promise<void>): Promise<ModState> {
   const c = await ctxFor(slug);
   if (!c.user) return { error: c.t("signIn") };
-  if (!allow("edit", c.user.id)) return { error: new RateLimitError(c.locale).message };
+  if (!allow("edit", c.user.id)) return { error: new RateLimitError(c.locale, waitFor(["edit", c.user.id])).message };
   try {
     await fn(c);
   } catch (e) {

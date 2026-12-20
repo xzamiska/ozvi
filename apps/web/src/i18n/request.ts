@@ -4,7 +4,7 @@ import { loadMessages } from "./messages";
 import { boardSlugOfRequest, htmlLocale } from "./server";
 
 /**
- * next-intl request config (same setup as Billiwo and Apinido, without path routing outside the
+ * next-intl request config (same setup as our other apps, without path routing outside the
  * landing). The locale comes from the page: the landing path, the board's language rules, or the
  * console's cookie → Accept-Language. getTranslations({ locale }) overrides it (e-mails, SSO).
  */

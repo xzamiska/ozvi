@@ -9,7 +9,7 @@ import { ExportMenu } from "@/components/ExportMenu";
 import { ItemRow } from "@/components/ItemRow";
 import { ListTools } from "@/components/ozvi/ListTools";
 import { EmptyState, FilterBar, Page, PageHead, Panel, RailSection, Segments } from "@/components/ozvi/page";
-import { RouteLegend } from "@/components/ozvi/route";
+import { RouteLegend, StatusTag } from "@/components/ozvi/route";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import { getCtx } from "@/lib/project";
@@ -23,11 +23,12 @@ import { getTranslations } from "next-intl/server";
 import { Gate, signInText } from "../_gate";
 import { hasTag, listTags } from "@/lib/tags";
 import { tagFromParam } from "@/lib/tag-rules";
-import { decorateRows } from "@/lib/row-extras";
+import { addMrrLabels, decorateRows } from "@/lib/row-extras";
 import { listTranslationView } from "@/lib/translate-view";
 import { TitlesBar, TranslationScope } from "@/components/ozvi/Translate";
 import { boardTitle } from "@/lib/board-meta";
 import { needSection } from "@/lib/sections-server";
+import { knownOpen, listKnown, type KnownIssue } from "@/lib/known-issues";
 
 export const generateMetadata = boardTitle("board.nav", "bugs");
 
@@ -49,7 +50,7 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
 
   if (!user) {
     return <Gate project={project} locale={locale} returnTo={`/${slug}/bugs`} title={t("gateTitle")}
-      text={await signInText(project, locale, t("gateText"))} />;
+      text={await signInText(project, locale, t("gateText"), (app) => t("gateViaApp", { app }))} />;
   }
 
   // An exact status (team's select) overrides the stage segments.
@@ -60,7 +61,7 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
   const page = pageParam(sp.p);
   const { items } = schema;
   const mine = isTeam ? [] : [eq(items.authorId, user.id)];
-  const { rows, hasMore, counts, allTags, tag, members, who, translation } = await withProject(db, project.id, async (tx) => {
+  const { rows, hasMore, counts, allTags, tag, members, who, translation, known } = await withProject(db, project.id, async (tx) => {
     // Tags: everybody filters by public ones; team-only tags exist (and filter) only for the team.
     const allTags = await listTags(tx, isTeam);
     const tag = tagFromParam(allTags, sp.tag, isTeam);
@@ -71,9 +72,11 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
     const page_ = takePage(await listItems(tx, [eq(items.kind, "bug"), inArray(items.status, st ? [st] : [...STAGES[stage!].statuses]), ...mine, ...search], sort, isTeam,
       { limit: fetchLimit(page), team: isTeam }), page);
     await decorateRows(tx, project, locale, page_.rows, isTeam);
+    // Team: the customers' MRR behind each report (reporter + merged reporters), as on ideas.
+    if (isTeam) await addMrrLabels(tx, locale, page_.rows);
     // Automatic translation: titles of reports in another language (only rows this viewer may read).
     const translation = await listTranslationView(tx, { project, plan, locale }, page_.rows);
-    return { ...page_, allTags, tag, members, who, translation,
+    return { ...page_, allTags, tag, members, who, translation, known: await listKnown(tx),
     // Counts follow the search, so the numbers on the segments match what a click shows.
     counts: Object.fromEntries((await tx.select({ status: items.status, n: sql<number>`count(*)::int` }).from(items)
       .where(and(eq(items.kind, "bug"), sql`${items.mergedIntoId} is null and ${items.deletedAt} is null`, ...mine, ...search)).groupBy(items.status)).map((r) => [r.status, r.n])) as Record<string, number>,
@@ -98,11 +101,12 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
+          {!isTeam && known.length > 0 && <KnownList slug={slug} known={known} t={t} />}
           {(total > 0 || q || tag || who) && (
             <div className="mb-3 grid gap-2">
               <form className="relative min-w-0" role="search">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input name="q" defaultValue={q} placeholder={t("search")} aria-label={t("search")} className="h-9 bg-surface pl-9" autoComplete="off" />
+                <Input name="q" defaultValue={q} placeholder={t("searchShort")} aria-label={t("search")} title={t("search")} className="h-9 bg-surface pl-9" autoComplete="off" />
                 {Object.entries(keep).filter(([k]) => k !== "q").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
               </form>
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
@@ -158,13 +162,50 @@ export default async function Bugs({ params, searchParams }: { params: Promise<{
                 tagHref={(x) => `?${new URLSearchParams({ ...keep, tag: x.name })}`} tagging={isTeam ? { all: allTags, admin: user.role === "admin" } : undefined} selectable={isTeam} />)}</Panel>
             </TranslationScope>
           )}
-          {isTeam && rows.length > 0 && <BulkBar slug={slug} kind="bug" team={members} me={user?.id} />}
+          {isTeam && rows.length > 0 && <BulkBar slug={slug} kind="bug" team={members} me={user?.id} tags={allTags} />}
           <LoadMore href={hasMore ? nextPageHref(keep, page) : null} shown={rows.length} total={shownTotal} />
         </div>
         <aside className="grid content-start gap-8 max-lg:hidden">
+          {isTeam && known.length > 0 && (
+            <RailSection title={t("knownTeam", { n: known.length })}>
+              <ul className="grid gap-1.5 text-[13.5px]">
+                {known.map((k) => <li key={k.id}><Link className="oz-link" href={`/${slug}/i/${k.number}`}>#{k.number} {k.title}</Link></li>)}
+              </ul>
+            </RailSection>
+          )}
           <RailSection title={tb("route")}><RouteLegend kind="bug" /></RailSection>
         </aside>
       </div>
     </Page>
+  );
+}
+
+/**
+ * Known issues for people reporting bugs (ADR-0015 phase 3): only the title and note the team published.
+ * "Mám ten istý problém" opens the bug form joined to it; fixed ones stay listed for a while with their version.
+ */
+function KnownList({ slug, known, t }: { slug: string; known: KnownIssue[]; t: Awaited<ReturnType<typeof getTranslations<"board.bugs">>> }) {
+  return (
+    <section aria-labelledby="known-h" className="mb-8 grid gap-3">
+      <div>
+        <h2 id="known-h" className="text-[17px] font-semibold">{t("knownTitle")}</h2>
+        <p className="text-[14px] text-muted-foreground">{t("knownLede")}</p>
+      </div>
+      <Panel as="ul" className="divide-y">
+        {known.map((k) => (
+          <li key={k.id} className="grid gap-2 px-4 py-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[15px] font-semibold">{k.title}</span>
+              <StatusTag kind="bug" status={k.status} version={k.fixedInVersion} />
+            </div>
+            {k.body && <p className="whitespace-pre-line text-[14px] text-muted-foreground">{k.body}</p>}
+            <div className="flex flex-wrap items-center gap-3">
+              {knownOpen(k.status) && <Button asChild size="sm" variant="outline"><Link href={`/${slug}/new?kind=bug&known=${k.number}`}>{t("knownSame")}</Link></Button>}
+              <span className="text-[13px] text-muted-foreground">{t("knownAffected", { n: k.affected })}</span>
+            </div>
+          </li>
+        ))}
+      </Panel>
+    </section>
   );
 }

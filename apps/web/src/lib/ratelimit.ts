@@ -76,6 +76,25 @@ export function release(kind: keyof typeof LIMITS, key: string, at: number): voi
   if (i >= 0) list!.splice(i, 1);
 }
 
-export class RateLimitError extends Error {
-  constructor(locale: Locale = "sk") { super(translator(locale, "errors")("rateLimit")); }
+/** Seconds until the first of these limits lets the person in again (0 = none of them is full). */
+export function waitFor(...checks: [keyof typeof LIMITS, string][]): number {
+  const now = Date.now();
+  let wait = 0;
+  for (const [kind, key] of checks) {
+    const { max, windowMs } = LIMITS[kind];
+    const list = (hits.get(`${kind}:${key}`) ?? []).filter((t) => t > now - windowMs);
+    if (list.length >= max) wait = Math.max(wait, Math.ceil((list[list.length - max]! + windowMs - now) / 1000));
+  }
+  return wait;
 }
+
+/** `seconds`: how long until it works again (waitFor); the message then says it in minutes. */
+export class RateLimitError extends Error {
+  constructor(locale: Locale = "sk", readonly seconds = 0) {
+    const t = translator(locale, "errors");
+    super(seconds > 0 ? t("rateLimitWait", { minutes: Math.max(1, Math.ceil(seconds / 60)) }) : t("rateLimit"));
+  }
+}
+
+/** The same limit after the MCP backend wrapped it as a tool error: the API still answers 429 with Retry-After. */
+export const rateLimited = <E extends Error>(wrapped: E, e: RateLimitError) => Object.assign(wrapped, { rateLimitSeconds: e.seconds || 60 });

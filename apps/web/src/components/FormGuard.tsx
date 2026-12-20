@@ -72,9 +72,12 @@ export function FormGuard() {
       el.setAttribute("aria-invalid", "true");
       describe(el, box.id, true);
     };
+    // Only what this guard marked: React resets the form after a server action, and an error the server put on a
+    // field (aria-invalid from the component, e.g. a reserved project address) must stay.
     const clear = (el: Control) => {
       const box = boxOf(el);
-      if (box) { describe(el, box.id, false); box.remove(); }
+      if (!box) return;
+      describe(el, box.id, false); box.remove();
       el.removeAttribute("aria-invalid");
     };
 

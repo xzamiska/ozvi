@@ -39,6 +39,7 @@ describe.skipIf(!up)("row-level security", () => {
   const NO_RLS = new Set([
     "activity", // the workspace activity log, written for console and board events (project_id may be null)
     "login_codes", // sign-in codes, looked up by keyed hash before any project is known (project_id null = console)
+    "account_emails", // workspace/account mail (billing, invitations, sign-in codes); project_id only labels a board's sign-in code
   ]);
 
   it("every table with a project_id has forced RLS and the tenant policy", async () => {

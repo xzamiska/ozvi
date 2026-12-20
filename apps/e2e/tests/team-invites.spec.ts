@@ -31,6 +31,25 @@ const roleOf = async (ws: string, mail: string) => {
 };
 
 test.describe("team and invitations", () => {
+  test("Delivery log lists the invitation (without its link) and the invitee's sign-in code (without the code)", async ({ page, browser }) => {
+    const owner = email("owner"), member = email("member");
+    const ws = await ownerWithWorkspace(page, owner);
+    await invite(page, ws, member);
+    // The invitee asks for a console sign-in code: it belongs to their account, shown here because they are invited.
+    const ctx = await browser.newContext({ locale: "sk-SK" });
+    await consoleLogin(await ctx.newPage(), member);
+    await ctx.close();
+
+    await page.goto(`/app/w/${ws}/delivery`);
+    const rows = page.locator("table tbody").filter({ hasText: member });
+    await expect(rows.filter({ hasText: "Pozvánka do priestoru" })).toContainText("Pozvánka");
+    await expect(rows.filter({ hasText: "Prihlasovací kód" })).toContainText("Odoslaný");
+    await expect(rows.filter({ hasText: "Prihlasovací kód" })).not.toContainText(/\d{6}/);
+    await rows.filter({ hasText: "Pozvánka do priestoru" }).getByRole("link").click();
+    await expect(page.getByText("Obsah tohto e-mailu neukladáme")).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+  });
+
   test("member invitation: e-mail → confirm page → member with member rights; link works once", async ({ page }) => {
     const owner = email("owner"), member = email("member");
     const ws = await ownerWithWorkspace(page, owner);
@@ -112,6 +131,7 @@ test.describe("team and invitations", () => {
     expect(await roleOf(ws, member)).toBe("member");
     await page.getByRole("button", { name: "Zmeniť rolu" }).click();
     await expect.poll(() => roleOf(ws, member)).toBe("owner");
+    await expect(page.getByText("Rolu sme zmenili.")).toBeVisible();
 
     // Removal: confirm dialog, then out of the workspace and signed out of its boards.
     await page.reload();
@@ -119,8 +139,11 @@ test.describe("team and invitations", () => {
     await expect(page.getByRole("dialog")).toContainText("stratí prístup");
     await page.getByRole("button", { name: "Odobrať z priestoru" }).click();
     await expect.poll(() => roleOf(ws, member)).toBeNull();
+    await expect(page.getByText("Člena ste odobrali. Do priestoru sa už nedostane.")).toBeVisible();
+    // The removed member is told why, not shown a bare 404.
     await mp.goto(`/app/w/${ws}`);
-    await expect(mp.getByText("404")).toBeVisible();
+    await expect(mp.getByText("K tomu priestoru už nemáte prístup.", { exact: false })).toBeVisible();
+    await expect(mp.getByText("404")).toHaveCount(0);
 
     // Revoking a pending invitation kills its link.
     await invite(page, ws, later);

@@ -247,9 +247,10 @@ app.get("/api/ozvi-token", requireLogin, (req, res) => {
   res.json({ token: signOzviToken(
     { id: req.user.id, email: req.user.email, name: req.user.name,
       role: req.user.isStaff ? "team" : "member",
-      traits: { plan: req.org.plan } },
+      traits: { company: req.org.name, plan: req.org.plan, mrr: req.org.mrrCents } },
     process.env.OZVI_SSO_SECRET) });
 });`}</pre>
+                    <p className={hint}>{t("login.traits")}</p>
                   </li>
                   <li className="grid min-w-0 gap-2">
                     <p className="text-[14px] font-semibold">{t("login.step2")}</p>
@@ -441,7 +442,7 @@ app.get("/api/ozvi-token", requireLogin, (req, res) => {
                 <p className="text-[14.5px] font-semibold text-destructive">{t("data.delete")}</p>
                 <p className={hint}>{t("data.deleteText")}</p>
               </div>
-              <DeleteProjectForm slug={slug} />
+              <DeleteProjectForm slug={slug} name={project.name} />
             </div>
           </SettingsSection>
         </div>

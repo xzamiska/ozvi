@@ -7,7 +7,7 @@ import { isLocale, LOCALE_COOKIE, matchLocale, type Locale } from "../i18n/local
 import { allow } from "./ratelimit";
 import { translator } from "../i18n/messages";
 import { ozviMailTheme, renderMail } from "./email/render";
-import { sendNow } from "./email/worker";
+import { sendAndLog } from "./email/account-mail";
 
 /**
  * Sign-in by e-mail: a 6-digit code (type it in) and a link (click it), whichever is easier.
@@ -116,7 +116,9 @@ export async function issueLogin(i: IssueInput): Promise<{ sent: boolean }> {
     cta: { label: t("signIn"), href: url },
     fine: [t("loginIgnore", { email })],
   }, theme, i.brand.name, null, locale);
-  const sent = await sendNow({ to: email, fromName: i.brand.name, subject: mail.subject, html: mail.html, text: mail.text, kind: "login" });
+  // Logged for the Delivery log (console: this board's workspace, or the account's own): never the code or the link.
+  const sent = await sendAndLog(i.db, { to: email, fromName: i.brand.name, subject: mail.subject, html: mail.html, text: mail.text, kind: "login",
+    logSubject: mail.subject.replaceAll(code, "••••••"), projectId: i.projectId ?? null });
   if (!sent && process.env.NODE_ENV !== "production") console.log(`[ozvi] login for ${email}: code ${code}, link ${url}`);
   return { sent };
 }
@@ -195,7 +197,7 @@ export async function issueEmailChange(db: Db, accountId: string, newEmail: stri
     cta: { label: t("confirmEmail"), href: url },
     fine: [t("changeIgnore")],
   }, ozviMailTheme(), "Ozvi", null, loc);
-  const sent = await sendNow({ to: email, fromName: "Ozvi", subject: mail.subject, html: mail.html, text: mail.text, kind: "login" });
+  const sent = await sendAndLog(db, { to: email, fromName: "Ozvi", subject: mail.subject, html: mail.html, text: mail.text, kind: "login" });
   if (!sent && process.env.NODE_ENV !== "production") console.log(`[ozvi] e-mail change to ${email}: ${url}`);
   return { sent, url };
 }

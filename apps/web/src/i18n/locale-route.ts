@@ -40,3 +40,9 @@ export function localeRedirect(path: string, search: URLSearchParams): { to: str
 
 /** A console link from a landing page in `locale` (see localeRedirect). */
 export const withLang = (href: string, locale: Locale) => `${href}${href.includes("?") ? "&" : "?"}hl=${locale}`;
+
+/**
+ * A link to a Slovak-only legal page (/terms, /privacy, /dpa) from a page in `locale`: `/cs/terms` goes through
+ * localeRedirect (→ /terms, remembering cs), so the page shows its "available in Slovak only" note in Czech.
+ */
+export const legalHref = (path: string, locale: Locale) => (locale === DEFAULT_LOCALE ? path : `/${locale}${path}`);

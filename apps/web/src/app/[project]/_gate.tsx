@@ -26,8 +26,11 @@ export async function Gate({ project, locale, title, text, returnTo, signedIn = 
   );
 }
 
-/** The gate sentence: `withLogin` when this board can sign people in, otherwise where sign-in happens. */
-export async function signInText(project: Project, locale: Locale, withLogin: string): Promise<string> {
+/**
+ * The gate sentence: `withLogin` when this board can sign people in, otherwise where sign-in happens
+ * (`viaApp`, a page's own wording with {app}; the generic one when not given).
+ */
+export async function signInText(project: Project, locale: Locale, withLogin: string, viaApp?: (app: string) => string): Promise<string> {
   if (loginHref(project, "/")) return withLogin;
-  return (await getTranslations({ locale, namespace: "board.gate" }))("viaApp", { app: project.name });
+  return viaApp ? viaApp(project.name) : (await getTranslations({ locale, namespace: "board.gate" }))("viaApp", { app: project.name });
 }

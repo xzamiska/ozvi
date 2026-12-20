@@ -3,7 +3,7 @@ import { presets } from "@ozvi/theme";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  canDeleteComment, canEditComment, canEditPost, canSeePost, COMMENT_EDIT_WINDOW_MS, countLinks, looksLikeSpam, pendingReason, sameTitle,
+  canDeleteComment, canEditComment, canEditPost, canSeePost, COMMENT_EDIT_WINDOW_MS, countLinks, looksLikeSpam, moderationName, pendingReason, sameTitle,
 } from "./moderation-rules";
 
 process.env.OZVI_SESSION_SECRET ??= "test-session-secret-0123456789abcdef";
@@ -15,6 +15,15 @@ const other = { id: "o", role: "member" };
 const team = { id: "t", role: "team" };
 const admin = { id: "a", role: "admin" };
 const blocked = { id: "m", role: "member", blockedAt: new Date() };
+
+describe("who a moderation action names", () => {
+  it("the display name, else the e-mail; the generic word only without both", () => {
+    expect(moderationName("Jana", "jana@x.sk", "Používateľ")).toBe("Jana");
+    expect(moderationName(null, "jana@x.sk", "Používateľ")).toBe("jana@x.sk");
+    expect(moderationName("  ", "jana@x.sk", "Používateľ")).toBe("jana@x.sk");
+    expect(moderationName(null, null, "Používateľ")).toBe("Používateľ");
+  });
+});
 
 describe("post edit rules", () => {
   const idea = { kind: "idea" as const, authorId: "m", status: "open", mergedIntoId: null, deletedAt: null };
@@ -175,6 +184,9 @@ describe.skipIf(!up)("moderation integration", () => {
     await withProject(db, project.id, async (tx) => mod.approveItem(tx, project, tm, await byNumber(n)));
     expect(await ids(ot.id)).toContain(n);
     expect((await deliveries("item.created")).length).toBe(before + 1);
+    // The author hears that the idea is public now (once, in their language).
+    const approved = await withProject(db, project.id, (tx) => tx.select().from(schema.emails).where(eq(schema.emails.kind, "idea_approved")));
+    expect(approved.filter((m) => m.userId === mb.id).map((m) => m.subject)).toEqual(["Nápad zverejnený: Fakturácia v EUR aj CZK"]);
 
     // Team posts are never queued; links send a post to the queue even with moderation off.
     await withSystem(db, (tx) => tx.update(schema.projects).set({ moderateIdeas: false }).where(eq(schema.projects.id, project.id)));

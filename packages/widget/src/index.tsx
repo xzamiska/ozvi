@@ -12,7 +12,7 @@ import { readToken, tokenKey, writeToken } from "./seen";
 const ls = () => { try { return localStorage; } catch { return null; } };
 
 /**
- * <ozvi-widget project="billiwo" token-url="/api/ozvi-token" app-version="2.15.0"></ozvi-widget>
+ * <ozvi-widget project="acme" token-url="/api/ozvi-token" app-version="2.15.0"></ozvi-widget>
  *
  * Attributes
  *   project      project slug (required)
@@ -35,7 +35,7 @@ const CUR = document.currentScript as HTMLScriptElement | null;
 const SCRIPT_ORIGIN = (() => {
   try { return new URL(CUR!.src).origin; } catch { return location.origin; }
 })();
-type Win = { Ozvi?: unknown; OzviConfig?: OzviConfig & { nonce?: string }; __ozviP?: Shared; __ozviIdeas?: unknown; __ozviVerify?: unknown; __ozviEmbed?: (el: HTMLElement, kind: string) => void };
+type Win = { Ozvi?: unknown; OzviConfig?: OzviConfig & { nonce?: string }; __ozviP?: Shared; __ozviIdeas?: unknown; __ozviVerify?: unknown; __ozviKnown?: (p: { ctx: KnownCtx }) => JSX.Element; __ozviEmbed?: (el: HTMLElement, kind: string) => void };
 const W = window as unknown as Win;
 // Strict CSP: the nonce of this <script> goes to every script and style the widget adds.
 const NONCE = CUR?.nonce || W.OzviConfig?.nonce || "";
@@ -86,7 +86,7 @@ const T = {
     del: "Odstrániť ", attach: "Priložiť súbor", sending: "Odosielam…",
     note: "Priložíme adresu stránky, verziu aplikácie, prehliadač a posledné chyby z konzoly. Hlásenie uvidíte len vy a tím.", ann: "Označiť", annFail: "Editor sa nepodarilo načítať.",
     tech: "Priložiť záznam požiadaviek a krokov", techSub: "Bez obsahu polí, citlivé údaje maskujeme. Vidí ho len tím.",
-    tag: "Hlásenie chyby", route: "Trasa hlásenia", stops: ["Prijaté", "Potvrdené", "Rozpracované", "Opravené"],
+    tag: "Hlásenie chyby", route: "Trasa hlásenia", stops: ["Prijaté", "Potvrdené", "Rozpracované", "Opravené", "Overené"],
     sent: "Hlásenie sme dostali. Vidíte ho len vy a tím. Pri každej zastávke vám príde e-mail a po oprave nám jedným klikom potvrdíte, či to funguje.",
     view: "Pozrieť hlásenie", files: "Niektoré súbory sme nepridali: najviac 10 MB, obrázky, PDF alebo text.",
     queued: "Čaká na schválenie", queuedText: "Tím príspevky od ľudí mimo tímu pred zverejnením schvaľuje. Zatiaľ ho vidíte len vy, po schválení ho uvidia všetci. Ak ho tím nezverejní, napíšeme vám prečo.",
@@ -103,7 +103,7 @@ const T = {
     del: "Odebrat ", attach: "Přiložit soubor", sending: "Odesílám…",
     note: "Přiložíme adresu stránky, verzi aplikace, prohlížeč a poslední chyby z konzole. Hlášení uvidíte jen vy a tým.", ann: "Označit", annFail: "Editor se nepodařilo načíst.",
     tech: "Přiložit záznam požadavků a kroků", techSub: "Bez obsahu polí, citlivé údaje maskujeme. Vidí ho jen tým.",
-    tag: "Hlášení chyby", route: "Cesta hlášení", stops: ["Přijato", "Potvrzeno", "Rozpracováno", "Opraveno"],
+    tag: "Hlášení chyby", route: "Cesta hlášení", stops: ["Přijato", "Potvrzeno", "Rozpracováno", "Opraveno", "Ověřeno"],
     sent: "Hlášení jsme dostali. Vidíte ho jen vy a tým. Při každé zastávce vám přijde e-mail a po opravě nám jedním kliknutím potvrdíte, zda to funguje.",
     view: "Zobrazit hlášení", files: "Některé soubory jsme nepřidali: nejvýše 10 MB, obrázky, PDF nebo text.",
     queued: "Čeká na schválení", queuedText: "Tým příspěvky od lidí mimo tým před zveřejněním schvaluje. Zatím ho vidíte jen vy, po schválení ho uvidí všichni. Pokud ho tým nezveřejní, napíšeme vám proč.",
@@ -120,7 +120,7 @@ const T = {
     del: "Remove ", attach: "Attach a file", sending: "Sending…",
     note: "We'll attach the page address, app version, browser and recent console errors. Only you and the team can see the report.", ann: "Mark up", annFail: "The editor couldn't load.",
     tech: "Attach the request log and recent steps", techSub: "No field contents; sensitive data is masked. Only the team sees it.",
-    tag: "Bug report", route: "Report route", stops: ["Received", "Confirmed", "In progress", "Fixed"],
+    tag: "Bug report", route: "Report route", stops: ["Received", "Confirmed", "In progress", "Fixed", "Verified"],
     sent: "We've got your report. Only you and the team can see it. You'll get an e-mail at every stop, and after the fix you confirm with one click whether it works.",
     view: "View report", files: "Some files weren't added: max 10 MB, images, PDF or text only.",
     queued: "Awaiting approval", queuedText: "The team approves posts from outside the team before publishing them. For now only you can see it; once approved, everyone can. If the team doesn't publish it, we'll e-mail you why.",
@@ -186,12 +186,12 @@ const CSS = `
 .attach:hover{border-color:var(--oz-accent,#5A3FE6);color:var(--oz-accent,#5A3FE6)}
 .tag{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:var(--oz-radius,8px);background:color-mix(in srgb,var(--oz-accent,#5A3FE6) 10%,var(--oz-surface,#fff));font-size:12.5px;font-weight:600}
 .tag b{font-family:var(--oz-font-heading,inherit);font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.route{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:16px 0 4px;padding:0}
-.route li{position:relative;display:grid;justify-items:center;gap:6px;font-size:11.5px;font-weight:600;text-align:center;opacity:.72}
+.route{position:relative;display:grid;gap:8px;list-style:none;margin:16px 0 4px;padding:0}
+.route::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:color-mix(in srgb,var(--oz-ink,#111214) 18%,var(--oz-border,#ddd))}
+.route li{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;opacity:.72}
 .route li.on{opacity:1}
-.route li i{position:relative;z-index:1;width:12px;height:12px;border-radius:999px;border:2px solid color-mix(in srgb,var(--oz-ink,#111214) 25%,var(--oz-border,#ddd));background:var(--oz-surface,#fff)}
+.route li i{position:relative;flex:none;width:12px;height:12px;border-radius:999px;border:2px solid color-mix(in srgb,var(--oz-ink,#111214) 25%,var(--oz-border,#ddd));background:var(--oz-surface,#fff)}
 .route li.on i{border-color:var(--oz-accent,#5A3FE6);background:var(--oz-accent,#5A3FE6);box-shadow:0 0 0 4px color-mix(in srgb,var(--oz-accent,#5A3FE6) 22%,transparent)}
-.route li+li::before{content:"";position:absolute;top:5px;right:50%;width:100%;height:2px;background:color-mix(in srgb,var(--oz-ink,#111214) 18%,var(--oz-border,#ddd))}
 label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 input,textarea{width:100%;padding:9px 11px;border:1px solid color-mix(in srgb,var(--oz-ink,#111214) 22%,var(--oz-border,#ddd));border-radius:var(--oz-radius,8px);background:var(--oz-surface,#fff);font-size:14px;transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus{outline:none;border-color:var(--oz-accent,#5A3FE6);box-shadow:0 0 0 3px color-mix(in srgb,var(--oz-accent,#5A3FE6) 25%,transparent)}
@@ -222,6 +222,9 @@ export interface IdeasCtx {
 }
 
 /** Props of the lazy e-mail verification (verify.tsx, widget-verify.js, ADR-0014). */
+/** Props of the lazy known issues in the bug form (known.tsx, widget-known.js, ADR-0015 phase 3). */
+export interface KnownCtx { host: string; project: string; lang: Lang; token(quiet?: boolean): Promise<string>; input: { current: HTMLInputElement | null } }
+
 export interface VerifyCtx { host: string; project: string; lang: Lang; done(token: string): void; cancel(): void }
 
 
@@ -289,7 +292,12 @@ function App({ el }: { el: HTMLElement & { _r?: () => void } }) {
 
   useEffect(() => { loadConfig(host, project).then((c) => c?.css && setConfig(c)); }, [host, project]);
   // The server says this site is not an allowed origin: tell the person before they type a report that cannot be sent.
-  useEffect(() => { if (view === "bug" && config?.allowed === false) setError(t.origin); }, [view, config]);
+  useEffect(() => {
+    if (view !== "bug") return;
+    if (config?.allowed === false) setError(t.origin);
+    // Known issues the person may join (widget-known.js); the config can arrive after the form opened.
+    if (config?.known && !W.__ozviKnown) load(`${host}/widget-known.js`).then(() => rerender((n) => n + 1), () => {});
+  }, [view, config]);
 
   // window.Ozvi drives this widget: open/close/toggle; prefill, identify, setLanguage re-render it.
   const self = useRef<Controller>(null as never);
@@ -528,6 +536,7 @@ function App({ el }: { el: HTMLElement & { _r?: () => void } }) {
             <form onSubmit={submit}>
               <label for="oz-t">{t.what}</label>
               <input id="oz-t" ref={title} name="title" required minLength={3} maxLength={200} placeholder={t.whatPh} defaultValue={bugPre?.title} />
+              {config?.known && W.__ozviKnown && <W.__ozviKnown ctx={{ host, project, lang, token, input: title }} />}
               <label for="oz-b">{t.how} <span style="font-weight:400;opacity:.7">{t.opt}</span></label>
               <textarea id="oz-b" name="body" maxLength={10000} placeholder={t.howPh} defaultValue={bugPre?.body}
                 onPaste={(e) => { const fl = [...(e.clipboardData?.files ?? [])]; if (fl.length) { e.preventDefault(); addFiles(fl); } }} />
@@ -568,7 +577,7 @@ function App({ el }: { el: HTMLElement & { _r?: () => void } }) {
               {sent.pending ? <p role="status">{t.queuedText}</p> : (
                 <>
                   <ol class="route" aria-label={t.route}>
-                    {t.stops.map((l, i) => <li key={l} class={i === 0 ? "on" : ""}><i />{l}</li>)}
+                    {t.stops.map((l, i) => <li key={l} class={i ? "" : "on"} aria-current={i ? undefined : "step"}><i />{l}</li>)}
                   </ol>
                   <p>{t.sent}</p>
                 </>

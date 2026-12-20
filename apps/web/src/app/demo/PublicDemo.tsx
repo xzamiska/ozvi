@@ -11,7 +11,7 @@ import { DEMO_PROJECT, demoMockScript, type DemoData } from "./mock";
 
 /**
  * ozvi.io/demo: a booking app with the real Ozvi widget in it. Report a bug or suggest an idea and
- * see on the right what the team would get: screenshot with masked fields, console errors, the
+ * see on the left what the team would get: screenshot with masked fields, console errors, the
  * failed request, the steps. Everything stays in the browser (mock.ts); no account, no server write.
  */
 const site = parseTheme(presets.ozvi);
@@ -59,8 +59,11 @@ export async function PublicDemo({ locale }: { locale: Locale }) {
           <Link href="/" className="ml-auto text-[14px] font-medium hover:underline">{t("back")}</Link>
         </div>
       </header>
-      {/* minmax(0,1fr) on phones too: an implicit column grows to the widest content (the host app card) and overflows. */}
-      <main id="main" tabIndex={-1} className="oz-frame grid grid-cols-[minmax(0,1fr)] gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+      {/* minmax(0,1fr) on phones too: an implicit column grows to the widest content (the host app card) and overflows.
+          The team preview sits on the LEFT on wide screens (below the app on phones): the widget and its panel live
+          bottom-right, and its "thank you" panel used to cover the preview right when it fills in. On phones the bottom
+          padding keeps the widget's launcher (bottom right, 64 px) off the preview's last button. */}
+      <main id="main" tabIndex={-1} className="oz-frame grid grid-cols-[minmax(0,1fr)] gap-8 pt-10 pb-28 lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:pb-10">
         <div className="min-w-0">
           <h1 className="max-w-[22ch] text-[34px] leading-tight font-semibold tracking-[-0.035em]">{t("title")}</h1>
           <ol className="mt-4 grid max-w-[60ch] gap-1.5 text-[15px] leading-relaxed text-muted-foreground">
@@ -94,7 +97,7 @@ export async function PublicDemo({ locale }: { locale: Locale }) {
           <p className="mt-3 max-w-[70ch] text-[13px] leading-relaxed text-muted-foreground">{t("embedsNote")}</p>
 
         </div>
-        <div className="lg:sticky lg:top-6"><DemoInspector sample={sample} /></div>
+        <div data-demo-inspector className="lg:sticky lg:top-6 lg:order-first"><DemoInspector sample={sample} /></div>
       </main>
       {/* @ts-expect-error custom element */}
       <ozvi-widget project={DEMO_PROJECT} token-url="/demo/token" app-version="2.15.0" lang={locale} />

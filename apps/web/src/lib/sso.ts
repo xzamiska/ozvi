@@ -5,6 +5,8 @@ import { boardLocales } from "@/i18n/board";
 import { isLocale } from "@/i18n/locales";
 import type { Project } from "./project";
 import { cleanTraits } from "./traits";
+import { appName } from "./display-name";
+import { nameFromAppSet } from "./board-names";
 import { db } from "./db";
 import { isWidgetToken, verifyWidgetToken } from "./widget-token";
 
@@ -57,13 +59,15 @@ export async function userFromToken(project: Project, token: string) {
     email: claims.email ?? null,
     // Only the app's explicit word: an address it did not verify must never join anyone's account.
     emailVerified: !!claims.email && claims.emailVerified === true,
-    name: claims.name ?? null,
+    // The app's name wins while it sends one (lib/display-name.ts); tidied, capped, never an e-mail address.
+    name: appName(claims.name),
     avatarUrl: claims.avatarUrl ?? null,
     traits: cleanTraits(claims.traits),
     role: (["member", "team", "admin"] as const).includes(claims.role as never) ? claims.role! : "member",
     ...(locale && { locale }),
     lastSeenAt: new Date(),
   };
+  const insertValues = { ...values, nameFromApp: !!values.name };
   // A token without a role leaves the role managed in Ozvi (admin → Ľudia) untouched.
   const hasRole = claims.role !== undefined;
 
@@ -79,7 +83,7 @@ export async function userFromToken(project: Project, token: string) {
         .where(and(sql`lower(${schema.users.email}) = ${claims.email!.toLowerCase()}`, sql`${schema.users.externalId} like 'email:%'`, eq(schema.users.role, "member"))).limit(1);
       if (!same) return null;
       return (await tx.update(schema.users).set({
-        name: values.name ?? same.name, avatarUrl: values.avatarUrl ?? same.avatarUrl, lastSeenAt: values.lastSeenAt,
+        name: values.name ?? same.name, nameFromApp: !!values.name, avatarUrl: values.avatarUrl ?? same.avatarUrl, lastSeenAt: values.lastSeenAt,
         ...(claims.traits !== undefined && { traits: values.traits }),
         ...(locale && { locale }),
       }).where(eq(schema.users.id, same.id)).returning())[0] ?? null;
@@ -87,11 +91,13 @@ export async function userFromToken(project: Project, token: string) {
     if (linked) return { ...linked, forcedLocale: locale };
   }
   const [user] = await withProject(db, project.id, (tx) =>
-    tx.insert(schema.users).values(values)
+    tx.insert(schema.users).values(insertValues)
       .onConflictDoUpdate({
         target: [schema.users.projectId, schema.users.externalId],
         set: {
-          email: values.email, emailVerified: values.emailVerified, name: values.name, avatarUrl: values.avatarUrl, lastSeenAt: values.lastSeenAt,
+          email: values.email, emailVerified: values.emailVerified, avatarUrl: values.avatarUrl, lastSeenAt: values.lastSeenAt,
+          // A token without a name keeps the one the person set on the board, but not one the app sent before.
+          ...nameFromAppSet(values.name),
           // A token without traits keeps the stored ones (customer data shown to the team).
           ...(claims.traits !== undefined && { traits: values.traits }),
           ...(locale && { locale }),

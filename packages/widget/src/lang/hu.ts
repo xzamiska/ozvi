@@ -11,7 +11,7 @@ registerPack({
     del: "Eltávolítás: ", attach: "Fájl csatolása", sending: "Küldés…",
     note: "Csatoljuk az oldal címét, az alkalmazás verzióját, a böngészőt és a legutóbbi konzolhibákat. A bejelentést csak te és a csapat látjátok.", ann: "Megjelölés", annFail: "Nem sikerült betölteni a szerkesztőt.",
     tech: "A kérésnapló és az utolsó lépések csatolása", techSub: "A mezők tartalma nélkül, az érzékeny adatokat elrejtjük. Csak a csapat látja.",
-    tag: "Hibajelentés", route: "A bejelentés útja", stops: ["Beérkezett", "Megerősítve", "Folyamatban", "Javítva"],
+    tag: "Hibajelentés", route: "A bejelentés útja", stops: ["Beérkezett", "Megerősítve", "Folyamatban", "Javítva", "Ellenőrizve"],
     sent: "Megkaptuk a bejelentésed. Csak te és a csapat látjátok. Minden állomásnál e-mailt kapsz, a javítás után pedig egy kattintással jelezheted, hogy működik-e.",
     view: "Bejelentés megtekintése", files: "Néhány fájlt nem adtunk hozzá: legfeljebb 10 MB, csak kép, PDF vagy szöveg.",
     queued: "Jóváhagyásra vár", queuedText: "A csapat közzététel előtt jóváhagyja a csapaton kívüliek bejegyzéseit. Egyelőre csak te látod; jóváhagyás után mindenki. Ha a csapat nem teszi közzé, e-mailben megírjuk, miért.",

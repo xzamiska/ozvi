@@ -13,7 +13,7 @@ import { BODY_MAX, emailExternalId, normEmail, TITLE_MAX,
  * Mapping: the bug tag (default "bug") → private bug reports, other posts → ideas with their Fider
  * number kept when free, statuses → stages, duplicates merged into the original, the team's
  * status response → a comment, tags → tags (public or team-only like in Fider), users by host-app
- * id (the OAuth provider of the host app, e.g. "_billiwo") or e-mail, administrator/collaborator →
+ * id (the OAuth provider of the host app, e.g. "_acme") or e-mail, administrator/collaborator →
  * admin/team. Deleted posts, comments and users are left out.
  */
 

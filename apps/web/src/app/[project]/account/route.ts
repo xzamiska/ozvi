@@ -9,6 +9,7 @@ import { matchLocale } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { boardRequestLocale } from "@/lib/project";
 import { rememberLocale } from "@/lib/user-locale";
+import { appName } from "@/lib/display-name";
 
 const text = (msg: string, status: number) => new NextResponse(msg, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
@@ -33,12 +34,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ proj
   if (owner.length === 0) return text(t("handoffNoAccess"), 403);
   // The board shows the console account's real name. Without one we store no name (the board then says
   // "Člen tímu"), and clear the e-mail local part older hand-offs saved as a name.
-  const name = owner[0]!.name?.trim() || null;
+  // The console name is authoritative while set (lib/display-name.ts): it locks the board name.
+  const name = appName(owner[0]!.name);
   const [user] = await withProject(db, project.id, (tx) => tx.insert(schema.users)
-    .values({ projectId: project.id, externalId: `email:${row.email}`, email: row.email, emailVerified: true, name, role: "admin", lastSeenAt: new Date() })
+    .values({ projectId: project.id, externalId: `email:${row.email}`, email: row.email, emailVerified: true, name, nameFromApp: !!name, role: "admin", lastSeenAt: new Date() })
     .onConflictDoUpdate({
       target: [schema.users.projectId, schema.users.externalId],
-      set: { role: "admin", lastSeenAt: new Date(), email: row.email, name: sql`coalesce(${name}::text, nullif(${schema.users.name}, ${row.email.split("@")[0]}))` },
+      set: { role: "admin", lastSeenAt: new Date(), email: row.email, name: sql`coalesce(${name}::text, case when ${schema.users.nameFromApp} then null else nullif(${schema.users.name}, ${row.email.split("@")[0]}) end)`, nameFromApp: !!name },
     })
     .returning());
   await rememberLocale(project.id, user!.id, locale);

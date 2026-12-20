@@ -42,6 +42,17 @@ describe("privacy kit generator", () => {
     }
   });
 
+  it("the app name is never declined: Slavic locales put it after a noun (\"k aplikácii Druhý projekt\", not \"k Druhý projekt\")", () => {
+    const noun: Partial<Record<Locale, RegExp>> = { sk: /aplikáci[iu] $/, cs: /aplikac[ie] $/, pl: /aplikacji $/ };
+    for (const [l, before] of Object.entries(noun) as [Locale, RegExp][]) {
+      const kit = buildKit(kitConfig(facts({ name: "Druhý projekt" }), cloud), T(l), l);
+      const md = `${kit.title}\n${kitMarkdown(kit)}`;
+      const at = [...md.matchAll(/Druhý projekt/g)].map((m) => md.slice(Math.max(0, m.index! - 12), m.index));
+      expect(at.length, l).toBeGreaterThan(0);
+      for (const b of at) expect(b, `${l}: …${b}Druhý projekt`).toMatch(before);
+    }
+  });
+
   it("AI off: no AI provider or AI anywhere", () => {
     const md = text(kitConfig(facts(), cloud));
     expect(md).not.toMatch(/Anthropic|Scaleway|artificial intelligence|AI features/);

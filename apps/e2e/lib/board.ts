@@ -46,13 +46,14 @@ export async function ownerBoard(page: Page, opts: { name?: string } = {}): Prom
 export interface BoardUser { ctx: BrowserContext; page: Page; email: string; name: string; id: string }
 
 /** A person from the host app, signed in to the board via an SSO link in a browser of their own. */
-export async function boardUser(browser: Browser, b: Board, who: string, opts: { role?: "member" | "team" | "admin"; returnTo?: string } = {}): Promise<BoardUser> {
+/** `name: null` = the host app sends no name (the person may set one in "Moje údaje"). */
+export async function boardUser(browser: Browser, b: Board, who: string, opts: { role?: "member" | "team" | "admin"; returnTo?: string; name?: null } = {}): Promise<BoardUser> {
   const ctx = await ownIp(await browser.newContext());
   const page = await ctx.newPage();
   const mail = email(who);
   const name = `${who[0]!.toUpperCase()}${who.slice(1)} ${uniq("x").split("-")[2]}`;
   const id = uniq(`ext-${who}`);
-  await page.goto(ssoUrl(b.slug, b.secret, { id, email: mail, name, ...(opts.role ? { role: opts.role } : {}) }, opts.returnTo));
+  await page.goto(ssoUrl(b.slug, b.secret, { id, email: mail, ...(opts.name !== null && { name }), ...(opts.role ? { role: opts.role } : {}) }, opts.returnTo));
   await page.waitForURL(new RegExp(`/${b.slug}/`));
   return { ctx, page, email: mail, name, id };
 }

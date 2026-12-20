@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { logActivity, who } from "./activity";
 import { getCtx } from "./project";
 import { isAdminEmail } from "./account-rules";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { UPDATER_MODES, updaterCheck, updaterSetMode, updaterStart, type UpdaterMode } from "./updater";
 
 /** Admin → Aktualizácie, when the ozvi-updater sidecar is installed. Project admins only. */
@@ -20,7 +20,7 @@ async function adminCtx(slug: string) {
   // Updates change the whole instance, not one board: only the operators (OZVI_ADMIN_EMAILS) through
   // their own e-mail account, not any board's admin.
   if (!ctx.user.externalId.startsWith("email:") || !ctx.user.email || !isAdminEmail(ctx.user.email)) return { error: t("operatorOnly") } as const;
-  if (!allow("edit", ctx.user.id)) return { error: new RateLimitError(ctx.locale).message } as const;
+  if (!allow("edit", ctx.user.id)) return { error: new RateLimitError(ctx.locale, waitFor(["edit", ctx.user.id])).message } as const;
   return { ctx } as const;
 }
 

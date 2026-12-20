@@ -10,6 +10,7 @@ import { ago } from "@/lib/format";
 import { markdownExcerpt } from "@/lib/markdown";
 import { VoteButton, type VoteMode } from "./VoteButton";
 import { TranslatedTitle } from "./ozvi/Translate";
+import { publicName } from "@/lib/display-name";
 
 export interface Row {
   id: string; number: number; kind: "bug" | "idea"; title: string; body: string; status: string;
@@ -68,6 +69,15 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
 }) {
   const t = useTranslations("board");
   const idea = row.kind === "idea";
+  // The dashed "add tag" chip on every row was noise: it shows on hover, keyboard focus, a ticked row,
+  // an open picker and always on touch screens (no hover there). Hidden by opacity, so Tab still reaches it.
+  // It stays in one place (end of the meta line) and is not keyed by the row's tags: a remount after each
+  // pick closed the picker.
+  const addTag = tagging && !row.pending && (
+    <span className="inline-flex opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 group-has-checked:opacity-100 has-data-[state=open]:opacity-100 pointer-coarse:opacity-100">
+      <TagPicker slug={slug} itemId={row.id} all={tagging.all} selected={(row.tags ?? []).map((x) => x.id)} admin={tagging.admin} compact />
+    </span>
+  );
   return (
     <li data-row className={`group relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 px-4 py-4 transition-colors hover:bg-wash sm:px-5 md:grid-cols-[auto_minmax(0,1fr)_auto] ${selectable ? "pl-11 sm:pl-12" : ""}`}>
       {selectable && (
@@ -102,17 +112,17 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
           )}
           {row.pending && <span className="inline-flex shrink-0 items-center gap-1 font-medium text-st-ack"><Hourglass className="size-3.5" aria-hidden />{t("pendingBadge")}</span>}
           {!!row.pendingComments && <span className="inline-flex shrink-0 items-center gap-1 font-medium text-st-ack"><Hourglass className="size-3.5" aria-hidden />{t("pendingComments", { n: row.pendingComments })}</span>}
-          <span className="min-w-0 truncate max-sm:hidden">{row.system ? t("fromCustomers") : row.authorName ?? row.authorEmail ?? t("user")}</span>
+          <span className="min-w-0 truncate max-sm:hidden">{row.system ? t("fromCustomers") : publicName(row.authorName) ?? row.authorEmail ?? t("user")}</span>
           <time className="shrink-0" dateTime={row.createdAt.toISOString()}>{ago(row.createdAt, locale)}</time>
           {row.comments > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1" aria-label={t("comments", { n: row.comments })}>
+            <span role="img" className="inline-flex shrink-0 items-center gap-1" aria-label={t("comments", { n: row.comments })}>
               <MessageSquare className="size-3.5" />{row.comments}
             </span>
           )}
           {/* Team-only columns: present on the row only when the server added them for a team viewer. */}
           {/* Bugs only: on ideas the vote box already says how many want it ("affects N people" reads as a bug). */}
           {!idea && !!row.affected && row.affected > 1 && (
-            <span className="inline-flex shrink-0 items-center gap-1" title={t("affected", { n: row.affected })} aria-label={t("affected", { n: row.affected })}>
+            <span role="img" className="inline-flex shrink-0 items-center gap-1" title={t("affected", { n: row.affected })} aria-label={t("affected", { n: row.affected })}>
               <Users className="size-3.5" />{row.affected}
             </span>
           )}
@@ -122,18 +132,15 @@ export function ItemRow({ slug, row, voted, weight, vote, login, locale = "sk", 
             </span>
           )}
           {!!row.mrrLabel && (
-            <span className="min-w-0 truncate font-medium text-foreground tabular-nums" title={`${t("mrrHint")}: ${row.mrrLabel}`}>
+            <span className="min-w-0 truncate font-medium text-foreground tabular-nums" title={`${idea ? t("mrrHint") : t("mrrHintBug")}: ${row.mrrLabel}`}>
               {t("mrrShort", { mrr: row.mrrLabel })}
             </span>
           )}
+          {addTag}
         </div>
-        {((row.tags?.length ?? 0) > 0 || tagging) && (
+        {(row.tags?.length ?? 0) > 0 && (
           <div data-tags className="mt-2 flex flex-wrap items-center gap-1">
             {row.tags?.map((tag) => <TagChip key={tag.id} tag={tag} href={tagHref?.(tag)} />)}
-            {tagging && !row.pending && (
-              <TagPicker key={(row.tags ?? []).map((x) => x.id).join()} slug={slug} itemId={row.id} all={tagging.all}
-                selected={(row.tags ?? []).map((x) => x.id)} admin={tagging.admin} compact />
-            )}
           </div>
         )}
       </div>

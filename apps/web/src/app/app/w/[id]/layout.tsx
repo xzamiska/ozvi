@@ -3,18 +3,18 @@ import { ownFeedback } from "@/lib/own-feedback";
 import { OZVI_VERSION } from "@/lib/version";
 import { schema, withProject } from "@ozvi/db";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ConsoleShell } from "@/components/ozvi/ConsoleNav";
 import { getAccount } from "@/lib/account";
-import { consoleWorkspace } from "@/lib/console";
+import { accountMailFailures, consoleWorkspace } from "@/lib/console";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-/** Failed e-mails and webhook calls of the last 7 days: the badge on "Doručovanie". */
-async function recentFailures(projectIds: string[]) {
+/** Failed e-mails (boards' and the workspace's own) and webhook calls of the last 7 days: the badge on "Doručovanie". */
+async function recentFailures(workspaceId: string, projectIds: string[]) {
   const since = new Date(Date.now() - 7 * 86_400_000);
-  let n = 0;
+  let n = await accountMailFailures(workspaceId, since);
   for (const id of projectIds) {
     n += await withProject(db, id, async (tx) => {
       const [m] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.emails)
@@ -32,9 +32,10 @@ export default async function ConsoleLayout({ children, params }: { children: Re
   const account = await getAccount();
   if (!account) redirect("/app/login");
   const ws = await consoleWorkspace(account.id, id);
-  if (!ws) notFound();
+  // Removed from it (or never in it): back to own workspaces with a word, not a bare 404.
+  if (!ws) redirect("/app?noAccess=1");
   const cloud = process.env.OZVI_MODE === "cloud";
-  const failures = await recentFailures(ws.projects.map((p) => p.id));
+  const failures = await recentFailures(ws.id, ws.projects.map((p) => p.id));
   const own = await ownFeedback();
 
   return (

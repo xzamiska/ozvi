@@ -44,6 +44,8 @@ export async function translateMails(db: Db, opts: { projectIds?: string[]; deps
           wanted: [{ subject: "comment", id: job.id }], deps: opts.deps,
         });
         const tr = res.translations[0];
+        // Say why the original goes out (cap, rate, failed, not readable): otherwise nothing tells it apart from a translation.
+        if (!tr) console.warn("[ozvi] mail translation skipped", e.id, res.errors.map((x) => x.code).join(",") || "nothing translated (see above, else not readable)");
         const mail = job.mail as unknown as Mail;
         if (tr && mail.quote && tr.body.trim()) {
           let theme;

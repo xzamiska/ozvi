@@ -281,6 +281,34 @@
       "when": 1795293008740,
       "tag": "0039_duplicate_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795712613876,
+      "tag": "0040_known_issues",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796145115919,
+      "tag": "0041_import_records_target",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796232053883,
+      "tag": "0042_users_name_from_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796232756204,
+      "tag": "0043_account_emails",
+      "breakpoints": true
     }
   ]
 }

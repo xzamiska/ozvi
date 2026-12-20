@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { logActivity, who } from "./activity";
 import { db } from "./db";
 import { getCtx } from "./project";
-import { allow, RateLimitError } from "./ratelimit";
+import { allow, RateLimitError, waitFor } from "./ratelimit";
 import { CAPTURE_DAYS, CLOSED_FILES_DAYS, CONTACT_MONTHS, parseOption, previewRetention, type RetentionPolicy, type RetentionReport } from "./retention";
 
 /** Admin → Dáta → Uchovávanie dát. Admin only; the preview is a dry run of the same queries the nightly job uses. */
@@ -18,7 +18,7 @@ async function adminCtx(slug: string, limited = true) {
   const ctx = await getCtx(slug);
   const t = await getTranslations({ locale: ctx.locale, namespace: "errors" });
   if (!ctx.user || ctx.user.role !== "admin") return { error: t("adminOnly") } as const;
-  if (limited && !allow("edit", ctx.user.id)) return { error: new RateLimitError(ctx.locale).message } as const;
+  if (limited && !allow("edit", ctx.user.id)) return { error: new RateLimitError(ctx.locale, waitFor(["edit", ctx.user.id])).message } as const;
   return { ctx } as const;
 }
 

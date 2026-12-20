@@ -40,6 +40,8 @@ export const UI: Record<CompareLocale, {
   kicker: string; asOf: string; feature: string; marks: Record<Mark, string>;
   start: string; console: string; demo: string; soon: string; faq: string; sources: string; compare: string;
   home: string; otherLang: string; otherLangName: string; footerNote: string; pricing: string; docs: string;
+  /** Narrow screens: the competitor's column is off to the side ({them} = its name). */
+  scrollHint: string;
 }> = {
   sk: {
     kicker: "Porovnanie", asOf: "Údaje o konkurencii k novembru 2026", feature: "Funkcia",
@@ -48,6 +50,7 @@ export const UI: Record<CompareLocale, {
     faq: "Časté otázky", sources: "Zdroje údajov o konkurencii", compare: "Ďalšie porovnania",
     home: "Ozvi – úvod", otherLang: "English", otherLangName: "Read in English", footerNote: "Verejný zdrojový kód (FSL). SDK a widget pod MIT.",
     pricing: "Ceny", docs: "Dokumentácia API",
+    scrollHint: "Tabuľku posuňte do strany, ďalej vpravo je stĺpec {them}.",
   },
   en: {
     kicker: "Comparison", asOf: "Competitor details as of November 2026", feature: "Feature",
@@ -56,5 +59,6 @@ export const UI: Record<CompareLocale, {
     faq: "Frequently asked questions", sources: "Sources for competitor details", compare: "More comparisons",
     home: "Ozvi – home", otherLang: "Slovensky", otherLangName: "Čítať po slovensky", footerNote: "Source-available (FSL). SDK and widget under MIT.",
     pricing: "Pricing", docs: "API docs",
+    scrollHint: "Swipe the table sideways; the {them} column is further right.",
   },
 };

@@ -16,7 +16,7 @@ import { parseTheme, presets } from "@ozvi/theme";
  * Safe to run in several replicas: rows are claimed with FOR UPDATE SKIP LOCKED.
  */
 
-const { emails, projects, workspaces, users } = schema;
+const { emails, projects, workspaces, users, accountEmails } = schema;
 const BATCH = 20;
 const MAX_ATTEMPTS = 5;
 const DIGEST_AFTER_HOURS = 24;
@@ -178,12 +178,48 @@ export async function digests(db: Db, t: Transporter | null, scope: WorkerScope 
   return count;
 }
 
+/**
+ * Queued workspace mail (account_emails: billing notices to owners). Sent as Ozvi, outside the plan's quota and never
+ * digested; retried like board mail. `scope.workspaceIds` and `scope.now` as in tick() (tests on a shared database).
+ */
+export async function accountTick(db: Db, t: Transporter | null = getTransport(), scope: { workspaceIds?: string[]; now?: Date } = {}): Promise<{ sent: number; failed: number }> {
+  const stats = { sent: 0, failed: 0 };
+  const now = scope.now ?? new Date();
+  await db.transaction(async (tx) => {
+    const batch = await tx.select().from(accountEmails)
+      .where(and(eq(accountEmails.status, "queued"), lte(accountEmails.sendAfter, now),
+        ...(scope.workspaceIds ? [inArray(accountEmails.workspaceId, scope.workspaceIds)] : [])))
+      .orderBy(accountEmails.createdAt).limit(BATCH)
+      .for("update", { skipLocked: true });
+    for (const e of batch) {
+      if (!t) {
+        await tx.update(accountEmails).set({ status: "skipped", lastError: "no mail transport (SMTP_URL / ECOMAIL_API_KEY)" }).where(eq(accountEmails.id, e.id));
+        continue;
+      }
+      try {
+        await t.sendMail({ from: from("Ozvi"), to: e.to, subject: e.subject, html: e.html, text: e.text, headers: { "X-Ozvi-Kind": e.kind } });
+        await tx.update(accountEmails).set({ status: "sent", sentAt: new Date(), attempts: e.attempts + 1 }).where(eq(accountEmails.id, e.id));
+        stats.sent++;
+      } catch (err) {
+        const attempts = e.attempts + 1;
+        await tx.update(accountEmails).set({
+          attempts, lastError: String(err).slice(0, 500),
+          status: attempts >= MAX_ATTEMPTS ? "failed" : "queued",
+          sendAfter: new Date(now.getTime() + 2 ** attempts * 60_000),
+        }).where(eq(accountEmails.id, e.id));
+        stats.failed++;
+      }
+    }
+  });
+  return stats;
+}
+
 export function startWorker(db: Db, intervalMs = 5000) {
   let running = false;
   const timer = setInterval(async () => {
     if (running) return;
     running = true;
-    try { await tick(db); } catch (e) { console.error("[ozvi] email worker", e); } finally { running = false; }
+    try { await tick(db); await accountTick(db); } catch (e) { console.error("[ozvi] email worker", e); } finally { running = false; }
   }, intervalMs);
   timer.unref?.();
   return () => clearInterval(timer);

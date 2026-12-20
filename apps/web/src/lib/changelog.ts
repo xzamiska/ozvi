@@ -2,7 +2,7 @@ import { schema, type Tx } from "@ozvi/db";
 import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { changeStatus, DomainError, type Item } from "./domain";
 import { AI_MODEL } from "./ai";
-import { changelogReach, notifyChangelog } from "./email/notify";
+import { changelogReach, notifyChangelog, toldShipped } from "./email/notify";
 import { emitChangelog } from "./events";
 import { projectOrigin } from "./email/url";
 import type { Project, User } from "./project";
@@ -101,12 +101,14 @@ export async function publishEntry(tx: Tx, project: Project, actor: User | null,
     .where(and(eq(changelogEntries.id, entryId))).returning();
   const linked = await entryItems(tx, entryId);
   const ideas = linked.filter(shippable);
+  // Shipped before this entry: their followers already had the "Vydané" e-mail (one e-mail per release).
+  const told = toldShipped(ideas);
   for (const idea of ideas) {
     if (idea.status !== "shipped") await changeStatus(tx, project, actor, idea, "shipped", undefined, { notify: false });
   }
   const fresh = await unannounced(tx, ideas, entryId);
   const url = changelogEntryUrl(`${projectOrigin(project)}/${project.slug}`, entryId);
-  const emailed = await notifyChangelog(tx, project, { title: published!.title, body: published!.body, url }, fresh, actor?.id ?? null);
+  const emailed = await notifyChangelog(tx, project, { title: published!.title, body: published!.body, url }, fresh, actor?.id ?? null, told);
   await emitChangelog(tx, project, {
     title: published!.title, body: published!.body, url, version: published!.releaseTag,
     publishedAt: published!.publishedAt!.toISOString(),

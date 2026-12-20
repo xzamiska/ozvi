@@ -51,7 +51,7 @@ Plan limits (Free 1 project, one free workspace per person, even with Gmail alia
 
 ## Manual / outside automation
 
-- Real Safari with sign-in into the host app (verified manually via AppleScript on billiwo.com, 15 Nov 2026).
+- Real Safari with sign-in into the host app (verified manually via AppleScript on a real host app, 15 Nov 2026).
 - Real Safari: creating an idea, reloading the detail and going to the list (verified manually on staging, 16 Nov 2026; automated WebKit occasionally shows “Page crashed”, which doesn't happen in Safari).
 - Payments through real Creem (Creem test mode only, on staging).
 - OIDC with an external provider, GitHub App, Linear, Jira (they need external accounts).

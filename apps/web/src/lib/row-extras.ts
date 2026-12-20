@@ -3,7 +3,9 @@ import { schema, type Tx } from "@ozvi/db";
 import { eq, inArray } from "drizzle-orm";
 import type { Row } from "@/components/ItemRow";
 import type { BoardLanguages } from "@/i18n/board";
-import type { Locale } from "@/i18n/locales";
+import { LOCALE_TAG, type Locale } from "@/i18n/locales";
+import { demandFor } from "./customers";
+import { formatMoney } from "./traits";
 import { subLabelMap } from "./sub-statuses";
 import { tagsByItem } from "./tags";
 
@@ -24,4 +26,14 @@ export async function decorateRows(tx: Tx, board: BoardLanguages, locale: Locale
     if (r.subStatusId && subs) r.subLabel = subs.get(r.subStatusId);
     if (who?.has(r.id)) r.assigneeName = who.get(r.id);
   }
+}
+
+/**
+ * Team: the exact per-currency MRR of the customers behind each row ("1 240 € + 2 900 Kč"): an idea's voters,
+ * a bug's reporter and the reporters merged into it, plus the author and merged duplicates on both (demandFor).
+ */
+export async function addMrrLabels(tx: Tx, locale: Locale, rows: Row[]): Promise<void> {
+  if (rows.length === 0) return;
+  const demand = await demandFor(tx, rows.map((r) => ({ id: r.id, authorId: r.authorId ?? null })));
+  for (const r of rows) r.mrrLabel = demand.get(r.id)?.mrr.map((m) => formatMoney(m.cents, m.currency, LOCALE_TAG[locale])).join(" + ") || undefined;
 }

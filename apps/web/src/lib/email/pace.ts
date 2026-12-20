@@ -16,8 +16,22 @@ export const isPace = (v: unknown): v is TeamMailPace => TEAM_MAIL_PACES.include
 export const SUMMARY_KINDS = new Set(["new_bug", "new_idea", "comment", "comment_internal", "comment_queued", "assigned", "bug_status", "idea_status"]);
 
 /** The daily summary goes out at 8:00 in the boards' home time zone (customers are in Central Europe). */
-const MORNING_HOUR = 8;
-const ZONE = "Europe/Bratislava";
+export const MORNING_HOUR = 8;
+export const ZONE = "Europe/Bratislava";
+
+/**
+ * When the daily summary goes out, as people read it: "8:00" / "8:00 AM" and the zone's localized name
+ * ("stredoeurópsky čas"), so nobody outside the zone guesses. Falls back to the IANA id.
+ */
+export function dailySummaryAt(locale: string): { time: string; zone: string } {
+  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(Date.UTC(2000, 0, 1, MORNING_HOUR));
+  let zone = ZONE;
+  try {
+    zone = new Intl.DateTimeFormat(locale, { timeZone: ZONE, timeZoneName: "longGeneric" }).formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName")?.value ?? ZONE;
+  } catch { /* an ICU without longGeneric: the id */ }
+  return { time, zone };
+}
 
 /** Minutes the zone is ahead of UTC at `at` (handles summer time). */
 function zoneOffsetMinutes(at: Date): number {

@@ -1,6 +1,6 @@
 import "server-only";
 import { PLAN_LIMITS, schema, withProject, type PlanName } from "@ozvi/db";
-import { and, desc, eq, gte, inArray, max, ne, sql } from "drizzle-orm";
+import { and, desc, eq, exists, gte, inArray, isNull, lte, max, ne, or, sql } from "drizzle-orm";
 import { workspacesOf } from "./account";
 import { db } from "./db";
 import { translationsUsed } from "./translate";
@@ -95,7 +95,7 @@ export async function usageOf(ws: ConsoleWorkspace): Promise<Usage> {
   };
 }
 
-export interface MailRow { id: string; project: string; to: string; kind: string; subject: string; status: string; error: string | null; at: Date }
+export interface MailRow { id: string; project: string | null; to: string; kind: string; subject: string; status: string; error: string | null; at: Date }
 export interface HookRow { id: string; project: string; host: string; event: string; status: string; code: number | null; error: string | null; attempts: number; at: Date }
 
 /** Latest outgoing e-mails and webhook calls across the workspace's projects, newest first. */
@@ -117,8 +117,49 @@ export async function deliveriesOf(ws: ConsoleWorkspace, opts: { problems?: bool
       hooks.push(...h.map((r) => ({ id: r.id, project: p.name, host: safeHost(r.url), event: r.event, status: r.status, code: r.code, error: r.error, attempts: r.attempts, at: r.sentAt ?? r.at })));
     });
   }
+  mails.push(...await accountMailsOf(ws.id, opts.problems ?? false, limit));
   const byTime = (a: { at: Date }, b: { at: Date }) => b.at.getTime() - a.at.getTime();
   return { mails: mails.sort(byTime).slice(0, limit), hooks: hooks.sort(byTime).slice(0, limit) };
+}
+
+/**
+ * Which rows of account_emails (billing notices, invitations, sign-in codes; lib/email/account-mail.ts) belong to
+ * this workspace's Delivery log:
+ * - everything sent about the workspace or one of its boards (billing, invitations, a board's sign-in codes);
+ * - console sign-in codes, which belong to an account, not a workspace: shown for the workspace's members and
+ *   invited people, from when they joined or were invited. That is who the log is for ("my colleague never got the
+ *   code"); codes of other people, and a member's codes from before joining, are not this workspace's business.
+ */
+function accountMailScope(workspaceId: string) {
+  const { accountEmails: ae, workspaceMembers: m, accounts: a, workspaceInvites: inv } = schema;
+  const sameAddress = (col: typeof a.email | typeof inv.email) => sql`lower(${col}) = lower(${ae.to})`;
+  return or(
+    eq(ae.workspaceId, workspaceId),
+    and(isNull(ae.workspaceId), isNull(ae.projectId), eq(ae.kind, "login"), or(
+      exists(db.select({ x: sql`1` }).from(m).innerJoin(a, eq(a.id, m.accountId))
+        .where(and(eq(m.workspaceId, workspaceId), sameAddress(a.email), lte(m.createdAt, ae.createdAt)))),
+      exists(db.select({ x: sql`1` }).from(inv)
+        .where(and(eq(inv.workspaceId, workspaceId), sameAddress(inv.email), lte(inv.createdAt, ae.createdAt)))),
+    )),
+  )!;
+}
+
+/** Failed workspace mail (account_emails in this workspace's scope) since a time: part of the "Doručovanie" badge. */
+export async function accountMailFailures(workspaceId: string, since: Date): Promise<number> {
+  const ae = schema.accountEmails;
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(ae)
+    .where(and(accountMailScope(workspaceId), eq(ae.status, "failed"), gte(ae.createdAt, since)));
+  return r?.n ?? 0;
+}
+
+/** The workspace's own mail (account_emails), newest first; `project` is null for mail about the whole workspace. */
+async function accountMailsOf(workspaceId: string, problems: boolean, limit: number): Promise<MailRow[]> {
+  const { accountEmails: ae, projects } = schema;
+  const rows = await db.select({ id: ae.id, to: ae.to, kind: ae.kind, subject: ae.subject, status: ae.status, error: ae.lastError, at: ae.createdAt, sentAt: ae.sentAt, project: projects.name })
+    .from(ae).leftJoin(projects, eq(projects.id, ae.projectId))
+    .where(and(accountMailScope(workspaceId), problems ? inArray(ae.status, ["failed", "deferred", "skipped"]) : undefined))
+    .orderBy(desc(ae.createdAt)).limit(limit);
+  return rows.map((r) => ({ id: r.id, project: r.project, to: r.to, kind: r.kind, subject: r.subject, status: r.status, error: r.error, at: r.sentAt ?? r.at }));
 }
 
 function safeHost(url: string) {
@@ -130,7 +171,10 @@ export async function mailOf(ws: ConsoleWorkspace, mailId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(mailId)) return null;
   for (const p of ws.projects) {
     const row = await withProject(db, p.id, async (tx) => (await tx.select().from(schema.emails).where(eq(schema.emails.id, mailId)).limit(1))[0]);
-    if (row) return { ...row, project: p.name };
+    if (row) return { ...row, project: p.name as string | null };
   }
-  return null;
+  const { accountEmails: ae, projects } = schema;
+  const [row] = await db.select({ mail: ae, project: projects.name }).from(ae).leftJoin(projects, eq(projects.id, ae.projectId))
+    .where(and(eq(ae.id, mailId), accountMailScope(ws.id))).limit(1);
+  return row ? { ...row.mail, project: row.project } : null;
 }
